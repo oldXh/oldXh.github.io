@@ -100,7 +100,7 @@
     display: flex;
     width: 100%;
     height: 100%;
-    padding-top: 42px; /* 改为42px以适配新导航栏 */
+    padding-top: 42px;
   }
 
   /* --- 左侧输入区 --- */
@@ -145,7 +145,7 @@
   }
   #equation-input::placeholder { color: rgba(205, 191, 158, 0.3); font-size: 24px; }
 
-  /* --- 软键盘区 (8列网格：左4代数，右4数字) --- */
+  /* --- 软键盘区 --- */
   .keyboard {
     display: grid;
     grid-template-columns: repeat(8, 1fr); 
@@ -176,7 +176,6 @@
   .key-operator { color: #60a5fa; }
   .key-action { color: #ef4444; }
   
-  /* 等号特殊高亮 */
   .key-equals { color: #93c5fd; font-size: 22px; font-weight: bold; }
 
   .key-submit {
@@ -227,6 +226,7 @@
     margin-top: 12px;
     margin-bottom: 12px;
     text-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
+    line-height: 1.6;
   }
   
   .term-error { color: #ef4444; }
@@ -284,7 +284,7 @@
       </div>
 
       <div class="keyboard">
-        <!-- 第1排 -->
+        <!-- 键盘布局保持不变 -->
         <div class="key-btn math" data-val="x">x</div>
         <div class="key-btn math" data-val="y">y</div>
         <div class="key-btn math" data-val="^2">a²</div>
@@ -294,7 +294,6 @@
         <div class="key-btn" data-val="9">9</div>
         <div class="key-btn key-operator" data-val="/">÷</div>
 
-        <!-- 第2排 -->
         <div class="key-btn math" data-val="(">(</div>
         <div class="key-btn math" data-val=")">)</div>
         <div class="key-btn math" data-val="<">&lt;</div>
@@ -304,7 +303,6 @@
         <div class="key-btn" data-val="6">6</div>
         <div class="key-btn key-operator" data-val="*">×</div>
 
-        <!-- 第3排 -->
         <div class="key-btn math" data-val="abs(">|a|</div>
         <div class="key-btn math" data-val=",">,</div>
         <div class="key-btn math" data-val="<=">≤</div>
@@ -314,25 +312,19 @@
         <div class="key-btn" data-val="3">3</div>
         <div class="key-btn key-operator" data-val="-">-</div>
 
-        <!-- 第4排 -->
         <div class="key-btn math" data-val="sqrt(">√</div>
         <div class="key-btn math" data-val="pi">π</div>
         <div class="key-btn key-action" id="btn-clear">C</div>
         <div class="key-btn key-action" id="btn-backspace">⌫</div>
         <div class="key-btn" data-val="0">0</div>
         <div class="key-btn" data-val=".">.</div>
-        
-        <!-- 等号按键 -->
         <div class="key-btn key-operator key-equals" data-val="=">=</div>
-        
         <div class="key-btn key-operator" data-val="+">+</div>
 
-        <!-- 提交按钮 -->
         <div class="key-btn key-submit" id="btn-submit">开 始 求 解</div>
       </div>
     </div>
 
-    <!-- 右侧：终端 -->
     <div class="terminal-panel">
       <div class="terminal-header">
         <div class="dot red"></div>
@@ -410,8 +402,8 @@
     });
   }
 
+  // 唤起系统计算器
   const btnCalc = document.getElementById('btn-calc');
-
   btnCalc.addEventListener('click', () => {
     let triggered = false;
     try {
@@ -425,9 +417,7 @@
     } catch (e) {
       triggered = false;
     }
-
     printToTerminal('> 正在唤起系统计算器...');
-
     setTimeout(() => {
       if (triggered && !document.hasFocus()) {
         printToTerminal('[成功] Windows 计算器已启动。', 'term-answer');
@@ -438,18 +428,38 @@
     }, 1200);
   });
 
+  // ================= 核心：分数与根号格式化 =================
   function formatResult(value) {
     if (Math.abs(value) < 1e-9) return "0"; 
+    
     try {
-      const frac = math.fraction(value);
-      if (frac.d > 100) {
-        return parseFloat(value.toFixed(4)).toString();
+      // 如果结果已经是 math.js 的表达式对象（如包含根号的符号）
+      if (value && value.isNode) {
+        // 将表达式化简，并保留分数格式
+        return math.format(math.simplify(value), { fraction: 'ratio' });
       }
-      if (frac.d === 1) {
-        return frac.n.toString();
+
+      // 如果是普通的 JS 浮点数
+      if (typeof value === 'number') {
+        // 检查是否非常接近整数
+        if (Math.abs(value - Math.round(value)) < 1e-9) {
+          return Math.round(value).toString();
+        }
+        
+        // 尝试将浮点数转为精确分数
+        const frac = math.fraction(value);
+        
+        // 如果分母过大（超过10000），说明可能是无理数的浮点近似，退化为保留4位小数
+        if (frac.d > 10000) {
+          return parseFloat(value.toFixed(4)).toString();
+        }
+        if (frac.d === 1) {
+          return frac.n.toString();
+        }
+        return `${frac.n}/${frac.d}`;
       }
-      return math.format(frac, { fraction: 'ratio' });
     } catch(e) {
+      console.warn("格式化失败", e);
       return parseFloat(value.toFixed(4)).toString();
     }
   }
@@ -498,30 +508,34 @@
 
       await printToTerminal(`> 移项整理得: f(x) = ${fExpr} = 0`);
 
-      const c = f.evaluate({ x: 0 });
-      const f1 = f.evaluate({ x: 1 });
-      const f_1 = f.evaluate({ x: -1 });
+      // 提取系数 (为了精确，我们借用 math.round 规避浮点误差)
+      const c = math.round(f.evaluate({ x: 0 }), 8);
+      const f1 = math.round(f.evaluate({ x: 1 }), 8);
+      const f_1 = math.round(f.evaluate({ x: -1 }), 8);
       
-      const a = (f1 + f_1 - 2 * c) / 2;
-      const b = (f1 - f_1) / 2;
+      const a = math.round((f1 + f_1 - 2 * c) / 2, 8);
+      const b = math.round((f1 - f_1) / 2, 8);
 
-      const EPSILON = 1e-8;
+      const EPSILON = 1e-6;
 
       if (Math.abs(a) > EPSILON) {
         await printToTerminal(`> 识别为 [一元二次方程] ax² + bx + c = 0`);
         await printToTerminal(`  系数: a = ${formatResult(a)}, b = ${formatResult(b)}, c = ${formatResult(c)}`);
         
         const delta = b * b - 4 * a * c;
-        await printToTerminal(`> 判别式: Δ = b² - 4ac = ${formatResult(delta)}`);
+        await printToTerminal(`> 判别式: Δ = b² - 4ac = ${formatResult(math.round(delta, 8))}`);
 
         if (delta > EPSILON) {
-          const x1 = (-b + Math.sqrt(delta)) / (2 * a);
-          const x2 = (-b - Math.sqrt(delta)) / (2 * a);
+          // 🔥 用 math.js 计算，保留根号与分数
+          const sqrtDelta = math.sqrt(delta);
+          const x1 = math.divide(math.add(-b, sqrtDelta), 2 * a);
+          const x2 = math.divide(math.subtract(-b, sqrtDelta), 2 * a);
+          
           await printToTerminal(`> Δ > 0，两个不相等的实数根。`);
           await printToTerminal(`\n[答案] x₁ = ${formatResult(x1)}`, 'term-answer');
           await printToTerminal(`[答案] x₂ = ${formatResult(x2)}`, 'term-answer');
         } else if (Math.abs(delta) <= EPSILON) {
-          const x = -b / (2 * a);
+          const x = math.divide(-b, 2 * a);
           await printToTerminal(`> Δ = 0，两个相等的实数根。`);
           await printToTerminal(`\n[答案] x₁ = x₂ = ${formatResult(x)}`, 'term-answer');
         } else {
@@ -532,7 +546,9 @@
       else if (Math.abs(b) > EPSILON) {
         await printToTerminal(`> 识别为 [一元一次方程] bx + c = 0`);
         await printToTerminal(`> 移项得: ${formatResult(b)}x = ${formatResult(-c)}`);
-        const x = -c / b;
+        
+        // 🔥 使用 math.js 除法，直接得出分数
+        const x = math.divide(-c, b);
         await printToTerminal(`\n[答案] x = ${formatResult(x)}`, 'term-answer');
       } 
       else {

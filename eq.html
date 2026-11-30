@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+<!-- 引入 KaTeX 引擎以渲染水平分数线和根号 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,64 +34,42 @@
   /* --- 统一顶部导航栏 --- */
   .topbar {
     position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 42px;
+    left: 0; top: 0; width: 100%; height: 42px;
     background: linear-gradient(90deg, rgba(30,58,138,0.6) 0%, rgba(37,99,235,0.7) 50%, rgba(30,58,138,0.6) 100%);
     box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     z-index: 1000;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   }
 
   .topbar a {
-    color: #ffffff;
-    text-decoration: none;
+    color: #ffffff; text-decoration: none;
     font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
-    font-size: 16px;
-    letter-spacing: 0.15em;
-    display: inline-block;
-    transition: transform 0.2s ease;
+    font-size: 16px; letter-spacing: 0.15em;
+    display: inline-block; transition: transform 0.2s ease;
     text-shadow: 0 1px 4px rgba(0,0,0,0.5);
   }
 
   .topbar a:hover { transform: scale(1.15); }
 
-  /* 右侧系统计算器按钮 */
   .topbar-btn {
-    position: absolute;
-    right: 14px;
-    top: 50%;
+    position: absolute; right: 14px; top: 50%;
     transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: flex; align-items: center; gap: 6px;
     padding: 5px 14px;
     font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    color: #dbeafe;
+    font-size: 13px; letter-spacing: 0.12em; color: #dbeafe;
     background: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 20px;
-    cursor: pointer;
-    outline: none;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    box-shadow: 0 0 0 rgba(147, 197, 253, 0);
-    transition: all 0.2s ease;
+    border-radius: 20px; cursor: pointer; outline: none;
+    backdrop-filter: blur(4px); transition: all 0.2s ease;
     user-select: none;
   }
   .topbar-btn svg { width: 13px; height: 13px; display: block; }
   .topbar-btn:hover {
     background: rgba(255, 255, 255, 0.25);
     border-color: rgba(191, 219, 254, 0.75);
-    color: #ffffff;
-    box-shadow: 0 0 14px rgba(147, 197, 253, 0.55);
+    color: #ffffff; box-shadow: 0 0 14px rgba(147, 197, 253, 0.55);
     transform: translateY(-50%) scale(1.06);
   }
   .topbar-btn:active {
@@ -97,75 +78,54 @@
   }
 
   .workspace {
-    display: flex;
-    width: 100%;
-    height: 100%;
+    display: flex; width: 100%; height: 100%;
     padding-top: 42px;
   }
 
-  /* --- 左侧输入区 --- */
   .input-panel {
-    flex: 1.1; 
-    display: flex;
-    flex-direction: column;
+    flex: 1.1; display: flex; flex-direction: column;
     padding: 25px 30px;
     border-right: 1px solid rgba(255, 220, 150, 0.1);
   }
 
   .panel-title {
     font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
-    color: #cdbf9e;
-    font-size: 26px;
-    margin-bottom: 12px;
-    letter-spacing: 0.05em;
+    color: #cdbf9e; font-size: 26px;
+    margin-bottom: 12px; letter-spacing: 0.05em;
   }
 
   .display-screen {
-    width: 100%;
-    height: 60px;
+    width: 100%; height: 60px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 220, 150, 0.2);
-    border-radius: 10px;
-    padding: 0 15px;
-    display: flex;
-    align-items: center;
+    border-radius: 10px; padding: 0 15px;
+    display: flex; align-items: center;
     margin-bottom: 20px;
     box-shadow: inset 0 4px 15px rgba(0,0,0,0.5);
   }
 
   #equation-input {
-    width: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
+    width: 100%; background: transparent; border: none; outline: none;
     color: #f2ead8;
-    font-family: "ZCOOL KuaiLe", "Fira Code", cursive, monospace;
-    font-size: 28px;
-    text-align: right;
+    /* 优先使用 Fira Code，它对各种上标字符支持极好 */
+    font-family: "Fira Code", "Songti SC", "SimSun", serif;
+    font-size: 28px; text-align: right;
   }
   #equation-input::placeholder { color: rgba(205, 191, 158, 0.3); font-size: 24px; }
 
-  /* --- 软键盘区 --- */
   .keyboard {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr); 
-    gap: 10px 8px;
-    flex-grow: 1;
-    max-height: 520px;
+    display: grid; grid-template-columns: repeat(8, 1fr); 
+    gap: 10px 8px; flex-grow: 1; max-height: 520px;
   }
 
   .key-btn {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    color: #f2ead8;
+    border-radius: 8px; color: #f2ead8;
     font-family: "Fira Code", monospace;
-    font-size: 18px;
-    cursor: pointer;
+    font-size: 18px; cursor: pointer;
     transition: all 0.1s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     user-select: none;
   }
   
@@ -175,28 +135,20 @@
   
   .key-operator { color: #60a5fa; }
   .key-action { color: #ef4444; }
-  
   .key-equals { color: #93c5fd; font-size: 22px; font-weight: bold; }
 
   .key-submit {
     grid-column: span 8;
     background: rgba(37, 99, 235, 0.2);
     border-color: rgba(37, 99, 235, 0.5);
-    color: #93c5fd;
-    font-size: 18px;
-    letter-spacing: 0.2em;
-    margin-top: 5px;
-    font-family: "ZCOOL KuaiLe", cursive;
+    color: #93c5fd; font-size: 18px; letter-spacing: 0.2em;
+    margin-top: 5px; font-family: "ZCOOL KuaiLe", cursive;
   }
   .key-submit:hover { background: rgba(37, 99, 235, 0.4); color: #fff; }
 
-  /* --- 右侧终端区 --- */
   .terminal-panel {
-    flex: 1;
-    background: rgba(0, 0, 0, 0.2);
-    padding: 25px 30px;
-    display: flex;
-    flex-direction: column;
+    flex: 1; background: rgba(0, 0, 0, 0.2);
+    padding: 25px 30px; display: flex; flex-direction: column;
   }
 
   .terminal-header { display: flex; gap: 8px; margin-bottom: 20px; }
@@ -206,13 +158,9 @@
   .dot.green { background: #27c93f; }
 
   #terminal-output {
-    flex-grow: 1;
-    overflow-y: auto;
-    color: #cdbf9e; 
-    font-family: "Fira Code", "Consolas", monospace;
-    font-size: 15px;
-    line-height: 1.8;
-    white-space: pre-wrap;
+    flex-grow: 1; overflow-y: auto;
+    color: #cdbf9e; font-family: "Fira Code", "Consolas", monospace;
+    font-size: 15px; line-height: 1.8; white-space: pre-wrap;
   }
   #terminal-output::-webkit-scrollbar { width: 6px; }
   #terminal-output::-webkit-scrollbar-thumb { background: rgba(255, 220, 150, 0.2); border-radius: 4px; }
@@ -220,13 +168,10 @@
   .term-line { margin-bottom: 6px; animation: fadeIn 0.2s ease; }
   
   .term-answer { 
-    color: #60a5fa; 
-    font-weight: bold; 
-    font-size: 17px; 
-    margin-top: 12px;
-    margin-bottom: 12px;
+    color: #60a5fa; font-weight: bold; font-size: 17px; 
+    margin-top: 12px; margin-bottom: 12px;
     text-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
-    line-height: 1.6;
+    line-height: 2.2; display: flex; align-items: center; flex-wrap: wrap;
   }
   
   .term-error { color: #ef4444; }
@@ -239,12 +184,14 @@
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
+  .katex { color: #60a5fa; text-shadow: 0 0 10px rgba(96, 165, 250, 0.3); }
+  .katex .mord.text { font-family: "Songti SC", serif; }
+
   @media (max-width: 900px) {
     .workspace { flex-direction: column; overflow-y: auto; }
     .input-panel, .terminal-panel { min-height: 50vh; border-right: none; padding: 20px; }
     .keyboard { grid-template-columns: repeat(4, 1fr); max-height: none; }
     .key-submit { grid-column: span 4; }
-
     .topbar-btn { right: 8px; padding: 4px 10px; font-size: 12px; gap: 4px; }
     .topbar-btn .btn-calc-text { display: none; }
   }
@@ -254,40 +201,30 @@
 
   <div class="topbar">
     <a href="index.html">← 返回首页</a>
-
-    <button class="topbar-btn" id="btn-calc" title="打开 Windows 自带计算器（Win+R → calc）">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button class="topbar-btn" id="btn-calc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
         <line x1="8" y1="6.5" x2="16" y2="6.5"></line>
-        <circle cx="8.5" cy="11.5" r="0.9"></circle>
-        <circle cx="12" cy="11.5" r="0.9"></circle>
-        <circle cx="15.5" cy="11.5" r="0.9"></circle>
-        <circle cx="8.5" cy="15.5" r="0.9"></circle>
-        <circle cx="12" cy="15.5" r="0.9"></circle>
-        <circle cx="15.5" cy="15.5" r="0.9"></circle>
-        <circle cx="8.5" cy="19" r="0.9"></circle>
-        <circle cx="12" cy="19" r="0.9"></circle>
-        <circle cx="15.5" cy="19" r="0.9"></circle>
+        <circle cx="8.5" cy="11.5" r="0.9"></circle><circle cx="12" cy="11.5" r="0.9"></circle><circle cx="15.5" cy="11.5" r="0.9"></circle>
+        <circle cx="8.5" cy="15.5" r="0.9"></circle><circle cx="12" cy="15.5" r="0.9"></circle><circle cx="15.5" cy="15.5" r="0.9"></circle>
+        <circle cx="8.5" cy="19" r="0.9"></circle><circle cx="12" cy="19" r="0.9"></circle><circle cx="15.5" cy="19" r="0.9"></circle>
       </svg>
       <span class="btn-calc-text">计算器</span>
     </button>
   </div>
 
   <div class="workspace">
-    
     <div class="input-panel">
       <div class="panel-title">输入方程</div>
-      
       <div class="display-screen">
-        <input type="text" id="equation-input" placeholder="例如: 3x - 1 = 0" autocomplete="off" spellcheck="false">
+        <input type="text" id="equation-input" placeholder="例如: x² - 1 = 0" autocomplete="off" spellcheck="false">
       </div>
 
       <div class="keyboard">
-        <!-- 键盘布局保持不变 -->
         <div class="key-btn math" data-val="x">x</div>
         <div class="key-btn math" data-val="y">y</div>
-        <div class="key-btn math" data-val="^2">a²</div>
+        <!-- 这里改成了直接插入 Unicode 上标 ² -->
+        <div class="key-btn math" data-val="²">a²</div>
         <div class="key-btn math" data-val="^">aᵇ</div>
         <div class="key-btn" data-val="7">7</div>
         <div class="key-btn" data-val="8">8</div>
@@ -342,6 +279,39 @@
   const inputField = document.getElementById('equation-input');
   const terminal = document.getElementById('terminal-output');
 
+  // ================= Unicode 上标映射表 =================
+  const superscriptMap = {
+    '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+    'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ', 'e': 'ᵉ', 'f': 'ᶠ', 'g': 'ᵍ', 'h': 'ʰ', 'i': 'ⁱ', 'j': 'ʲ',
+    'k': 'ᵏ', 'l': 'ˡ', 'm': 'ᵐ', 'n': 'ⁿ', 'o': 'ᵒ', 'p': 'ᵖ', 'r': 'ʳ', 's': 'ˢ', 't': 'ᵗ', 'u': 'ᵘ',
+    'v': 'ᵛ', 'w': 'ʷ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ', '-': '⁻', '+': '⁺', '=': '⁼', '(': '⁽', ')': '⁾'
+  };
+
+  // 反向映射（用于提交时转回标准格式）
+  const normalMap = {};
+  for (let [key, val] of Object.entries(superscriptMap)) {
+    normalMap[val] = key;
+  }
+
+  // 监听输入框，实时把 ^2 这种格式转换成 ²
+  inputField.addEventListener('input', function(e) {
+    let val = this.value;
+    let newVal = val.replace(/\^([0-9n]+)/g, function(match, p1) {
+      let sup = '';
+      for (let i = 0; i < p1.length; i++) {
+        sup += superscriptMap[p1[i]] || p1[i];
+      }
+      return sup;
+    });
+
+    if (newVal !== val) {
+      let cursorPos = this.selectionStart;
+      let diff = newVal.length - val.length;
+      this.value = newVal;
+      this.setSelectionRange(cursorPos + diff, cursorPos + diff);
+    }
+  });
+
   // 软键盘输入
   document.querySelectorAll('.key-btn[data-val]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -352,18 +322,14 @@
       inputField.value = text.substring(0, start) + val + text.substring(end);
       inputField.selectionStart = inputField.selectionEnd = start + val.length;
       inputField.focus();
+      // 触发 input 事件以激活上标转换
+      inputField.dispatchEvent(new Event('input'));
     });
   });
 
-  document.getElementById('btn-clear').addEventListener('click', () => {
-    inputField.value = '';
-    inputField.focus();
-  });
-
+  document.getElementById('btn-clear').addEventListener('click', () => { inputField.value = ''; inputField.focus(); });
   document.getElementById('btn-backspace').addEventListener('click', () => {
-    const start = inputField.selectionStart;
-    const end = inputField.selectionEnd;
-    const text = inputField.value;
+    const start = inputField.selectionStart; const end = inputField.selectionEnd; const text = inputField.value;
     if (start === end && start > 0) {
       inputField.value = text.substring(0, start - 1) + text.substring(start);
       inputField.selectionStart = inputField.selectionEnd = start - 1;
@@ -372,12 +338,11 @@
       inputField.selectionStart = inputField.selectionEnd = start;
     }
     inputField.focus();
+    inputField.dispatchEvent(new Event('input'));
   });
 
   document.getElementById('btn-submit').addEventListener('click', solveEquation);
-  inputField.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') solveEquation();
-  });
+  inputField.addEventListener('keypress', (e) => { if (e.key === 'Enter') solveEquation(); });
 
   function printToTerminal(text, className = '') {
     return new Promise(resolve => {
@@ -385,20 +350,41 @@
       line.className = `term-line ${className}`;
       terminal.appendChild(line);
       terminal.scrollTop = terminal.scrollHeight;
-      
       let i = 0;
-      const speed = 10;
       function type() {
         if (i < text.length) {
-          line.textContent += text.charAt(i);
-          i++;
+          line.textContent += text.charAt(i); i++;
           terminal.scrollTop = terminal.scrollHeight;
-          setTimeout(type, speed);
-        } else {
-          resolve();
-        }
+          setTimeout(type, 10);
+        } else { resolve(); }
       }
       type();
+    });
+  }
+
+  function printMathToTerminal(latexStr, prefix = "", suffix = "") {
+    return new Promise(resolve => {
+      const line = document.createElement('div');
+      line.className = `term-line term-answer`;
+      
+      if (prefix) {
+        const span = document.createElement('span');
+        span.textContent = prefix;
+        line.appendChild(span);
+      }
+      const mathContainer = document.createElement('span');
+      line.appendChild(mathContainer);
+      if (suffix) {
+        const span = document.createElement('span');
+        span.textContent = suffix;
+        line.appendChild(span);
+      }
+      
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+
+      katex.render(latexStr, mathContainer, { throwOnError: false });
+      setTimeout(resolve, 200);
     });
   }
 
@@ -407,78 +393,45 @@
   btnCalc.addEventListener('click', () => {
     let triggered = false;
     try {
-      const link = document.createElement('a');
-      link.href = 'calculator://';
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      triggered = true;
-    } catch (e) {
-      triggered = false;
-    }
+      const link = document.createElement('a'); link.href = 'calculator://'; link.style.display = 'none';
+      document.body.appendChild(link); link.click(); document.body.removeChild(link); triggered = true;
+    } catch (e) { triggered = false; }
     printToTerminal('> 正在唤起系统计算器...');
     setTimeout(() => {
-      if (triggered && !document.hasFocus()) {
-        printToTerminal('[成功] Windows 计算器已启动。', 'term-answer');
-      } else {
-        printToTerminal('[提示] 浏览器可能拦截了外部程序调用。', 'term-error');
-        printToTerminal('[提示] 请手动按 Win + R，输入 calc 后回车。', 'term-error');
-      }
+      if (triggered && !document.hasFocus()) printToTerminal('[成功] Windows 计算器已启动。', 'term-answer');
+      else { printToTerminal('[提示] 浏览器可能拦截了外部程序调用。', 'term-error'); printToTerminal('[提示] 请手动按 Win + R，输入 calc 后回车。', 'term-error'); }
     }, 1200);
   });
 
-  // ================= 核心：分数与根号格式化 =================
-  function formatResult(value) {
-    if (Math.abs(value) < 1e-9) return "0"; 
-    
-    try {
-      // 如果结果已经是 math.js 的表达式对象（如包含根号的符号）
-      if (value && value.isNode) {
-        // 将表达式化简，并保留分数格式
-        return math.format(math.simplify(value), { fraction: 'ratio' });
-      }
-
-      // 如果是普通的 JS 浮点数
-      if (typeof value === 'number') {
-        // 检查是否非常接近整数
-        if (Math.abs(value - Math.round(value)) < 1e-9) {
-          return Math.round(value).toString();
-        }
-        
-        // 尝试将浮点数转为精确分数
-        const frac = math.fraction(value);
-        
-        // 如果分母过大（超过10000），说明可能是无理数的浮点近似，退化为保留4位小数
-        if (frac.d > 10000) {
-          return parseFloat(value.toFixed(4)).toString();
-        }
-        if (frac.d === 1) {
-          return frac.n.toString();
-        }
-        return `${frac.n}/${frac.d}`;
-      }
-    } catch(e) {
-      console.warn("格式化失败", e);
-      return parseFloat(value.toFixed(4)).toString();
-    }
+  // 把数字转成 LaTeX 格式
+  function formatLatexNumber(value) {
+    if (Math.abs(value) < 1e-9) return "0";
+    if (Math.abs(value - Math.round(value)) < 1e-9) return Math.round(value).toString();
+    const frac = math.fraction(value);
+    if (frac.d > 10000) return parseFloat(value.toFixed(4)).toString();
+    if (frac.d === 1) return frac.n.toString();
+    return `\\frac{${frac.n}}{${frac.d}}`;
   }
 
   async function solveEquation() {
     const rawInput = inputField.value.trim();
     if (!rawInput) return;
-
     terminal.innerHTML = '';
     
-    let eqStr = rawInput
-      .replace(/\s+/g, '')
-      .replace(/X/g, 'x')
-      .replace(/²/g, '^2')
-      .replace(/³/g, '^3')
-      .replace(/√/g, 'sqrt')
-      .replace(/π/g, 'pi')
-      .replace(/×/g, '*')
-      .replace(/÷/g, '/');
+    // 1. 先将 Unicode 上标转回标准的 ^ 格式供 math.js 计算
+    let eqStr = rawInput;
+    eqStr = eqStr.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿⁱ⁻⁺⁼⁽⁾]+/g, function(match) {
+      let normal = '';
+      for (let i = 0; i < match.length; i++) {
+        normal += normalMap[match[i]] || match[i];
+      }
+      return '^' + normal;
+    });
+
+    // 2. 其它符号替换
+    eqStr = eqStr
+      .replace(/\s+/g, '').replace(/X/g, 'x').replace(/√/g, 'sqrt')
+      .replace(/π/g, 'pi').replace(/×/g, '*').replace(/÷/g, '/');
     
     if (eqStr.includes('<') || eqStr.includes('>') || eqStr.includes('<=') || eqStr.includes('>=')) {
       await printToTerminal(`[提示] 当前版本主要针对等式求解，不等式计算可能不准确。`, 'term-error');
@@ -494,50 +447,43 @@
     try {
       const parts = eqStr.split('=');
       if (parts.length !== 2) throw new Error("包含多个等号");
-      
-      let left = parts[0];
-      let right = parts[1];
+      let left = parts[0]; let right = parts[1];
 
       const fExpr = `(${left}) - (${right})`;
       const f = math.compile(fExpr);
       
       const testVal = f.evaluate({ x: 123.456 });
-      if (typeof testVal !== 'number' || isNaN(testVal)) {
-        throw new Error("无法识别的数学表达式");
-      }
+      if (typeof testVal !== 'number' || isNaN(testVal)) throw new Error("无法识别的数学表达式");
 
       await printToTerminal(`> 移项整理得: f(x) = ${fExpr} = 0`);
 
-      // 提取系数 (为了精确，我们借用 math.round 规避浮点误差)
       const c = math.round(f.evaluate({ x: 0 }), 8);
       const f1 = math.round(f.evaluate({ x: 1 }), 8);
       const f_1 = math.round(f.evaluate({ x: -1 }), 8);
       
       const a = math.round((f1 + f_1 - 2 * c) / 2, 8);
       const b = math.round((f1 - f_1) / 2, 8);
-
       const EPSILON = 1e-6;
 
       if (Math.abs(a) > EPSILON) {
         await printToTerminal(`> 识别为 [一元二次方程] ax² + bx + c = 0`);
-        await printToTerminal(`  系数: a = ${formatResult(a)}, b = ${formatResult(b)}, c = ${formatResult(c)}`);
+        await printToTerminal(`  系数: a = ${formatLatexNumber(a)}, b = ${formatLatexNumber(b)}, c = ${formatLatexNumber(c)}`);
         
         const delta = b * b - 4 * a * c;
-        await printToTerminal(`> 判别式: Δ = b² - 4ac = ${formatResult(math.round(delta, 8))}`);
+        await printToTerminal(`> 判别式: Δ = b² - 4ac = ${formatLatexNumber(math.round(delta, 8))}`);
 
         if (delta > EPSILON) {
-          // 🔥 用 math.js 计算，保留根号与分数
           const sqrtDelta = math.sqrt(delta);
-          const x1 = math.divide(math.add(-b, sqrtDelta), 2 * a);
-          const x2 = math.divide(math.subtract(-b, sqrtDelta), 2 * a);
+          const x1 = math.simplify(math.divide(math.add(-b, sqrtDelta), 2 * a)).toTex();
+          const x2 = math.simplify(math.divide(math.subtract(-b, sqrtDelta), 2 * a)).toTex();
           
           await printToTerminal(`> Δ > 0，两个不相等的实数根。`);
-          await printToTerminal(`\n[答案] x₁ = ${formatResult(x1)}`, 'term-answer');
-          await printToTerminal(`[答案] x₂ = ${formatResult(x2)}`, 'term-answer');
+          await printMathToTerminal(x1, '\n[答案] x₁ = ');
+          await printMathToTerminal(x2, '[答案] x₂ = ');
         } else if (Math.abs(delta) <= EPSILON) {
-          const x = math.divide(-b, 2 * a);
+          const x = formatLatexNumber(-b / (2 * a));
           await printToTerminal(`> Δ = 0，两个相等的实数根。`);
-          await printToTerminal(`\n[答案] x₁ = x₂ = ${formatResult(x)}`, 'term-answer');
+          await printMathToTerminal(x, '\n[答案] x₁ = x₂ = ');
         } else {
           await printToTerminal(`> Δ < 0，方程无实数根。`);
           await printToTerminal(`\n[答案] 无实数解`, 'term-answer');
@@ -545,11 +491,10 @@
       } 
       else if (Math.abs(b) > EPSILON) {
         await printToTerminal(`> 识别为 [一元一次方程] bx + c = 0`);
-        await printToTerminal(`> 移项得: ${formatResult(b)}x = ${formatResult(-c)}`);
+        await printToTerminal(`> 移项得: ${formatLatexNumber(b)}x = ${formatLatexNumber(-c)}`);
         
-        // 🔥 使用 math.js 除法，直接得出分数
-        const x = math.divide(-c, b);
-        await printToTerminal(`\n[答案] x = ${formatResult(x)}`, 'term-answer');
+        const x = formatLatexNumber(-c / b);
+        await printMathToTerminal(x, '\n[答案] x = ');
       } 
       else {
         if (Math.abs(c) < EPSILON) {
@@ -567,11 +512,11 @@
             const dfx = df(x0);
             if (Math.abs(dfx) < 1e-9) break;
             const x1 = x0 - fx / dfx;
-            await printToTerminal(`  迭代 ${iter + 1}: x = ${formatResult(x1)}`);
+            await printToTerminal(`  迭代 ${iter + 1}: x = ${formatLatexNumber(x1)}`);
             x0 = x1;
             iter++;
           }
-          if (solved) await printToTerminal(`\n[答案] 找到近似解: x ≈ ${formatResult(x0)}`, 'term-answer');
+          if (solved) await printMathToTerminal(formatLatexNumber(x0), '\n[答案] 找到近似解: x ≈ ');
           else await printToTerminal(`\n[答案] 未能在限定次数内找到实数解。`, 'term-error');
         }
       }
@@ -581,8 +526,7 @@
     }
     
     const cursorLine = document.createElement('div');
-    cursorLine.className = 'term-line';
-    cursorLine.style.marginTop = '10px';
+    cursorLine.className = 'term-line'; cursorLine.style.marginTop = '10px';
     cursorLine.innerHTML = '<span class="term-cursor"></span>';
     terminal.appendChild(cursorLine);
     terminal.scrollTop = terminal.scrollHeight;

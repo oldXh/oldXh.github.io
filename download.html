@@ -15,7 +15,7 @@
     font-family: "Outfit", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
     background: radial-gradient(circle at 50% 50%, #1c1c20, #0b0b0d 70%);
     color: #f2ead8;
-    padding: 80px 20px 30px; /* 顶部给导航栏留空间 */
+    padding: 80px 20px 30px;
     margin: 0;
     display: flex;
     flex-direction: column;
@@ -157,10 +157,96 @@
     .btn-link { font-size: 17px; }
     .search-box input { font-size: 16px; padding: 12px 16px; }
   }
+
+  /* ==========================================
+     新增：密码遮罩层样式
+     ========================================== */
+  #password-overlay {
+    position: fixed; inset: 0;
+    background: #0b0b0d;
+    display: flex; justify-content: center; align-items: center;
+    z-index: 9999;
+    flex-direction: column;
+  }
+  #password-overlay::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 50%, #1c1c20, #0b0b0d 70%);
+    z-index: -1; pointer-events: none;
+  }
+  .password-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 220, 150, 0.15);
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    max-width: 400px;
+    width: 90%;
+  }
+  .password-box h2 {
+    color: #f2ead8;
+    font-size: 24px;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    font-family: "Songti SC", serif;
+  }
+  .password-box input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 220, 150, 0.3);
+    border-radius: 8px;
+    padding: 12px 15px;
+    color: #f2ead8;
+    font-size: 16px;
+    outline: none;
+    text-align: center;
+    letter-spacing: 5px;
+    margin-bottom: 15px;
+    transition: all 0.3s;
+  }
+  .password-box input:focus {
+    border-color: rgba(96, 165, 250, 0.8);
+    box-shadow: 0 0 15px rgba(96, 165, 250, 0.3);
+  }
+  .password-box button {
+    width: 100%;
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(37, 99, 235, 0.5);
+    color: #93c5fd;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    letter-spacing: 2px;
+  }
+  .password-box button:hover {
+    background: rgba(37, 99, 235, 0.4);
+    color: #fff;
+  }
+  .pwd-error {
+    color: #ef4444;
+    font-size: 14px;
+    margin-top: 15px;
+    height: 20px;
+  }
 </style>
 </head>
 <body>
 
+<!-- 密码遮罩层 -->
+<div id="password-overlay">
+  <div class="password-box">
+    <h2>资源库受限 🔒</h2>
+    <input type="password" id="pwd-input" placeholder="请输入密码" maxlength="20" autocomplete="off">
+    <button id="pwd-btn">进 入</button>
+    <div class="pwd-error" id="pwd-error"></div>
+  </div>
+</div>
+
+<!-- 原页面内容区（默认隐藏） -->
+<div id="page-content" style="display: none; width: 100%; display: flex; flex-direction: column; align-items: center;">
   <div class="topbar">
     <a href="index.html">← 返回首页</a>
   </div>
@@ -170,39 +256,71 @@
   </div>
 
   <ul class="audio-list" id="audioList">
-
-    <!-- 第 1 项：视频 -->
     <li class="audio-item" data-name="wzy弹吉他">
       <span class="audio-name">1. wzy弹吉他</span>
       <div class="audio-actions">
         <button class="btn-link" onclick="toggleVideo('wzy', this)">(观看)</button>
         <a class="btn-link" href="0bcb4b8b3a3fa8d1cce10168a370317c.mp4" download="wzy弹吉他.mp4">(下载)</a>
       </div>
-
       <div class="video-wrapper" id="wrapper-wzy">
         <video id="video-wzy" src="0bcb4b8b3a3fa8d1cce10168a370317c.mp4" controls preload="none"></video>
       </div>
     </li>
 
-    <!-- 第 2 项：Love Story -->
     <li class="audio-item" data-name="love story taylor swift 霉霉 爱情故事">
       <span class="audio-name">2. Love Story</span>
       <div class="audio-actions">
         <button class="btn-link" onclick="toggleAudio('love', this)">(收听)</button>
         <a class="btn-link" href="love%20story.mp3" download="Love Story.mp3">(下载)</a>
       </div>
-
       <div class="video-wrapper" id="wrapper-love">
         <audio id="audio-love" src="love%20story.mp3" controls preload="none"></audio>
       </div>
     </li>
-
   </ul>
 
   <p class="empty-tip" id="emptyTip">没有找到匹配的内容，换个关键词试试～</p>
+</div>
 
+<!-- 密码校验逻辑 -->
 <script>
-  // 搜索过滤
+  const overlay = document.getElementById('password-overlay');
+  const pageContent = document.getElementById('page-content');
+  const pwdInput = document.getElementById('pwd-input');
+  const pwdBtn = document.getElementById('pwd-btn');
+  const pwdError = document.getElementById('pwd-error');
+
+  // 检查之前是否已经验证通过
+  if (sessionStorage.getItem('download_auth') === 'true') {
+    overlay.style.display = 'none';
+    pageContent.style.display = 'flex'; // 恢复原本的 flex 居中布局
+  }
+
+  function checkPassword() {
+    const val = pwdInput.value;
+    if (val === '230423042304') {
+      sessionStorage.setItem('download_auth', 'true');
+      overlay.style.transition = 'opacity 0.5s';
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        pageContent.style.display = 'flex';
+      }, 500);
+    } else {
+      pwdError.textContent = '密码错误，请重试！';
+      pwdInput.value = '';
+      pwdInput.focus();
+    }
+  }
+
+  pwdBtn.addEventListener('click', checkPassword);
+  pwdInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') checkPassword();
+  });
+</script>
+
+<!-- 资源库逻辑 -->
+<script>
   const searchInput = document.getElementById('searchInput');
   const audioList = document.getElementById('audioList');
   const emptyTip = document.getElementById('emptyTip');
@@ -225,7 +343,6 @@
     emptyTip.style.display = visibleCount === 0 ? 'block' : 'none';
   });
 
-  // 视频观看/收起
   function toggleVideo(id, btn) {
     const wrapper = document.getElementById('wrapper-' + id);
     const video = document.getElementById('video-' + id);
@@ -242,7 +359,6 @@
     }
   }
 
-  // 音频收听/收起
   function toggleAudio(id, btn) {
     const wrapper = document.getElementById('wrapper-' + id);
     const audio = document.getElementById('audio-' + id);

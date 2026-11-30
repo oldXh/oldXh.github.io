@@ -148,7 +148,6 @@
     width: 140px; height: 140px;
     border: 6px solid rgba(210, 180, 140, 0.5);
     border-radius: 50%;
-    /* 使用 2D 倾斜与压扁，不再使用 3D */
     transform: translate(-50%, -50%) rotate(-20deg) scaleY(0.15);
     z-index: -1; 
     box-shadow: 0 0 10px rgba(210, 180, 140, 0.2);
@@ -165,7 +164,6 @@
     border-radius: 50%;
     transform: translate(-50%, -50%) rotate(-20deg) scaleY(0.15);
     z-index: 3;
-    /* 裁剪出下半部分，制造环绕感 */
     clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
     box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
     pointer-events: none;
@@ -188,7 +186,6 @@
     width: 8px; height: 8px;
     background: radial-gradient(circle at 30% 30%, #fff, #666);
     border-radius: 50%;
-    /* 抵消父级的 scaleY(2.5) 拉伸 */
     transform: translate(-50%, -50%) scaleY(0.4);
     box-shadow: inset -2px -2px 4px rgba(0,0,0,0.9);
   }
@@ -228,7 +225,8 @@
   .topbar a:hover, .dropdown:hover > span { transform: scale(1.15); }
   .topbar > a:first-child { margin-right: 50px; }
 
-  .dropdown { position: relative; display: inline-block; margin-left: 50px; }
+  /* 调整下拉菜单的间距，避免太挤或太宽 */
+  .dropdown { position: relative; display: inline-block; margin: 0 25px; }
   .dropdown::after { content: ''; position: absolute; left: 0; top: 100%; width: 100%; height: 15px; }
   .dropdown-menu {
     position: absolute; top: 100%; left: 50%;
@@ -301,13 +299,21 @@
     <div class="topbar">
       <a href="download.html">下载📥</a>
       <a href="aboutus.html">公告📢</a>
+      
+      <!-- 👇 新增的“游戏”下拉栏 👇 -->
+      <div class="dropdown">
+        <span>游戏 ▾</span>
+        <ul class="dropdown-menu">
+          <li><a href="bird.html">射 🎯</a></li>
+        </ul>
+      </div>
+
+      <!-- 👇 原有的“其他”下拉栏，去掉了鸟 👇 -->
       <div class="dropdown">
         <span>其他 ▾</span>
         <ul class="dropdown-menu">
           <li><a href="weather.html">天气预报 ☁️</a></li>
           <li><a href="eq.html">解方程+计算器 🧮</a></li>
-          
-          <li><a href="bird.html">射</a></li>
         </ul>
       </div>
     </div>

@@ -223,10 +223,11 @@
   }
 
   .topbar a:hover, .dropdown:hover > span { transform: scale(1.15); }
-  .topbar > a:first-child { margin-right: 50px; }
-
-  /* 调整下拉菜单的间距，避免太挤或太宽 */
+  
+  /* 统一顶部直接链接和下拉栏的边距 */
+  .topbar > a { margin: 0 25px; }
   .dropdown { position: relative; display: inline-block; margin: 0 25px; }
+  
   .dropdown::after { content: ''; position: absolute; left: 0; top: 100%; width: 100%; height: 15px; }
   .dropdown-menu {
     position: absolute; top: 100%; left: 50%;
@@ -297,10 +298,10 @@
     </div>
 
     <div class="topbar">
-      <a href="download.html">下载📥</a>
+      <!-- 下载已经被移入“其他”里了 -->
       <a href="aboutus.html">公告📢</a>
       
-      <!-- 👇 新增的“游戏”下拉栏 👇 -->
+      <!-- 游戏下拉栏 -->
       <div class="dropdown">
         <span>游戏 ▾</span>
         <ul class="dropdown-menu">
@@ -308,10 +309,11 @@
         </ul>
       </div>
 
-      <!-- 👇 原有的“其他”下拉栏，去掉了鸟 👇 -->
+      <!-- 其他下拉栏（包含下载） -->
       <div class="dropdown">
         <span>其他 ▾</span>
         <ul class="dropdown-menu">
+          <li><a href="download.html">下载📥</a></li>
           <li><a href="weather.html">天气预报 ☁️</a></li>
           <li><a href="eq.html">解方程+计算器 🧮</a></li>
         </ul>

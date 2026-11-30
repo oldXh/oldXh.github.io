@@ -211,80 +211,6 @@
   }
 
   /* ==========================================
-     密码遮罩层样式
-     ========================================== */
-  #password-overlay {
-    position: fixed; inset: 0;
-    background: #0d0d1a;
-    display: flex; justify-content: center; align-items: center;
-    z-index: 9999;
-    flex-direction: column;
-  }
-  #password-overlay::before {
-    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background: radial-gradient(circle at 50% 50%, #1c1c20, #0b0b0d 70%);
-    z-index: -1; pointer-events: none;
-  }
-  .password-box {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 220, 150, 0.15);
-    border-radius: 12px;
-    padding: 40px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    max-width: 400px;
-    width: 90%;
-  }
-  .password-box h2 {
-    color: #f2ead8;
-    font-size: 24px;
-    margin-bottom: 20px;
-    letter-spacing: 2px;
-    font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
-  }
-  .password-box input {
-    width: 100%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 220, 150, 0.3);
-    border-radius: 8px;
-    padding: 12px 15px;
-    color: #f2ead8;
-    font-size: 16px;
-    outline: none;
-    text-align: center;
-    letter-spacing: 5px;
-    margin-bottom: 15px;
-    transition: all 0.3s;
-  }
-  .password-box input:focus {
-    border-color: rgba(96, 165, 250, 0.8);
-    box-shadow: 0 0 15px rgba(96, 165, 250, 0.3);
-  }
-  .password-box button {
-    width: 100%;
-    background: rgba(37, 99, 235, 0.2);
-    border: 1px solid rgba(37, 99, 235, 0.5);
-    color: #93c5fd;
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: "ZCOOL KuaiLe", cursive;
-    letter-spacing: 2px;
-  }
-  .password-box button:hover {
-    background: rgba(37, 99, 235, 0.4);
-    color: #fff;
-  }
-  .pwd-error {
-    color: #ef4444;
-    font-size: 14px;
-    margin-top: 15px;
-    height: 20px;
-  }
-
-  /* ==========================================
      管理员编辑面板样式
      ========================================== */
   #admin-panel {
@@ -363,25 +289,14 @@
     border-radius: 4px;
     font-size: 12px;
     cursor: pointer;
-    display: none; /* 默认隐藏，管理员模式显示 */
+    display: none;
   }
   .btn-delete:hover { background: rgba(239, 68, 68, 0.5); color: #fff; }
 </style>
 </head>
 <body>
 
-<!-- 密码遮罩层 -->
-<div id="password-overlay">
-  <div class="password-box">
-    <h2>访问受限 🔒</h2>
-    <input type="password" id="pwd-input" placeholder="请输入密码" maxlength="20" autocomplete="off">
-    <button id="pwd-btn">进 入</button>
-    <div class="pwd-error" id="pwd-error"></div>
-  </div>
-</div>
-
-<!-- 原页面内容区（默认隐藏） -->
-<div id="page-content" style="display: none;">
+<div id="page-content">
   <!-- 统一导航栏 -->
   <div class="topbar">
     <a href="index.html">← 返回首页</a>
@@ -422,12 +337,10 @@
   </div>
 </div>
 
-<!-- 脚本区域 -->
 <script>
   // ==========================================
   // 1. 数据源与状态
   // ==========================================
-  // 默认数据（如果 localStorage 里没有）
   const defaultAnnouncements = [
     {
       date: "2026-11-25",
@@ -466,16 +379,8 @@
     }
   ];
 
-  // 初始化数据（优先使用 localStorage 里的缓存）
   let announcements = JSON.parse(localStorage.getItem('site_announcements')) || [...defaultAnnouncements];
   
-  // DOM 元素
-  const overlay = document.getElementById('password-overlay');
-  const pageContent = document.getElementById('page-content');
-  const pwdInput = document.getElementById('pwd-input');
-  const pwdBtn = document.getElementById('pwd-btn');
-  const pwdError = document.getElementById('pwd-error');
-
   const timeline = document.getElementById('timeline');
   const emptyState = document.getElementById('emptyState');
   const datePicker = document.getElementById('datePicker');
@@ -492,40 +397,15 @@
   let isAdminMode = false;
 
   // ==========================================
-  // 2. 基础密码锁逻辑 (进入页面)
-  // ==========================================
-  if (sessionStorage.getItem('aboutus_auth') === 'true') {
-    overlay.style.display = 'none';
-    pageContent.style.display = 'block';
-  }
-
-  pwdBtn.addEventListener('click', () => {
-    if (pwdInput.value === '230423042304') {
-      sessionStorage.setItem('aboutus_auth', 'true');
-      overlay.style.opacity = '0';
-      setTimeout(() => {
-        overlay.style.display = 'none';
-        pageContent.style.display = 'block';
-      }, 500);
-    } else {
-      pwdError.textContent = '密码错误，请重试！';
-      pwdInput.value = '';
-      pwdInput.focus();
-    }
-  });
-  pwdInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') pwdBtn.click(); });
-
-  // ==========================================
-  // 3. 管理员模式逻辑 (密码 111021)
+  // 2. 管理员模式逻辑 (密码 111021)
   // ==========================================
   btnAdmin.addEventListener('click', () => {
     if (isAdminMode) {
-      // 如果已经是管理员，点击则退出
       isAdminMode = false;
       adminPanel.style.display = 'none';
       btnAdmin.textContent = '🔒 管理';
       btnAdmin.style.color = '#f0b429';
-      render(); // 重新渲染以隐藏删除按钮
+      render(); 
       return;
     }
 
@@ -536,20 +416,18 @@
       btnAdmin.textContent = '❌ 退出管理';
       btnAdmin.style.color = '#ef4444';
       
-      // 默认填入今天的日期
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
       newDate.value = `${yyyy}-${mm}-${dd}`;
 
-      render(); // 重新渲染以显示删除按钮
+      render(); 
     } else if (pwd !== null) {
       alert('密码错误！');
     }
   });
 
-  // 发布新公告
   btnPublish.addEventListener('click', () => {
     const d = newDate.value;
     const t = newTitle.value.trim();
@@ -560,29 +438,20 @@
       return;
     }
 
-    // 插入到最前面
     announcements.unshift({ date: d, title: t, content: c });
-    
-    // 保存到本地
     localStorage.setItem('site_announcements', JSON.stringify(announcements));
     
-    // 清空输入框
     newTitle.value = '';
     newContent.value = '';
-    
-    // 重新渲染
     datePicker.value = '';
     render();
     alert('发布成功！已保存到本地。');
   });
 
-  // 导出代码
   btnExport.addEventListener('click', () => {
-    const codeStr = `  const announcements = ${JSON.stringify(announcements, null, 4)};`;
-    
-    // 复制到剪贴板
+    const codeStr = `  const defaultAnnouncements = ${JSON.stringify(announcements, null, 4)};`;
     navigator.clipboard.writeText(codeStr).then(() => {
-      alert('代码已复制到剪贴板！\n\n请打开 aboutus.html，用复制的代码替换掉原来的 announcements 数组，然后上传到 GitHub 即可让所有人看到更新。');
+      alert('代码已复制到剪贴板！\n\n请打开 aboutus.html，用复制的代码替换掉原来的 defaultAnnouncements 数组，然后上传到 GitHub 即可让所有人看到更新。');
     }).catch(err => {
       alert('复制失败，请手动在控制台查看。');
       console.log(codeStr);
@@ -590,7 +459,7 @@
   });
 
   // ==========================================
-  // 4. 渲染时间线逻辑
+  // 3. 渲染时间线逻辑
   // ==========================================
   function formatDateDisplay(dateStr) {
     const d = new Date(dateStr);
@@ -603,7 +472,6 @@
     timeline.innerHTML = '';
     let hasData = false;
 
-    // 按日期降序排序
     const sorted = [...announcements].sort((a, b) => new Date(b.date) - new Date(a.date));
 
     sorted.forEach((post, index) => {
@@ -631,10 +499,8 @@
     emptyState.style.display = hasData ? 'none' : 'block';
   }
 
-  // 删除功能（仅在管理员模式可用）
   window.deletePost = function(date, title) {
     if (confirm('确定要删除这条公告吗？')) {
-      // 找到对应的原数组索引
       const idx = announcements.findIndex(a => a.date === date && a.title === title);
       if (idx !== -1) {
         announcements.splice(idx, 1);
@@ -644,19 +510,10 @@
     }
   };
 
-  // 筛选监听
-  datePicker.addEventListener('change', (e) => {
-    render(e.target.value);
-  });
+  datePicker.addEventListener('change', (e) => { render(e.target.value); });
+  btnReset.addEventListener('click', () => { datePicker.value = ''; render(); });
 
-  btnReset.addEventListener('click', () => {
-    datePicker.value = '';
-    render();
-  });
-
-  // 初始渲染
   render();
-
 </script>
 </body>
 </html>

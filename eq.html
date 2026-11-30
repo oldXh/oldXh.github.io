@@ -106,9 +106,7 @@
 
   #equation-input {
     width: 100%; background: transparent; border: none; outline: none;
-    color: #f2ead8;
-    /* 优先使用 Fira Code，它对各种上标字符支持极好 */
-    font-family: "Fira Code", "Songti SC", "SimSun", serif;
+    color: #f2ead8; font-family: "Fira Code", "Songti SC", "SimSun", serif;
     font-size: 28px; text-align: right;
   }
   #equation-input::placeholder { color: rgba(205, 191, 158, 0.3); font-size: 24px; }
@@ -217,13 +215,12 @@
     <div class="input-panel">
       <div class="panel-title">输入方程</div>
       <div class="display-screen">
-        <input type="text" id="equation-input" placeholder="例如: x² - 1 = 0" autocomplete="off" spellcheck="false">
+        <input type="text" id="equation-input" placeholder="例如: x³ - 8 = 0" autocomplete="off" spellcheck="false">
       </div>
 
       <div class="keyboard">
         <div class="key-btn math" data-val="x">x</div>
         <div class="key-btn math" data-val="y">y</div>
-        <!-- 这里改成了直接插入 Unicode 上标 ² -->
         <div class="key-btn math" data-val="²">a²</div>
         <div class="key-btn math" data-val="^">aᵇ</div>
         <div class="key-btn" data-val="7">7</div>
@@ -287,23 +284,17 @@
     'v': 'ᵛ', 'w': 'ʷ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ', '-': '⁻', '+': '⁺', '=': '⁼', '(': '⁽', ')': '⁾'
   };
 
-  // 反向映射（用于提交时转回标准格式）
   const normalMap = {};
-  for (let [key, val] of Object.entries(superscriptMap)) {
-    normalMap[val] = key;
-  }
+  for (let [key, val] of Object.entries(superscriptMap)) { normalMap[val] = key; }
 
   // 监听输入框，实时把 ^2 这种格式转换成 ²
   inputField.addEventListener('input', function(e) {
     let val = this.value;
     let newVal = val.replace(/\^([0-9n]+)/g, function(match, p1) {
       let sup = '';
-      for (let i = 0; i < p1.length; i++) {
-        sup += superscriptMap[p1[i]] || p1[i];
-      }
+      for (let i = 0; i < p1.length; i++) { sup += superscriptMap[p1[i]] || p1[i]; }
       return sup;
     });
-
     if (newVal !== val) {
       let cursorPos = this.selectionStart;
       let diff = newVal.length - val.length;
@@ -322,7 +313,6 @@
       inputField.value = text.substring(0, start) + val + text.substring(end);
       inputField.selectionStart = inputField.selectionEnd = start + val.length;
       inputField.focus();
-      // 触发 input 事件以激活上标转换
       inputField.dispatchEvent(new Event('input'));
     });
   });
@@ -403,7 +393,6 @@
     }, 1200);
   });
 
-  // 把数字转成 LaTeX 格式
   function formatLatexNumber(value) {
     if (Math.abs(value) < 1e-9) return "0";
     if (Math.abs(value - Math.round(value)) < 1e-9) return Math.round(value).toString();
@@ -413,22 +402,54 @@
     return `\\frac{${frac.n}}{${frac.d}}`;
   }
 
+  function getResultTex(obj) {
+    if (typeof obj === 'number' || (obj && obj.isFraction)) {
+      return formatLatexNumber(obj);
+    }
+    try {
+      return math.simplify(obj.toString()).toTex();
+    } catch(e) {
+      return obj.toString();
+    }
+  }
+
+  // 获取多项式次数
+  function getPolynomialDegree(exprStr) {
+    try {
+      let expr = math.parse(exprStr);
+      let simplified = math.simplify(expr);
+      let degree = 0;
+      let temp = simplified;
+      
+      // 如果没有 x，且包含其他函数，视为非线性或常数
+      if (!temp.toString().includes('x')) return 0;
+      
+      // 循环求导判断次数
+      while (temp.toString().includes('x') && degree <= 15) {
+        temp = math.derivative(temp, 'x');
+        temp = math.simplify(temp);
+        degree++;
+      }
+      return degree;
+    } catch (e) {
+      return -1; // 解析失败
+    }
+  }
+
   async function solveEquation() {
     const rawInput = inputField.value.trim();
     if (!rawInput) return;
     terminal.innerHTML = '';
     
-    // 1. 先将 Unicode 上标转回标准的 ^ 格式供 math.js 计算
+    // 1. 上标转标准格式
     let eqStr = rawInput;
     eqStr = eqStr.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿⁱ⁻⁺⁼⁽⁾]+/g, function(match) {
       let normal = '';
-      for (let i = 0; i < match.length; i++) {
-        normal += normalMap[match[i]] || match[i];
-      }
+      for (let i = 0; i < match.length; i++) { normal += normalMap[match[i]] || match[i]; }
       return '^' + normal;
     });
 
-    // 2. 其它符号替换
+    // 2. 符号替换
     eqStr = eqStr
       .replace(/\s+/g, '').replace(/X/g, 'x').replace(/√/g, 'sqrt')
       .replace(/π/g, 'pi').replace(/×/g, '*').replace(/÷/g, '/');
@@ -457,6 +478,81 @@
 
       await printToTerminal(`> 移项整理得: f(x) = ${fExpr} = 0`);
 
+      // ==========================================
+      // 🔥 核心：判断方程次数
+      // ==========================================
+      const degree = getPolynomialDegree(fExpr);
+      
+      if (degree === -1) {
+        await printToTerminal(`[错误] 无法解析方程结构。`, 'term-error');
+        return;
+      }
+
+      if (degree > 4) {
+        await printToTerminal(`\n[拦截] 该方程是一个 ${degree} 次方程。`, 'term-error');
+        await printToTerminal(`[提示] 本终端目前仅支持一元 1 ~ 4 次方程求解，暂不支持 4 次以上。`, 'term-error');
+        return; // 直接结束
+      }
+
+      if (degree === 0) {
+        await printToTerminal(`[提示] 这不是一个含有未知数 x 的有效方程。`, 'term-error');
+        return;
+      }
+
+      // 3次和4次：使用数值解法（扫描 + 二分法）找近似根
+      if (degree === 3 || degree === 4) {
+        await printToTerminal(`> 识别为 [一元 ${degree} 次方程]，正在启用数值扫描求解...`);
+        
+        let roots = [];
+        let step = 0.5;
+        
+        for (let x = -100; x < 100; x += step) {
+          let y1 = f.evaluate({ x: x });
+          let y2 = f.evaluate({ x: x + step });
+          
+          if (Math.abs(y1) < 1e-6) { roots.push(x); continue; }
+          
+          if (y1 * y2 < 0) {
+            let l = x, r = x + step;
+            for (let i = 0; i < 40; i++) {
+              let mid = (l + r) / 2;
+              let yMid = f.evaluate({ x: mid });
+              if (Math.abs(yMid) < 1e-7) break;
+              if (y1 * yMid < 0) {
+                r = mid;
+              } else {
+                l = mid;
+                y1 = yMid;
+              }
+            }
+            roots.push((l + r) / 2);
+          }
+        }
+
+        // 去重并保留 4 位小数
+        let uniqueRoots = [];
+        roots.forEach(r => {
+          let rounded = Math.round(r * 10000) / 10000;
+          if (!uniqueRoots.some(ur => Math.abs(ur - rounded) < 0.01)) {
+            uniqueRoots.push(rounded);
+          }
+        });
+
+        if (uniqueRoots.length === 0) {
+          await printToTerminal(`\n[答案] 在实数范围内没有找到交点。`, 'term-answer');
+        } else {
+          uniqueRoots.sort((a, b) => a - b);
+          for (let i = 0; i < uniqueRoots.length; i++) {
+            let label = uniqueRoots.length > 1 ? `x_{${i+1}}` : 'x';
+            await printMathToTerminal(uniqueRoots[i].toString(), `\n[答案] ${label} \\approx `);
+          }
+        }
+        return; // 结束
+      }
+
+      // ==========================================
+      // 1次和2次：走精确解析解（保留分数与根号）
+      // ==========================================
       const c = math.round(f.evaluate({ x: 0 }), 8);
       const f1 = math.round(f.evaluate({ x: 1 }), 8);
       const f_1 = math.round(f.evaluate({ x: -1 }), 8);
@@ -465,7 +561,7 @@
       const b = math.round((f1 - f_1) / 2, 8);
       const EPSILON = 1e-6;
 
-      if (Math.abs(a) > EPSILON) {
+      if (degree === 2) {
         await printToTerminal(`> 识别为 [一元二次方程] ax² + bx + c = 0`);
         await printToTerminal(`  系数: a = ${formatLatexNumber(a)}, b = ${formatLatexNumber(b)}, c = ${formatLatexNumber(c)}`);
         
@@ -474,52 +570,29 @@
 
         if (delta > EPSILON) {
           const sqrtDelta = math.sqrt(delta);
-          const x1 = math.simplify(math.divide(math.add(-b, sqrtDelta), 2 * a)).toTex();
-          const x2 = math.simplify(math.divide(math.subtract(-b, sqrtDelta), 2 * a)).toTex();
+          const x1Obj = math.divide(math.add(-b, sqrtDelta), 2 * a);
+          const x2Obj = math.divide(math.subtract(-b, sqrtDelta), 2 * a);
           
           await printToTerminal(`> Δ > 0，两个不相等的实数根。`);
-          await printMathToTerminal(x1, '\n[答案] x₁ = ');
-          await printMathToTerminal(x2, '[答案] x₂ = ');
+          await printMathToTerminal(getResultTex(x1Obj), '\n[答案] x₁ = ');
+          await printMathToTerminal(getResultTex(x2Obj), '[答案] x₂ = ');
         } else if (Math.abs(delta) <= EPSILON) {
-          const x = formatLatexNumber(-b / (2 * a));
+          const xObj = math.divide(-b, 2 * a);
           await printToTerminal(`> Δ = 0，两个相等的实数根。`);
-          await printMathToTerminal(x, '\n[答案] x₁ = x₂ = ');
+          await printMathToTerminal(getResultTex(xObj), '\n[答案] x₁ = x₂ = ');
         } else {
           await printToTerminal(`> Δ < 0，方程无实数根。`);
           await printToTerminal(`\n[答案] 无实数解`, 'term-answer');
         }
       } 
-      else if (Math.abs(b) > EPSILON) {
+      else if (degree === 1) {
         await printToTerminal(`> 识别为 [一元一次方程] bx + c = 0`);
         await printToTerminal(`> 移项得: ${formatLatexNumber(b)}x = ${formatLatexNumber(-c)}`);
         
-        const x = formatLatexNumber(-c / b);
-        await printMathToTerminal(x, '\n[答案] x = ');
-      } 
-      else {
-        if (Math.abs(c) < EPSILON) {
-          await printToTerminal(`> 恒等式，x 取任意实数。`);
-          await printToTerminal(`\n[答案] x ∈ R`, 'term-answer');
-        } else {
-          await printToTerminal(`> 无法直接提取多项式系数，切换至 [牛顿迭代法]...`);
-          let x0 = 1.0, iter = 0, solved = false;
-          const h = 1e-6;
-          const df = (x) => (f.evaluate({x: x + h}) - f.evaluate({x: x - h})) / (2 * h);
-
-          while (iter < 15) {
-            const fx = f.evaluate({ x: x0 });
-            if (Math.abs(fx) < 1e-7) { solved = true; break; }
-            const dfx = df(x0);
-            if (Math.abs(dfx) < 1e-9) break;
-            const x1 = x0 - fx / dfx;
-            await printToTerminal(`  迭代 ${iter + 1}: x = ${formatLatexNumber(x1)}`);
-            x0 = x1;
-            iter++;
-          }
-          if (solved) await printMathToTerminal(formatLatexNumber(x0), '\n[答案] 找到近似解: x ≈ ');
-          else await printToTerminal(`\n[答案] 未能在限定次数内找到实数解。`, 'term-error');
-        }
+        const xObj = math.divide(-c, b);
+        await printMathToTerminal(getResultTex(xObj), '\n[答案] x = ');
       }
+
     } catch (error) {
       await printToTerminal(`[错误] 解析失败: ${error.message}`, 'term-error');
       await printToTerminal(`请检查格式（支持使用 x, pi, 括号及运算符）`, 'term-error');

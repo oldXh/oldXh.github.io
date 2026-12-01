@@ -53,13 +53,83 @@
 
   .topbar a:hover { transform: scale(1.15); }
 
-  .search-box {
+  .container {
     width: 100%;
     max-width: 650px;
-    margin-bottom: 30px;
-    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
+  /* --- 上传区域（完全开放，无密码） --- */
+  .upload-panel {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(96, 165, 250, 0.4);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  
+  .upload-title {
+    font-size: 14px;
+    color: #93c5fd;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+
+  .upload-panel input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    font-family: inherit;
+    transition: border 0.2s;
+  }
+  .upload-panel input[type="text"]:focus { border-color: rgba(96, 165, 250, 0.8); }
+  
+  .upload-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .upload-actions button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-choose {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f2ead8;
+  }
+  .btn-choose:hover { background: rgba(255, 255, 255, 0.2); }
+  
+  .btn-upload {
+    background: #2563eb;
+    color: #fff;
+  }
+  .btn-upload:hover { background: #3b82f6; box-shadow: 0 0 15px rgba(37, 99, 235, 0.5); }
+
+  /* --- 搜索框 --- */
+  .search-box {
+    width: 100%;
+    margin-bottom: 30px;
+  }
   .search-box input {
     width: 100%;
     padding: 16px 24px;
@@ -79,9 +149,9 @@
     background: rgba(255, 255, 255, 0.08);
   }
 
+  /* --- 资源列表 --- */
   .audio-list {
     width: 100%;
-    max-width: 650px;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -94,25 +164,24 @@
     gap: 10px 24px;
     padding: 18px 10px;
     border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
-    font-size: 22px;
+    font-size: 20px;
     transition: background-color 0.3s;
   }
-  .audio-item:hover {
-    background: rgba(255, 255, 255, 0.03);
-  }
+  .audio-item:hover { background: rgba(255, 255, 255, 0.03); }
   .audio-item.hidden { display: none; }
 
   .audio-name {
     font-weight: 500;
     letter-spacing: 0.02em;
+    word-break: break-all;
   }
 
-  .audio-actions { display: flex; gap: 24px; margin-left: auto; }
+  .audio-actions { display: flex; gap: 20px; margin-left: auto; }
 
   .btn-link {
     color: #60a5fa;
     text-decoration: none;
-    font-size: 20px;
+    font-size: 18px;
     cursor: pointer;
     white-space: nowrap;
     background: none;
@@ -125,6 +194,11 @@
     color: #93c5fd;
     text-shadow: 0 0 10px rgba(147, 197, 253, 0.6);
   }
+  .btn-delete-file {
+    color: #ef4444;
+    font-size: 16px;
+  }
+  .btn-delete-file:hover { color: #ff8a8a; text-shadow: 0 0 10px rgba(255, 138, 138, 0.6); }
 
   .video-wrapper {
     display: none;
@@ -132,10 +206,13 @@
     margin-top: 15px;
   }
 
-  .video-wrapper video {
+  .video-wrapper video, .video-wrapper img {
     width: 100%;
+    max-height: 400px;
+    object-fit: contain;
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    background: #000;
   }
 
   .video-wrapper audio {
@@ -153,13 +230,14 @@
   }
 
   @media (max-width: 480px) {
-    .audio-item { font-size: 18px; gap: 8px 16px; }
-    .btn-link { font-size: 17px; }
+    .audio-item { font-size: 16px; gap: 8px 16px; }
+    .btn-link { font-size: 15px; }
     .search-box input { font-size: 16px; padding: 12px 16px; }
+    .upload-actions { flex-direction: column; }
   }
 
   /* ==========================================
-     新增：密码遮罩层样式
+     密码遮罩层样式（仅用于进入页面）
      ========================================== */
   #password-overlay {
     position: fixed; inset: 0;
@@ -246,43 +324,38 @@
 </div>
 
 <!-- 原页面内容区（默认隐藏） -->
-<div id="page-content" style="display: none; width: 100%; display: flex; flex-direction: column; align-items: center;">
+<div id="page-content" style="display: none; width: 100%; flex-direction: column; align-items: center;">
   <div class="topbar">
     <a href="index.html">← 返回首页</a>
   </div>
 
-  <div class="search-box">
-    <input type="text" id="searchInput" placeholder="搜索内容（例如：wzy、吉他、love story）...">
+  <div class="container">
+    <!-- 上传区域（完全开放） -->
+    <div class="upload-panel">
+      <div class="upload-title">📁 添加新资源（不限格式）</div>
+      <input type="text" id="uploadName" placeholder="输入资源名称（例如：wzy弹吉他）...">
+      <div class="upload-actions">
+        <button class="btn-choose" id="btnChoose">选择文件 (支持相册)</button>
+        <!-- accept 决定了移动设备能选什么文件，这里支持相册里的视频/图片，以及各种文档 -->
+        <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt" style="display:none;" multiple>
+        <button class="btn-upload" id="btnUpload">确认上传</button>
+      </div>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索内容...">
+    </div>
+
+    <!-- 资源列表 -->
+    <ul class="audio-list" id="audioList"></ul>
+
+    <!-- 空状态 -->
+    <p class="empty-tip" id="emptyTip">没有找到匹配的内容，换个关键词试试～</p>
   </div>
-
-  <ul class="audio-list" id="audioList">
-    <li class="audio-item" data-name="wzy弹吉他">
-      <span class="audio-name">1. wzy弹吉他</span>
-      <div class="audio-actions">
-        <button class="btn-link" onclick="toggleVideo('wzy', this)">(观看)</button>
-        <a class="btn-link" href="0bcb4b8b3a3fa8d1cce10168a370317c.mp4" download="wzy弹吉他.mp4">(下载)</a>
-      </div>
-      <div class="video-wrapper" id="wrapper-wzy">
-        <video id="video-wzy" src="0bcb4b8b3a3fa8d1cce10168a370317c.mp4" controls preload="none"></video>
-      </div>
-    </li>
-
-    <li class="audio-item" data-name="love story taylor swift 霉霉 爱情故事">
-      <span class="audio-name">2. Love Story</span>
-      <div class="audio-actions">
-        <button class="btn-link" onclick="toggleAudio('love', this)">(收听)</button>
-        <a class="btn-link" href="love%20story.mp3" download="Love Story.mp3">(下载)</a>
-      </div>
-      <div class="video-wrapper" id="wrapper-love">
-        <audio id="audio-love" src="love%20story.mp3" controls preload="none"></audio>
-      </div>
-    </li>
-  </ul>
-
-  <p class="empty-tip" id="emptyTip">没有找到匹配的内容，换个关键词试试～</p>
 </div>
 
-<!-- 密码校验逻辑 -->
+<!-- 密码校验逻辑（进入页面唯一的门槛） -->
 <script>
   const overlay = document.getElementById('password-overlay');
   const pageContent = document.getElementById('page-content');
@@ -290,17 +363,14 @@
   const pwdBtn = document.getElementById('pwd-btn');
   const pwdError = document.getElementById('pwd-error');
 
-  // 检查之前是否已经验证通过
   if (sessionStorage.getItem('download_auth') === 'true') {
     overlay.style.display = 'none';
-    pageContent.style.display = 'flex'; // 恢复原本的 flex 居中布局
+    pageContent.style.display = 'flex';
   }
 
   function checkPassword() {
-    const val = pwdInput.value;
-    if (val === '230423042304') {
+    if (pwdInput.value === '230423042304') {
       sessionStorage.setItem('download_auth', 'true');
-      overlay.style.transition = 'opacity 0.5s';
       overlay.style.opacity = '0';
       setTimeout(() => {
         overlay.style.display = 'none';
@@ -314,66 +384,169 @@
   }
 
   pwdBtn.addEventListener('click', checkPassword);
-  pwdInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') checkPassword();
-  });
+  pwdInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') checkPassword(); });
 </script>
 
-<!-- 资源库逻辑 -->
+<!-- 资源库与 IndexedDB 逻辑（完全不需要密码） -->
 <script>
-  const searchInput = document.getElementById('searchInput');
-  const audioList = document.getElementById('audioList');
-  const emptyTip = document.getElementById('emptyTip');
-  const items = Array.from(audioList.querySelectorAll('.audio-item'));
+  // 默认写死的资源（Love Story 已删）
+  const defaultFiles = [
+    { id: 'static-1', name: "wzy弹吉他", type: "video", url: "0bcb4b8b3a3fa8d1cce10168a370317c.mp4", fileName: "wzy弹吉他.mp4" }
+  ];
 
-  searchInput.addEventListener('input', function () {
-    const keyword = this.value.trim().toLowerCase();
+  let db;
+  let uploadedFiles = []; 
+  
+  const audioList = document.getElementById('audioList');
+  const searchInput = document.getElementById('searchInput');
+  const emptyTip = document.getElementById('emptyTip');
+  
+  const uploadNameInput = document.getElementById('uploadName');
+  const fileInput = document.getElementById('fileInput');
+  const btnChoose = document.getElementById('btnChoose');
+  const btnUpload = document.getElementById('btnUpload');
+
+  // 初始化本地数据库 (IndexedDB)
+  const request = indexedDB.open('DownloadPageDB', 1);
+  
+  request.onupgradeneeded = function(e) {
+    let db = e.target.result;
+    if (!db.objectStoreNames.contains('files')) {
+      db.createObjectStore('files', { keyPath: 'id' });
+    }
+  };
+
+  request.onsuccess = function(e) {
+    db = e.target.result;
+    loadFilesFromDB();
+  };
+
+  function loadFilesFromDB() {
+    if (!db) return;
+    const tx = db.transaction(['files'], 'readonly');
+    const store = tx.objectStore('files');
+    const getAllReq = store.getAll();
+    
+    getAllReq.onsuccess = function() {
+      uploadedFiles = getAllReq.result.map(item => {
+        item.url = URL.createObjectURL(item.data);
+        return item;
+      });
+      renderList();
+    };
+  }
+
+  // 处理上传
+  btnChoose.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      btnChoose.textContent = `已选择 ${fileInput.files.length} 个文件`;
+      btnChoose.style.color = '#60a5fa';
+    }
+  });
+
+  btnUpload.addEventListener('click', () => {
+    let customName = uploadNameInput.value.trim();
+    const files = fileInput.files;
+
+    if (!customName) return alert('请先填写资源名称！');
+    if (files.length === 0) return alert('请先选择要上传的文件！');
+
+    const tx = db.transaction(['files'], 'readwrite');
+    const store = tx.objectStore('files');
+
+    for (let i = 0; i < files.length; i++) {
+      let file = files[i];
+      let fileNameToUse = files.length > 1 ? `${customName}_${i+1}` : customName;
+      
+      let fileType = 'other';
+      if (file.type.startsWith('image/')) fileType = 'image';
+      else if (file.type.startsWith('video/')) fileType = 'video';
+      else if (file.type.startsWith('audio/')) fileType = 'audio';
+
+      store.put({
+        id: 'uploaded-' + Date.now() + '-' + i,
+        name: fileNameToUse,
+        type: fileType,
+        data: file, 
+        fileName: file.name
+      });
+    }
+
+    tx.oncomplete = function() {
+      alert('上传成功！');
+      uploadNameInput.value = '';
+      fileInput.value = '';
+      btnChoose.textContent = '选择文件 (支持相册)';
+      btnChoose.style.color = '#f2ead8';
+      loadFilesFromDB(); 
+    };
+  });
+
+  // 渲染列表
+  function renderList(keyword = '') {
+    audioList.innerHTML = '';
+    const allFiles = [...uploadedFiles, ...defaultFiles];
     let visibleCount = 0;
 
-    items.forEach(item => {
-      const name = (item.getAttribute('data-name') || '').toLowerCase();
-      if (name.includes(keyword)) {
-        item.classList.remove('hidden');
-        visibleCount++;
-      } else {
-        item.classList.add('hidden');
-      }
+    allFiles.forEach((item, index) => {
+      if (keyword && !item.name.toLowerCase().includes(keyword.toLowerCase())) return;
+      
+      visibleCount++;
+      const li = document.createElement('li');
+      li.className = 'audio-item';
+      
+      let actionText = item.type === 'video' ? '(观看)' : item.type === 'audio' ? '(收听)' : item.type === 'image' ? '(查看)' : '(下载)';
+      let deleteBtnHTML = item.id.startsWith('uploaded-') ? `<button class="btn-link btn-delete-file" onclick="deleteFile('${item.id}')">(删除)</button>` : '';
+
+      li.innerHTML = `
+        <span class="audio-name">${visibleCount}. ${item.name}</span>
+        <div class="audio-actions">
+          <button class="btn-link" onclick="toggleMedia('${item.id}', '${item.type}', this)">${actionText}</button>
+          <a class="btn-link" href="${item.url}" download="${item.fileName || item.name}">(下载)</a>
+          ${deleteBtnHTML}
+        </div>
+        <div class="video-wrapper" id="wrapper-${item.id}">
+          ${getMediaHTML(item)}
+        </div>
+      `;
+      audioList.appendChild(li);
     });
 
     emptyTip.style.display = visibleCount === 0 ? 'block' : 'none';
-  });
+  }
 
-  function toggleVideo(id, btn) {
-    const wrapper = document.getElementById('wrapper-' + id);
-    const video = document.getElementById('video-' + id);
+  function getMediaHTML(item) {
+    if (item.type === 'video') return `<video id="media-${item.id}" src="${item.url}" controls preload="none"></video>`;
+    if (item.type === 'audio') return `<audio id="media-${item.id}" src="${item.url}" controls preload="none"></audio>`;
+    if (item.type === 'image') return `<img id="media-${item.id}" src="${item.url}" alt="${item.name}">`;
+    return `<p style="color:#cdbf9e; font-size:14px; padding:10px;">该文件不支持在线预览，请点击下载。</p>`;
+  }
 
+  window.toggleMedia = function(id, type, btn) {
+    const wrapper = document.getElementById(`wrapper-${id}`);
+    const media = document.getElementById(`media-${id}`);
+    
     if (wrapper.style.display === 'none' || wrapper.style.display === '') {
       wrapper.style.display = 'block';
-      video.play().catch(e => console.log('等待用户手动播放'));
+      if (media && media.play) media.play().catch(e => {});
       btn.textContent = '(收起)';
     } else {
       wrapper.style.display = 'none';
-      video.pause();
-      video.currentTime = 0;
-      btn.textContent = '(观看)';
+      if (media && media.pause) { media.pause(); media.currentTime = 0; }
+      btn.textContent = type === 'video' ? '(观看)' : type === 'audio' ? '(收听)' : '(查看)';
     }
-  }
+  };
 
-  function toggleAudio(id, btn) {
-    const wrapper = document.getElementById('wrapper-' + id);
-    const audio = document.getElementById('audio-' + id);
+  window.deleteFile = function(id) {
+    if (!confirm('确定要删除这个文件吗？')) return;
+    const tx = db.transaction(['files'], 'readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete = function() { loadFilesFromDB(); };
+  };
 
-    if (wrapper.style.display === 'none' || wrapper.style.display === '') {
-      wrapper.style.display = 'block';
-      audio.play().catch(e => console.log('等待用户手动播放'));
-      btn.textContent = '(收起)';
-    } else {
-      wrapper.style.display = 'none';
-      audio.pause();
-      audio.currentTime = 0;
-      btn.textContent = '(收听)';
-    }
-  }
+  searchInput.addEventListener('input', function() { renderList(this.value.trim()); });
 </script>
 
 </body>

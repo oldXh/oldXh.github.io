@@ -1,13 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公告📢</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #0d0d1a;
+    font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 50%, #1c1c20, #0b0b0d 70%);
+    z-index: -1; pointer-events: none;
+  }
+
+  .topbar {
+    position: fixed; left: 0; top: 0; width: 100%; height: 42px;
+    background: linear-gradient(90deg, rgba(30,58,138,0.6) 0%, rgba(37,99,235,0.7) 50%, rgba(30,58,138,0.6) 100%);
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .topbar a {
+    color: #ffffff; text-decoration: none; font-size: 16px;
+    letter-spacing: 0.15em; transition: transform 0.2s ease;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .topbar a:hover { transform: scale(1.15); }
+
+  .container {
+    max-width: 800px; margin: 100px auto 80px;
+    padding: 0 20px; z-index: 1; position: relative;
+  }
+
+  .filter-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 40px; flex-wrap: wrap; gap: 15px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 15px 25px; border-radius: 12px;
+    border: 1px solid rgba(255, 220, 150, 0.15);
+  }
+
+  .filter-title {
+    font-size: 24px; color: #f2ead8;
+    font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
+    letter-spacing: 2px; text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+  }
+
+  .date-picker-group { display: flex; align-items: center; gap: 10px; }
+
+  input[type="date"] {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 220, 150, 0.3);
+    border-radius: 8px; padding: 8px 12px; color: #f2ead8;
+    font-family: inherit; font-size: 15px; outline: none;
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  input[type="date"]:focus {
+    border-color: rgba(96, 165, 250, 0.8);
+    box-shadow: 0 0 15px rgba(96, 165, 250, 0.3);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+  .btn-reset, .btn-admin {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #cdbf9e; padding: 8px 16px; border-radius: 8px;
+    font-size: 14px; cursor: pointer; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-reset:hover, .btn-admin:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+  .btn-admin { color: #f0b429; border-color: rgba(240, 180, 41, 0.4); }
+  .btn-admin:hover { background: rgba(240, 180, 41, 0.15); }
+
+  .timeline { position: relative; display: flex; flex-direction: column; gap: 20px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 30px; top: 0; bottom: 0;
+    width: 2px; background: rgba(255, 255, 255, 0.1);
+  }
+
+  .post-card {
+    display: flex; align-items: flex-start; gap: 20px;
+    position: relative; animation: fadeIn 0.4s ease;
+  }
+
+  .post-date {
+    width: 60px; height: 60px; flex-shrink: 0;
+    background: #1c1c20; border: 2px solid rgba(96, 165, 250, 0.5);
+    border-radius: 12px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; z-index: 2;
+    box-shadow: 0 0 15px rgba(96, 165, 250, 0.15);
+  }
+  .post-date .month { font-size: 12px; color: #8a8a96; margin-bottom: 2px; }
+  .post-date .day { font-size: 22px; font-weight: bold; color: #60a5fa; line-height: 1; font-family: -apple-system, sans-serif; }
+
+  .post-content {
+    flex: 1; background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px; padding: 20px; transition: all 0.3s ease;
+    position: relative;
+  }
+  .post-content:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(96, 165, 250, 0.4); transform: translateX(5px);
+  }
+
+  .post-title { font-size: 20px; color: #f2ead8; font-weight: 600; margin-bottom: 10px; letter-spacing: 1px; }
+  .post-body { font-size: 15px; color: #cdbf9e; line-height: 1.8; white-space: pre-wrap; }
+
+  .empty-state { text-align: center; color: #8a8a96; padding: 60px 0; font-size: 16px; display: none; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 600px) {
+    .filter-bar { flex-direction: column; align-items: stretch; }
+    .date-picker-group { justify-content: space-between; }
+    .timeline::before { left: 20px; }
+    .post-date { width: 44px; height: 44px; border-radius: 8px; }
+    .post-date .month { display: none; }
+    .post-date .day { font-size: 18px; }
+    .post-content { padding: 15px; }
+    .post-title { font-size: 17px; }
+  }
+
+  /* 管理员面板 */
+  #admin-panel {
+    display: none; background: rgba(20, 28, 48, 0.6);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    border-radius: 12px; padding: 20px; margin-bottom: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4); animation: fadeIn 0.3s ease;
+  }
+  #admin-panel h3 { color: #60a5fa; font-size: 18px; margin-bottom: 15px; }
+  .admin-form { display: flex; flex-direction: column; gap: 12px; }
+  .admin-form input, .admin-form textarea {
+    width: 100%; background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px; padding: 10px; color: #fff;
+    font-family: inherit; font-size: 14px; outline: none;
+  }
+  .admin-form input:focus, .admin-form textarea:focus { border-color: #60a5fa; }
+  .admin-form textarea { resize: vertical; min-height: 80px; }
+  .admin-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 5px; }
+  .admin-btn {
+    padding: 8px 16px; border-radius: 6px; font-size: 14px;
+    cursor: pointer; border: none; font-family: inherit; transition: all 0.2s;
+  }
+  .btn-publish { background: #2563eb; color: #fff; }
+  .btn-publish:hover { background: #3b82f6; }
+  .btn-export {
+    background: rgba(240, 180, 41, 0.2); color: #f0b429;
+    border: 1px solid rgba(240, 180, 41, 0.5);
+  }
+  .btn-export:hover { background: rgba(240, 180, 41, 0.4); color: #fff; }
+  .btn-delete {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(239, 68, 68, 0.2); color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    padding: 4px 8px; border-radius: 4px;
+    font-size: 12px; cursor: pointer; display: none;
+  }
+  .btn-delete:hover { background: rgba(239, 68, 68, 0.5); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html">← 返回首页</a>
+</div>
+
+<div class="container">
+  <div class="filter-bar">
+    <div class="filter-title">📢 站点公告</div>
+    <div class="date-picker-group">
+      <input type="date" id="datePicker">
+      <button class="btn-reset" id="btnReset">查看全部</button>
+      <button class="btn-admin" id="btnAdmin">🔒 管理</button>
+    </div>
+  </div>
+
+  <div id="admin-panel">
+    <h3>👑 管理员控制台</h3>
+    <div class="admin-form">
+      <input type="date" id="new-date">
+      <input type="text" id="new-title" placeholder="公告标题">
+      <textarea id="new-content" placeholder="公告内容（可选）"></textarea>
+      <div class="admin-actions">
+        <button class="admin-btn btn-export" id="btnExport">📋 复制最新代码</button>
+        <button class="admin-btn btn-publish" id="btnPublish">发布公告</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+  <div class="empty-state" id="emptyState">这一天没有发布公告哦，换个日期试试吧～</div>
+</div>
+
+<script>
+  // ==========================================
+  // 这里就是你之前的所有公告数据，我已经帮你修好了
+  // ==========================================
   const defaultAnnouncements = [
     {
         "date": "2026-12-01",
         "title": "更新下载",
-        "content": "用户现在可以自己上传文件了。"
+        "content": "用户现在可以在已上传文件了。"
     },
     {
         "date": "2026-11-30",
         "title": "更新“方程”，加入限权机制",
-        "content": "结果保留分数和根式\n同时加入了限权机制，为后续转正准备"
+        "content": "结果保留分数和根式\n同时加入了限权机制，为后续转正做准备"
     },
     {
         "date": "2026-11-25",
@@ -44,4 +254,102 @@
         "title": "于2026.10.31开始编辑",
         "content": "网站正式动工。"
     }
-];
+  ];
+
+  let announcements = JSON.parse(localStorage.getItem('site_announcements')) || [...defaultAnnouncements];
+  
+  const timeline = document.getElementById('timeline');
+  const emptyState = document.getElementById('emptyState');
+  const datePicker = document.getElementById('datePicker');
+  const btnReset = document.getElementById('btnReset');
+
+  const btnAdmin = document.getElementById('btnAdmin');
+  const adminPanel = document.getElementById('admin-panel');
+  const newDate = document.getElementById('new-date');
+  const newTitle = document.getElementById('new-title');
+  const newContent = document.getElementById('new-content');
+  const btnPublish = document.getElementById('btnPublish');
+  const btnExport = document.getElementById('btnExport');
+
+  let isAdminMode = false;
+
+  btnAdmin.addEventListener('click', () => {
+    if (isAdminMode) {
+      isAdminMode = false; adminPanel.style.display = 'none';
+      btnAdmin.textContent = '🔒 管理'; btnAdmin.style.color = '#f0b429';
+      render(); return;
+    }
+    const pwd = prompt('请输入管理员密码：');
+    if (pwd === '111021') {
+      isAdminMode = true; adminPanel.style.display = 'block';
+      btnAdmin.textContent = '❌ 退出管理'; btnAdmin.style.color = '#ef4444';
+      const today = new Date();
+      newDate.value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      render(); 
+    } else if (pwd !== null) { alert('密码错误！'); }
+  });
+
+  btnPublish.addEventListener('click', () => {
+    const d = newDate.value; const t = newTitle.value.trim(); const c = newContent.value.trim();
+    if (!d || !t) { alert('日期和标题不能为空！'); return; }
+    announcements.unshift({ date: d, title: t, content: c });
+    localStorage.setItem('site_announcements', JSON.stringify(announcements));
+    newTitle.value = ''; newContent.value = ''; datePicker.value = '';
+    render(); alert('发布成功！已保存到本地。');
+  });
+
+  btnExport.addEventListener('click', () => {
+    const codeStr = `  const defaultAnnouncements = ${JSON.stringify(announcements, null, 4)};`;
+    navigator.clipboard.writeText(codeStr).then(() => {
+      alert('代码已复制到剪贴板！\n\n请打开 aboutus.html，用复制的代码替换掉原来的 defaultAnnouncements 数组，然后上传到 GitHub 即可让所有人看到更新。');
+    }).catch(err => { alert('复制失败，请手动在控制台查看。'); console.log(codeStr); });
+  });
+
+  function formatDateDisplay(dateStr) {
+    const d = new Date(dateStr);
+    return { month: (d.getMonth() + 1).toString().padStart(2, '0'), day: d.getDate().toString().padStart(2, '0') };
+  }
+
+  function render(filterDate = '') {
+    timeline.innerHTML = ''; let hasData = false;
+    const sorted = [...announcements].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    sorted.forEach((post) => {
+      if (filterDate && post.date !== filterDate) return;
+      hasData = true;
+      const { month, day } = formatDateDisplay(post.date);
+      const card = document.createElement('div');
+      card.className = 'post-card';
+      card.innerHTML = `
+        <div class="post-date">
+          <div class="month">${month}月</div>
+          <div class="day">${day}</div>
+        </div>
+        <div class="post-content">
+          <div class="post-title">${post.title}</div>
+          ${post.content ? `<div class="post-body">${post.content}</div>` : ''}
+          ${isAdminMode ? `<button class="btn-delete" onclick="deletePost('${post.date}', '${post.title.replace(/'/g, "\\'")}')">删除</button>` : ''}
+        </div>
+      `;
+      timeline.appendChild(card);
+    });
+    emptyState.style.display = hasData ? 'none' : 'block';
+  }
+
+  window.deletePost = function(date, title) {
+    if (confirm('确定要删除这条公告吗？')) {
+      const idx = announcements.findIndex(a => a.date === date && a.title === title);
+      if (idx !== -1) {
+        announcements.splice(idx, 1);
+        localStorage.setItem('site_announcements', JSON.stringify(announcements));
+        render();
+      }
+    }
+  };
+
+  datePicker.addEventListener('change', (e) => { render(e.target.value); });
+  btnReset.addEventListener('click', () => { datePicker.value = ''; render(); });
+  render();
+</script>
+</body>
+</html>

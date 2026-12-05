@@ -44,7 +44,8 @@
     display: flex; flex-direction: column; align-items: center;
   }
 
-  #admin-panel {
+  /* 上传面板 */
+  #upload-panel {
     display: none; width: 100%;
     background: rgba(20, 28, 48, 0.6);
     border: 1px solid rgba(96, 165, 250, 0.4);
@@ -53,24 +54,20 @@
     box-shadow: 0 4px 20px rgba(0,0,0,0.4);
     animation: fadeIn 0.3s ease;
   }
-  #admin-panel h3 {
-    color: #60a5fa; font-size: 18px; margin-bottom: 15px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
+  #upload-panel h3 { color: #60a5fa; font-size: 18px; margin-bottom: 15px; }
+  .upload-form { display: flex; flex-direction: column; gap: 12px; }
   
-  .admin-form { display: flex; flex-direction: column; gap: 12px; }
-
-  .admin-form input[type="text"], .admin-form input[type="password"] {
+  .upload-form input[type="text"] {
     width: 100%; padding: 12px 15px;
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 6px; color: #fff; font-size: 14px;
     outline: none; font-family: inherit; transition: border 0.2s;
   }
-  .admin-form input:focus { border-color: #60a5fa; }
+  .upload-form input:focus { border-color: #60a5fa; }
   
-  .admin-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 5px; }
-  .admin-btn {
+  .upload-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 5px; }
+  .btn-upload-action {
     padding: 8px 16px; border-radius: 6px; font-size: 14px;
     cursor: pointer; border: none; font-family: inherit; transition: all 0.2s;
   }
@@ -95,16 +92,17 @@
   }
   .search-box input:focus { border-color: rgba(59, 130, 246, 0.8); }
 
-  .btn-admin {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(240, 180, 41, 0.4);
-    color: #f0b429; padding: 0 20px; border-radius: 12px;
+  /* 上传按钮 */
+  .btn-trigger-upload {
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(96, 165, 250, 0.5);
+    color: #60a5fa; padding: 0 20px; border-radius: 12px;
     font-size: 15px; cursor: pointer; transition: all 0.2s;
     font-family: inherit; white-space: nowrap;
     display: flex; align-items: center; justify-content: center;
   }
-  .btn-admin:hover { background: rgba(240, 180, 41, 0.15); color: #fff; }
-  .btn-admin.active { color: #ef4444; border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.15); }
+  .btn-trigger-upload:hover { background: rgba(37, 99, 235, 0.5); color: #fff; }
+  .btn-trigger-upload.active { background: rgba(239, 68, 68, 0.2); color: #ef4444; border-color: rgba(239, 68, 68, 0.5); }
 
   .audio-list { width: 100%; list-style: none; padding: 0; margin: 0; }
   .audio-item {
@@ -122,7 +120,6 @@
     font-family: inherit; transition: all 0.3s ease;
   }
   .btn-link:hover { color: #93c5fd; text-shadow: 0 0 10px rgba(147, 197, 253, 0.6); }
-  .btn-delete-file { color: #ef4444; font-size: 16px; }
 
   .video-wrapper { display: none; width: 100%; margin-top: 15px; }
   .video-wrapper video, .video-wrapper img {
@@ -132,6 +129,7 @@
   .video-wrapper audio { width: 100%; display: block; border-radius: 8px; }
   .empty-tip { display: none; color: rgba(255, 255, 255, 0.5); font-size: 18px; margin-top: 30px; text-align: center; }
 
+  /* 遮罩层 */
   #password-overlay {
     position: fixed; inset: 0; background: #0b0b0d;
     display: flex; justify-content: center; align-items: center;
@@ -167,14 +165,15 @@
 
   @media (max-width: 480px) {
     .control-row { flex-direction: column; }
-    .btn-admin { padding: 12px; }
-    .admin-actions { flex-direction: column; }
-    .admin-btn { width: 100%; }
+    .btn-trigger-upload { padding: 12px; }
+    .upload-actions { flex-direction: column; }
+    .btn-upload-action { width: 100%; }
   }
 </style>
 </head>
 <body>
 
+<!-- 进站密码遮罩层 -->
 <div id="password-overlay">
   <div class="password-box">
     <h2>资源库受限 🔒</h2>
@@ -191,25 +190,19 @@
 
   <div class="container">
     
-    <div id="admin-panel">
-      <h3>👑 管理员控制台</h3>
-      <div class="admin-form">
-        
+    <!-- 上传面板（点击按钮直接显示，无密码） -->
+    <div id="upload-panel">
+      <h3>📁 上传新资源</h3>
+      <div class="upload-form">
         <div style="display:flex; flex-direction:column; gap:5px;">
-          <label style="font-size:12px; color:#8a8a96;">GitHub Token (已内置，无需修改)</label>
-          <input type="password" id="githubToken" readonly>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:5px; margin-top:5px;">
-          <label style="font-size:12px; color:#8a8a96;">上传资源</label>
           <input type="text" id="uploadName" placeholder="输入资源名称（例如：wzy弹吉他）">
           <input type="file" id="fileInput" style="display:none;" onchange="handleFileSelect(this)">
-          <button class="admin-btn btn-file" id="btnChoose">选择文件</button>
+          <button class="btn-upload-action btn-file" id="btnChoose">选择文件</button>
         </div>
 
-        <div class="admin-actions">
-          <button class="admin-btn btn-export" id="btnExport">📋 复制最新代码</button>
-          <button class="admin-btn btn-publish" id="btnUpload">确认上传</button>
+        <div class="upload-actions">
+          <button class="btn-upload-action btn-export" id="btnExport">📋 复制最新代码</button>
+          <button class="btn-upload-action btn-publish" id="btnUpload">确认上传到 GitHub</button>
         </div>
       </div>
     </div>
@@ -218,7 +211,7 @@
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="搜索内容...">
       </div>
-      <button class="btn-admin" id="btnAdmin">🔒 管理</button>
+      <button class="btn-trigger-upload" id="btnToggleUpload">上传文件</button>
     </div>
 
     <ul class="audio-list" id="audioList"></ul>
@@ -227,11 +220,14 @@
 </div>
 
 <script>
-  // 🔥 这里就是你写死的 Token 🔥
+  // 🔥 你的 GitHub Token
   const HARDCODED_TOKEN = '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';
+  const REPO_OWNER = 'oldXh';
+  const REPO_NAME = 'oldXh.github.io';
+  const BRANCH = 'main'; // 如果报错请改成 master
 
   // ==========================================
-  // 1. 页面基础密码与管理员状态
+  // 1. 页面进站密码
   // ==========================================
   const overlay = document.getElementById('password-overlay');
   const pageContent = document.getElementById('page-content');
@@ -269,44 +265,29 @@
   const searchInput = document.getElementById('searchInput');
   const emptyTip = document.getElementById('emptyTip');
   
-  const adminPanel = document.getElementById('admin-panel');
-  const btnAdmin = document.getElementById('btnAdmin');
+  const uploadPanel = document.getElementById('upload-panel');
+  const btnToggleUpload = document.getElementById('btnToggleUpload');
   const btnExport = document.getElementById('btnExport');
   const btnUpload = document.getElementById('btnUpload');
   const btnChoose = document.getElementById('btnChoose');
   
   const uploadNameInput = document.getElementById('uploadName');
   const fileInput = document.getElementById('fileInput');
-  const githubTokenInput = document.getElementById('githubToken');
 
-  let isAdminMode = false;
   let selectedFile = null;
 
-  // 默认填入写死的 Token
-  githubTokenInput.value = HARDCODED_TOKEN;
-
   // ==========================================
-  // 3. 管理员模式逻辑
+  // 3. 切换上传面板显示
   // ==========================================
-  btnAdmin.addEventListener('click', () => {
-    if (isAdminMode) {
-      isAdminMode = false;
-      btnAdmin.classList.remove('active');
-      btnAdmin.innerHTML = '🔒 管理';
-      adminPanel.style.display = 'none';
-      renderList();
-      return;
-    }
-
-    const pwd = prompt('请输入管理员密码：');
-    if (pwd === '111021') {
-      isAdminMode = true;
-      btnAdmin.classList.add('active');
-      btnAdmin.innerHTML = '❌ 退出管理';
-      adminPanel.style.display = 'block';
-      renderList();
-    } else if (pwd !== null) {
-      alert('密码错误！');
+  btnToggleUpload.addEventListener('click', () => {
+    if (uploadPanel.style.display === 'block') {
+      uploadPanel.style.display = 'none';
+      btnToggleUpload.classList.remove('active');
+      btnToggleUpload.textContent = '上传文件';
+    } else {
+      uploadPanel.style.display = 'block';
+      btnToggleUpload.classList.add('active');
+      btnToggleUpload.textContent = '取消上传';
     }
   });
 
@@ -325,7 +306,6 @@
 
   btnUpload.addEventListener('click', async () => {
     const customName = uploadNameInput.value.trim();
-    const token = HARDCODED_TOKEN; // 直接用写死的 Token
 
     if (!customName) return alert('请填写资源名称！');
     if (!selectedFile) return alert('请选择文件！');
@@ -340,19 +320,20 @@
       const ext = selectedFile.name.split('.').pop() || 'file';
       const remoteFileName = `upload_${Date.now()}.${ext}`;
       const path = `uploads/${remoteFileName}`;
-      const url = `https://api.github.com/repos/oldXh/oldXh.github.io/contents/${path}`;
+      
+      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`;
       
       const response = await fetch(url, {
         method: 'PUT',
         headers: {
-          'Authorization': `token ${token}`,
+          'Authorization': `token ${HARDCODED_TOKEN}`,
           'Accept': 'application/vnd.github.v3+json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           message: `Upload ${customName}`,
           content: base64Data,
-          branch: 'main'
+          branch: BRANCH
         })
       });
 
@@ -361,7 +342,7 @@
         throw new Error(err.message || '上传失败');
       }
 
-      const publicUrl = `https://oldxh.github.io/${path}`;
+      const publicUrl = `https://${REPO_OWNER}.github.io/${path}`;
       
       let fileType = 'other';
       if (selectedFile.type.startsWith('image/')) fileType = 'image';
@@ -385,6 +366,12 @@
       btnChoose.textContent = '选择文件';
       btnChoose.style.color = '#f2ead8';
       selectedFile = null;
+      
+      // 上传完自动收起面板
+      uploadPanel.style.display = 'none';
+      btnToggleUpload.classList.remove('active');
+      btnToggleUpload.textContent = '上传文件';
+      
       renderList();
 
     } catch (error) {
@@ -392,7 +379,7 @@
       alert('上传失败: ' + error.message);
     } finally {
       btnUpload.disabled = false;
-      btnUpload.textContent = '确认上传';
+      btnUpload.textContent = '确认上传到 GitHub';
     }
   });
 
@@ -440,18 +427,12 @@
       li.className = 'audio-item';
       
       let actionText = item.type === 'video' ? '(观看)' : item.type === 'audio' ? '(收听)' : item.type === 'image' ? '(查看)' : '(下载)';
-      
-      let deleteBtnHTML = '';
-      if (isAdminMode && item.id.startsWith('gh-')) {
-        deleteBtnHTML = `<button class="btn-link btn-delete-file" onclick="deleteFile('${item.id}')">(删除)</button>`;
-      }
 
       li.innerHTML = `
         <span class="audio-name">${visibleCount}. ${item.name}</span>
         <div class="audio-actions">
           <button class="btn-link" onclick="toggleMedia('${item.id}', '${item.type}', this)">${actionText}</button>
           <a class="btn-link" href="${item.url}" download="${item.fileName || item.name}">(下载)</a>
-          ${deleteBtnHTML}
         </div>
         <div class="video-wrapper" id="wrapper-${item.id}">
           ${getMediaHTML(item)}
@@ -483,13 +464,6 @@
       if (media && media.pause) { media.pause(); media.currentTime = 0; }
       btn.textContent = type === 'video' ? '(观看)' : type === 'audio' ? '(收听)' : '(查看)';
     }
-  };
-
-  window.deleteFile = function(id) {
-    if (!confirm('确定要在本地列表移除吗？\n注：要彻底从网站删除，请复制代码后在 GitHub 仓库的 uploads/ 目录下删掉原文件。')) return;
-    uploadedFiles = uploadedFiles.filter(f => f.id !== id);
-    localStorage.setItem('gh_uploaded_files', JSON.stringify(uploadedFiles));
-    renderList();
   };
 
   searchInput.addEventListener('input', function() { renderList(this.value.trim()); });

@@ -10,9 +10,7 @@
         body {
             background-color: #050508; height: 100vh; overflow: hidden;
             font-family: "Fira Code", "Courier New", Consolas, monospace;
-            user-select: none;
-            touch-action: none;
-            overscroll-behavior: none;
+            user-select: none; touch-action: none; overscroll-behavior: none;
         }
         
         .topbar {
@@ -20,96 +18,63 @@
             background: linear-gradient(90deg, rgba(30,58,138,0.6) 0%, rgba(37,99,235,0.7) 50%, rgba(30,58,138,0.6) 100%);
             box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
             display: flex; align-items: center; justify-content: center;
-            z-index: 10001;
-            backdrop-filter: blur(6px);
+            z-index: 10001; backdrop-filter: blur(6px);
         }
-        .topbar a {
-            color: #fff; text-decoration: none; font-size: 16px;
-            letter-spacing: 0.15em; transition: transform 0.2s ease;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
-        }
+        .topbar a { color: #fff; text-decoration: none; font-size: 16px; letter-spacing: 0.15em; transition: transform 0.2s ease; }
         .topbar a:hover { transform: scale(1.15); }
         
         #game-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; cursor: none; }
         
         #crosshair {
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 24px; height: 24px;
-            pointer-events: none; z-index: 10;
-            opacity: 0; transition: opacity 0.3s;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 24px; height: 24px; pointer-events: none; z-index: 10;
+            opacity: 0; transition: opacity 0.3s; color: #60a5fa;
         }
-        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #60a5fa; transition: all 0.05s; }
+        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: currentColor; transition: all 0.05s; }
         #crosshair::before { top: 11px; left: 0; width: 24px; height: 2px; }
         #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
         #crosshair .dot { position: absolute; top: 10px; left: 10px; width: 4px; height: 4px; background: #fff; border-radius: 50%; }
-        #crosshair.fire::before, #crosshair.fire::after { background: #ff453a; transform: scale(1.2); box-shadow: 0 0 10px #ff453a; }
+        #crosshair.fire::before, #crosshair.fire::after { transform: scale(1.2); box-shadow: 0 0 10px currentColor; }
 
         #scope-overlay {
-            position: absolute; inset: 0; z-index: 20;
-            display: none;
-            justify-content: center; align-items: center;
-            pointer-events: none;
-            background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
+            position: absolute; inset: 0; z-index: 20; display: none; justify-content: center; align-items: center;
+            pointer-events: none; background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
         }
-        .scope-crosshair {
-            position: absolute; width: 60vmin; height: 60vmin;
-            border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.8);
-        }
-        .scope-crosshair::before, .scope-crosshair::after {
-            content: ''; position: absolute; background: rgba(255, 255, 255, 0.7);
-        }
+        .scope-crosshair { position: absolute; width: 60vmin; height: 60vmin; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.8); }
+        .scope-crosshair::before, .scope-crosshair::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.7); }
         .scope-crosshair::before { width: 2px; height: 100%; top: 0; left: 50%; transform: translateX(-50%); }
         .scope-crosshair::after { height: 2px; width: 100%; left: 0; top: 50%; transform: translateY(-50%); }
-        .scope-dot {
-            position: absolute; width: 6px; height: 6px; background: #ff0000;
-            border-radius: 50%; z-index: 21; box-shadow: 0 0 5px rgba(255,0,0,0.8);
-        }
+        .scope-dot { position: absolute; width: 6px; height: 6px; background: #ff0000; border-radius: 50%; z-index: 21; box-shadow: 0 0 5px rgba(255,0,0,0.8); }
 
         #hud {
-            position: absolute; top: 60px; left: 20px; right: 20px;
-            display: flex; justify-content: space-between;
-            pointer-events: none; z-index: 10;
-            color: #f2ead8; font-size: 20px;
-            opacity: 0; transition: opacity 0.3s;
+            position: absolute; top: 60px; left: 20px; right: 20px; display: flex; justify-content: space-between;
+            pointer-events: none; z-index: 10; color: #f2ead8; font-size: 20px; opacity: 0; transition: opacity 0.3s;
         }
         #hud span { color: #60a5fa; font-weight: bold; font-size: 28px; }
         #accuracy { font-size: 14px; color: #cdbf9e; margin-top: 5px;}
         
         #overlay {
-            position: absolute; inset: 0;
-            background: rgba(5, 5, 8, 0.85); backdrop-filter: blur(8px);
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            z-index: 100; color: #f2ead8; transition: opacity 0.5s;
-            opacity: 0; pointer-events: none;
+            position: absolute; inset: 0; background: rgba(5, 5, 8, 0.85); backdrop-filter: blur(8px);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100; color: #f2ead8; transition: opacity 0.5s; opacity: 0; pointer-events: none;
         }
         #overlay.active { opacity: 1; pointer-events: auto; }
         #overlay h1 { font-size: 36px; letter-spacing: 4px; margin-bottom: 10px; }
         #overlay p { color: #cdbf9e; margin-bottom: 20px; font-size: 15px; letter-spacing: 1px; text-align: center; line-height: 1.6; }
         
         .settings-panel {
-            display: flex; gap: 30px; margin-bottom: 30px;
-            background: rgba(255,255,255,0.03);
-            padding: 20px 40px; border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; gap: 30px; margin-bottom: 30px; background: rgba(255,255,255,0.03);
+            padding: 20px 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
         }
         .setting-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         .setting-item label { font-size: 14px; color: #8a8a96; letter-spacing: 1px; }
         .setting-item span { color: #60a5fa; font-weight: bold; font-size: 16px; }
         
         .select-wrapper { position: relative; display: inline-block; }
-        .select-wrapper::after {
-            content: '▼'; font-size: 10px; color: #cdbf9e;
-            position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none;
-        }
+        .select-wrapper::after { content: '▼'; font-size: 10px; color: #cdbf9e; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
         select {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 220, 150, 0.3);
-            border-radius: 8px; padding: 8px 30px 8px 16px;
-            color: #f2ead8; font-size: 15px; outline: none;
-            cursor: pointer; appearance: none; -webkit-appearance: none;
-            transition: all 0.3s ease; font-family: inherit;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 220, 150, 0.3); border-radius: 8px; padding: 8px 30px 8px 16px;
+            color: #f2ead8; font-size: 15px; outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; transition: all 0.3s ease; font-family: inherit;
         }
         select:hover, select:focus { border-color: rgba(96, 165, 250, 0.8); box-shadow: 0 0 15px rgba(96, 165, 250, 0.3); }
         select option { background: #1c1c20; color: #f2ead8; }
@@ -117,58 +82,67 @@
         input[type=range] { -webkit-appearance: none; width: 150px; background: transparent; }
         input[type=range]:focus { outline: none; }
         input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; }
-        input[type=range]::-webkit-slider-thumb {
-            height: 18px; width: 18px; border-radius: 50%; background: #60a5fa;
-            cursor: pointer; -webkit-appearance: none; margin-top: -6px;
-            box-shadow: 0 0 10px rgba(96,165,250,0.5);
-        }
+        input[type=range]::-webkit-slider-thumb { height: 18px; width: 18px; border-radius: 50%; background: #60a5fa; cursor: pointer; -webkit-appearance: none; margin-top: -6px; box-shadow: 0 0 10px rgba(96,165,250,0.5); }
         
         .stats-box { display: flex; gap: 40px; margin-bottom: 30px; text-align: center; }
         .stats-box div { font-size: 16px; color: #8a8a96; }
         .stats-box strong { display: block; font-size: 32px; color: #60a5fa; margin-top: 5px; }
         .btn {
-            padding: 14px 48px; background: rgba(37, 99, 235, 0.2);
-            border: 1px solid rgba(96, 165, 250, 0.5); color: #60a5fa;
-            border-radius: 30px; font-size: 18px; letter-spacing: 2px;
-            cursor: pointer; transition: all 0.3s; font-family: inherit;
+            padding: 14px 48px; background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.5); color: #60a5fa;
+            border-radius: 30px; font-size: 18px; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; font-family: inherit;
         }
         .btn:hover { background: rgba(37, 99, 235, 0.5); color: #fff; box-shadow: 0 0 20px rgba(96, 165, 250, 0.4); }
         
         .hit-marker {
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(1);
-            color: #ff453a; font-size: 28px; font-weight: bold;
-            pointer-events: none; z-index: 11; opacity: 0;
-            transition: opacity 0.1s, transform 0.1s;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1);
+            color: #ff453a; font-size: 28px; font-weight: bold; pointer-events: none; z-index: 11; opacity: 0; transition: opacity 0.1s, transform 0.1s;
         }
         .hit-marker.active { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
 
         #muzzle-flash-overlay {
             position: absolute; inset: 0; pointer-events: none; z-index: 5;
-            background: radial-gradient(circle at 25% 75%, rgba(200, 50, 255, 0.15) 0%, transparent 50%);
-            opacity: 0; transition: opacity 0.05s;
+            background: radial-gradient(circle at 25% 75%, rgba(200, 50, 255, 0.15) 0%, transparent 50%); opacity: 0; transition: opacity 0.05s;
         }
 
+        /* ==========================================
+           🔥 COD 风格战术简报加载界面
+           ========================================== */
         #loading-screen {
-            position: absolute; inset: 0; z-index: 9999;
-            background: #050505;
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            transition: opacity 0.5s ease;
+            position: absolute; inset: 0; z-index: 9999; background: #050505;
+            display: flex; transition: opacity 0.5s ease;
         }
 
-        .simple-loading-container { width: 300px; display: flex; flex-direction: column; }
-        .simple-text {
-            font-size: 16px; color: #60a5fa; font-weight: bold;
-            letter-spacing: 2px; margin-bottom: 15px;
-            display: flex; justify-content: space-between;
+        #loading-screen::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 2px; pointer-events: none; z-index: 10;
         }
-        .simple-bar-bg { width: 100%; height: 2px; background: rgba(255,255,255,0.1); }
-        .simple-bar-fill {
-            width: 0%; height: 100%; background: #60a5fa;
-            box-shadow: 0 0 8px #60a5fa;
-            transition: width 0.1s linear;
+
+        .cod-borders { position: absolute; inset: 20px; border: 1px solid rgba(96, 165, 250, 0.15); pointer-events: none; }
+        .cod-borders::before, .cod-borders::after { content: ''; position: absolute; background: #60a5fa; }
+        .cod-borders::before { top: -1px; left: -1px; width: 20px; height: 20px; border-left: 2px solid #60a5fa; border-top: 2px solid #60a5fa; }
+        .cod-borders::after { bottom: -1px; right: -1px; width: 20px; height: 20px; border-right: 2px solid #60a5fa; border-bottom: 2px solid #60a5fa; }
+
+        .cod-content { margin: auto; width: 80%; max-width: 800px; display: flex; flex-direction: column; z-index: 20; }
+
+        .cod-title { font-size: 48px; font-weight: 900; color: #fff; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 5px; text-shadow: 0 0 20px rgba(96, 165, 250, 0.4); }
+        .cod-subtitle { font-size: 16px; color: #60a5fa; font-weight: bold; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 50px; }
+
+        .cod-loading-info {
+            display: flex; align-items: flex-end; justify-content: space-between;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; margin-bottom: 10px; position: relative;
         }
+        
+        .status-text { font-size: 14px; color: #a1a1aa; letter-spacing: 2px; text-transform: uppercase; }
+        .blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .percent-text { font-size: 32px; color: #fff; font-weight: bold; line-height: 1; }
+
+        .progress-track { width: 100%; height: 4px; background: rgba(255,255,255,0.1); position: relative; }
+        .progress-fill { height: 100%; width: 0%; background: #60a5fa; box-shadow: 0 0 10px rgba(96, 165, 250, 0.8); transition: width 0.1s linear; }
+
+        .cod-footer { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; color: rgba(255, 255, 255, 0.4); letter-spacing: 1px; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -177,14 +151,26 @@
     <a href="index.html">← 返回首页</a>
 </div>
 
+<!-- COD 风格加载界面 -->
 <div id="loading-screen">
-    <div class="simple-loading-container">
-        <div class="simple-text">
-            <span>LOADING...</span>
-            <span id="load-percent">0%</span>
+    <div class="cod-borders"></div>
+    <div class="cod-content">
+        <div class="cod-title">AIM TRAINING</div>
+        <div class="cod-subtitle">// 3D SHOOTING RANGE //</div>
+
+        <div class="cod-loading-info">
+            <div class="status-text">LOADING ASSETS<span class="blink">_</span></div>
+            <div class="percent-text" id="load-percent">0%</div>
         </div>
-        <div class="simple-bar-bg">
-            <div class="simple-bar-fill" id="load-bar"></div>
+        
+        <div class="progress-track">
+            <div class="progress-fill" id="load-bar"></div>
+        </div>
+
+        <div class="cod-footer">
+            <span>WEAPONS: AK-47 / M82</span>
+            <span>ENV: VIRTUAL SIMULATION</span>
+            <span>SEC: CLASSIFIED</span>
         </div>
     </div>
 </div>
@@ -193,9 +179,7 @@
 <div id="muzzle-flash-overlay"></div>
 
 <div id="scope-overlay">
-    <div class="scope-crosshair">
-        <div class="scope-dot"></div>
-    </div>
+    <div class="scope-crosshair"><div class="scope-dot"></div></div>
 </div>
 
 <div id="crosshair"><div class="dot"></div></div>
@@ -241,7 +225,6 @@
 <script>
     const container = document.getElementById('game-container');
     const overlay = document.getElementById('overlay');
-    
     const loadingScreen = document.getElementById('loading-screen');
     const loadPercent = document.getElementById('load-percent');
     const loadBar = document.getElementById('load-bar');
@@ -283,22 +266,8 @@
     const AK47_FIRE_RATE = 100; 
 
     const WEAPON_CONFIGS = {
-        ak47: {
-            img: 'ak47.png',
-            pos: new THREE.Vector3(-0.55, -0.42, -0.75),
-            scale: new THREE.Vector2(0.9, 0.4),
-            muzzleOffset: new THREE.Vector3(0.3, 0.16, 0),
-            flashColor: 0xffaa00,
-            particleColors: [0xffdd00, 0xff6600, 0xff00ff, 0xffffff]
-        },
-        m82: {
-            img: 'm82.png',
-            pos: new THREE.Vector3(0.5, -0.42, -0.75),
-            scale: new THREE.Vector2(0.9, 0.4),
-            muzzleOffset: new THREE.Vector3(-0.3, 0.16, 0),
-            flashColor: 0x00ffff,
-            particleColors: [0x00ffff, 0x60a5fa, 0xffffff]
-        }
+        ak47: { img: 'ak47.png', pos: new THREE.Vector3(-0.55, -0.42, -0.75), scale: new THREE.Vector2(0.9, 0.4), muzzleOffset: new THREE.Vector3(0.3, 0.16, 0), flashColor: 0xffaa00, particleColors: [0xffdd00, 0xff6600, 0xff00ff, 0xffffff] },
+        m82: { img: 'm82.png', pos: new THREE.Vector3(0.5, -0.42, -0.75), scale: new THREE.Vector2(0.9, 0.4), muzzleOffset: new THREE.Vector3(-0.3, 0.16, 0), flashColor: 0x00ffff, particleColors: [0x00ffff, 0x60a5fa, 0xffffff] }
     };
 
     let flashTexture = null;
@@ -333,8 +302,7 @@
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-        scene.add(ambientLight);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
         const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
         dirLight.position.set(1, 2, 1);
         camera.add(dirLight);
@@ -354,10 +322,8 @@
         
         const blockEvent = (e) => { e.preventDefault(); e.stopPropagation(); return false; };
         window.addEventListener('contextmenu', blockEvent, { capture: true, passive: false });
-        window.addEventListener('dragstart', blockEvent, { capture: true, passive: false });
         window.addEventListener('mousedown', (e) => {
             if (e.button === 2) {
-                document.body.style.overflow = 'hidden'; 
                 document.body.style.pointerEvents = 'none'; 
                 setTimeout(() => document.body.style.pointerEvents = '', 100);
             }
@@ -367,21 +333,14 @@
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
-    // 🔥 核心：最多等 20 秒的加载逻辑
+    // 强制极速加载：最多只等 3 秒
     function startLoadingSequence() {
         let progress = 0;
-        let loadedImages = 0;
-        const totalImages = Object.keys(WEAPON_CONFIGS).length;
         let assetsReady = false;
-        let hasEntered = false; // 防止重复触发进入游戏
+        const totalImages = Object.keys(WEAPON_CONFIGS).length;
+        let loadedImages = 0;
 
-        // 强制 20 秒超时机制
-        const maxTimeout = setTimeout(() => {
-            if (!hasEntered) {
-                console.log("已达到 20 秒上限，强行中断加载进入游戏。");
-                assetsReady = true; // 强行标记为准备好，让进度条瞬间走完
-            }
-        }, 20000);
+        const maxTimeout = setTimeout(() => { assetsReady = true; }, 3000);
 
         const imgUrls = Object.values(WEAPON_CONFIGS).map(c => c.img);
         imgUrls.forEach(url => {
@@ -391,27 +350,21 @@
                 loadedImages++;
                 if (loadedImages === totalImages) {
                     assetsReady = true;
-                    clearTimeout(maxTimeout); // 如果全部加载完了，取消 20 秒超时
+                    clearTimeout(maxTimeout);
                 }
             };
         });
 
         const progressInterval = setInterval(() => {
-            if (hasEntered) return;
-
             if (progress < 90) {
-                // 如果资源没准备好，进度条缓慢增长（大约 15-20 秒走完 90%）
-                progress += assetsReady ? 10 : (Math.random() * 0.3 + 0.1);
+                progress += assetsReady ? 15 : (Math.random() * 2);
             } else if (assetsReady && progress < 100) {
-                // 资源好了，或者 20 秒到了，快速拉满
-                progress += 5;
+                progress += 10;
             }
 
             if (progress >= 100) {
                 progress = 100;
                 clearInterval(progressInterval);
-                hasEntered = true;
-                
                 setTimeout(() => {
                     loadingScreen.style.opacity = '0';
                     setTimeout(() => {
@@ -424,7 +377,7 @@
 
             loadPercent.textContent = Math.floor(progress) + '%';
             loadBar.style.width = progress + '%';
-        }, 50);
+        }, 30);
     }
 
     function loadWeapon() {
@@ -442,25 +395,16 @@
         loader.load(imgUrl, 
             function(texture) {
                 texture.minFilter = THREE.LinearFilter;
-                const material = new THREE.SpriteMaterial({ 
-                    map: texture, 
-                    transparent: true,
-                    depthTest: false, 
-                    depthWrite: false
-                });
+                const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false });
                 weaponSprite = new THREE.Sprite(material);
-                
                 weaponSprite.scale.set(config.scale.x, config.scale.y, 1); 
                 weaponSprite.position.copy(config.pos);
                 weaponSprite.material.rotation = 0; 
-                
                 weaponSprite.renderOrder = 999; 
                 camera.add(weaponSprite);
             },
             undefined,
-            function(err) {
-                console.error(`❌ 加载失败 ${config.img}`);
-            }
+            function(err) { console.error(`❌ 加载失败 ${config.img}`); }
         );
     }
 
@@ -470,14 +414,9 @@
         const shakeIntensity = currentWeaponType === 'm82' ? 0.015 : 0.005;
         camera.position.x = (Math.random() - 0.5) * shakeIntensity;
         camera.position.y = 1.6 + (Math.random() - 0.5) * shakeIntensity;
-        setTimeout(() => {
-            camera.position.x = 0;
-            camera.position.y = 1.6;
-        }, 50);
+        setTimeout(() => { camera.position.x = 0; camera.position.y = 1.6; }, 50);
 
-        flashOverlay.style.background = currentWeaponType === 'm82' 
-            ? 'radial-gradient(circle at 75% 75%, rgba(0, 255, 255, 0.2) 0%, transparent 50%)'
-            : 'radial-gradient(circle at 25% 75%, rgba(200, 50, 255, 0.15) 0%, transparent 50%)';
+        flashOverlay.style.background = currentWeaponType === 'm82' ? 'radial-gradient(circle at 75% 75%, rgba(0, 255, 255, 0.2) 0%, transparent 50%)' : 'radial-gradient(circle at 25% 75%, rgba(200, 50, 255, 0.15) 0%, transparent 50%)';
         flashOverlay.style.opacity = 1;
         setTimeout(() => { flashOverlay.style.opacity = 0; }, 60);
 
@@ -496,29 +435,15 @@
         camera.add(muzzleLight);
         setTimeout(() => camera.remove(muzzleLight), 40);
 
-        const flashMaterial = new THREE.SpriteMaterial({ 
-            map: getFlashTexture(),
-            color: config.flashColor,
-            transparent: true, 
-            opacity: 1,
-            blending: THREE.AdditiveBlending,
-            depthTest: false
-        });
+        const flashMaterial = new THREE.SpriteMaterial({ map: getFlashTexture(), color: config.flashColor, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthTest: false });
         const muzzleFlash = new THREE.Sprite(flashMaterial);
         muzzleFlash.scale.set(0.2, 0.2, 1); 
         muzzleFlash.position.copy(muzzlePos);
         muzzleFlash.renderOrder = 1000;
         camera.add(muzzleFlash);
         
-        setTimeout(() => {
-            if (muzzleFlash.material) muzzleFlash.material.opacity = 0.5;
-            muzzleFlash.scale.set(0.08, 0.08, 1);
-        }, 20);
-
-        setTimeout(() => {
-            camera.remove(muzzleFlash);
-            muzzleFlash.material.dispose();
-        }, 50);
+        setTimeout(() => { if (muzzleFlash.material) muzzleFlash.material.opacity = 0.5; muzzleFlash.scale.set(0.08, 0.08, 1); }, 20);
+        setTimeout(() => { camera.remove(muzzleFlash); muzzleFlash.material.dispose(); }, 50);
 
         const particleCount = currentWeaponType === 'm82' ? 50 : 20; 
         const positions = [];
@@ -529,13 +454,10 @@
 
         for (let i = 0; i < particleCount; i++) {
             positions.push(muzzlePos.x, muzzlePos.y, muzzlePos.z);
-            
             const dirX = currentWeaponType === 'm82' ? (0.3 - Math.random() * 0.15) : (Math.random() - 0.3) * 0.15;
             const speedZ = -(0.1 + Math.random() * 0.15);
             const speedY = (Math.random() - 0.2) * 0.15; 
-            
             velocities.push(dirX, speedY, speedZ);
-            
             const c = colorPool[Math.floor(Math.random() * colorPool.length)];
             colors.push(c.r, c.g, c.b);
         }
@@ -544,16 +466,7 @@
         tempGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         tempGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         
-        const tempMat = new THREE.PointsMaterial({
-            size: currentWeaponType === 'm82' ? 0.05 : 0.035, 
-            map: getFlashTexture(), 
-            vertexColors: true, 
-            transparent: true,
-            opacity: 1,
-            blending: THREE.AdditiveBlending,
-            depthTest: false
-        });
-        
+        const tempMat = new THREE.PointsMaterial({ size: currentWeaponType === 'm82' ? 0.05 : 0.035, map: getFlashTexture(), vertexColors: true, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthTest: false });
         const tempPoints = new THREE.Points(tempGeo, tempMat);
         tempPoints.renderOrder = 1001;
         camera.add(tempPoints);
@@ -561,12 +474,7 @@
         const startTime = Date.now();
         function animateParticles() {
             const elapsed = (Date.now() - startTime) / 1000;
-            if (elapsed > 0.35) { 
-                camera.remove(tempPoints);
-                tempGeo.dispose();
-                tempMat.dispose();
-                return;
-            }
+            if (elapsed > 0.35) { camera.remove(tempPoints); tempGeo.dispose(); tempMat.dispose(); return; }
             
             const posAttr = tempGeo.attributes.position;
             for (let i = 0; i < posAttr.count; i++) {
@@ -645,7 +553,6 @@
             isFiring = true;
             lastFireTime = Date.now();
             shoot(); 
-            
         } else if (e.button === 2) { 
             e.preventDefault(); 
             e.stopPropagation(); 
@@ -659,11 +566,8 @@
     }
 
     function onMouseUp(e) {
-        if (e.button === 0) {
-            isFiring = false;
-        } else if (e.button === 2) {
-            e.preventDefault();
-            e.stopPropagation();
+        if (e.button === 0) isFiring = false;
+        else if (e.button === 2) {
             if (isScoped) {
                 isScoped = false;
                 scopeOverlay.style.display = 'none';
@@ -676,9 +580,7 @@
     function spawnTarget() {
         const radius = Math.random() * 0.3 + 0.4; 
         const geometry = new THREE.SphereGeometry(radius, 32, 32);
-        const material = new THREE.MeshStandardMaterial({
-            color: 0x2e5bff, emissive: 0x60a5fa, emissiveIntensity: 0.8, roughness: 0.2, metalness: 0.8
-        });
+        const material = new THREE.MeshStandardMaterial({ color: 0x2e5bff, emissive: 0x60a5fa, emissiveIntensity: 0.8, roughness: 0.2, metalness: 0.8 });
         const sphere = new THREE.Mesh(geometry, material);
         const distance = Math.random() * 10 + 10;
         const angleY = (Math.random() - 0.5) * Math.PI / 2;

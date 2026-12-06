@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>射</title>
-    <!-- 🔥 换用国内字节跳动极速 CDN -->
     <script src="https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/three.js/0.128.0/three.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -150,7 +149,6 @@
             opacity: 0; transition: opacity 0.05s;
         }
 
-        /* 极简加载界面 */
         #loading-screen {
             position: absolute; inset: 0; z-index: 9999;
             background: #050505;
@@ -369,17 +367,21 @@
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
-    // 🔥 极速加载逻辑
+    // 🔥 核心：最多等 20 秒的加载逻辑
     function startLoadingSequence() {
         let progress = 0;
         let loadedImages = 0;
         const totalImages = Object.keys(WEAPON_CONFIGS).length;
         let assetsReady = false;
+        let hasEntered = false; // 防止重复触发进入游戏
 
-        // 强制超时机制：最多等 3 秒，防止被大图片卡死
-        const timeout = setTimeout(() => {
-            assetsReady = true;
-        }, 3000);
+        // 强制 20 秒超时机制
+        const maxTimeout = setTimeout(() => {
+            if (!hasEntered) {
+                console.log("已达到 20 秒上限，强行中断加载进入游戏。");
+                assetsReady = true; // 强行标记为准备好，让进度条瞬间走完
+            }
+        }, 20000);
 
         const imgUrls = Object.values(WEAPON_CONFIGS).map(c => c.img);
         imgUrls.forEach(url => {
@@ -389,22 +391,27 @@
                 loadedImages++;
                 if (loadedImages === totalImages) {
                     assetsReady = true;
-                    clearTimeout(timeout);
+                    clearTimeout(maxTimeout); // 如果全部加载完了，取消 20 秒超时
                 }
             };
         });
 
         const progressInterval = setInterval(() => {
+            if (hasEntered) return;
+
             if (progress < 90) {
-                // 如果资源在 1 秒内加载完了，进度条走得飞快
-                progress += assetsReady ? 10 : (Math.random() * 5);
+                // 如果资源没准备好，进度条缓慢增长（大约 15-20 秒走完 90%）
+                progress += assetsReady ? 10 : (Math.random() * 0.3 + 0.1);
             } else if (assetsReady && progress < 100) {
+                // 资源好了，或者 20 秒到了，快速拉满
                 progress += 5;
             }
 
             if (progress >= 100) {
                 progress = 100;
                 clearInterval(progressInterval);
+                hasEntered = true;
+                
                 setTimeout(() => {
                     loadingScreen.style.opacity = '0';
                     setTimeout(() => {
@@ -417,7 +424,7 @@
 
             loadPercent.textContent = Math.floor(progress) + '%';
             loadBar.style.width = progress + '%';
-        }, 40);
+        }, 50);
     }
 
     function loadWeapon() {

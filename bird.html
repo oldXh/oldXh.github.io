@@ -204,9 +204,9 @@
     let currentWeaponType = 'ak47';
     
     let recoilOffset = 0;       
-    const BASE_WEAPON_POS = new THREE.Vector3(-0.4, -0.3, -0.75); 
+    // 🔥 调整：位置更靠左下，把水印挤出屏幕外
+    const BASE_WEAPON_POS = new THREE.Vector3(-0.55, -0.42, -0.75); 
 
-    // 🔥 预生成径向渐变光晕纹理，取代方块
     let flashTexture = null;
     function getFlashTexture() {
         if (flashTexture) return flashTexture;
@@ -283,7 +283,8 @@
                 });
                 weaponSprite = new THREE.Sprite(material);
                 
-                weaponSprite.scale.set(1.1, 0.5, 1); 
+                // 🔥 调整：整体缩小，避免水印露出来
+                weaponSprite.scale.set(0.9, 0.4, 1); 
                 weaponSprite.position.copy(BASE_WEAPON_POS);
                 weaponSprite.material.rotation = 0; 
                 
@@ -318,15 +319,15 @@
 
         if (!weaponSprite) return; 
 
-        // 🔥 位置向右上角移动：X = 0.38, Y = 0.22
-        const muzzlePos = weaponSprite.position.clone().add(new THREE.Vector3(0.38, 0.22, 0));
+        // 🔥 调整：因为枪变小了，特效的相对偏移量也要变小
+        const muzzlePos = weaponSprite.position.clone().add(new THREE.Vector3(0.3, 0.16, 0));
 
         const muzzleLight = new THREE.PointLight(0xff00ff, 2, 4);
         muzzleLight.position.copy(muzzlePos);
         camera.add(muzzleLight);
         setTimeout(() => camera.remove(muzzleLight), 40);
 
-        // 用纹理生成渐变光斑
+        // 枪口光斑
         const flashMaterial = new THREE.SpriteMaterial({ 
             map: getFlashTexture(),
             transparent: true, 
@@ -335,14 +336,14 @@
             depthTest: false
         });
         const muzzleFlash = new THREE.Sprite(flashMaterial);
-        muzzleFlash.scale.set(0.25, 0.25, 1); 
+        muzzleFlash.scale.set(0.2, 0.2, 1); 
         muzzleFlash.position.copy(muzzlePos);
         muzzleFlash.renderOrder = 1000;
         camera.add(muzzleFlash);
         
         setTimeout(() => {
             if (muzzleFlash.material) muzzleFlash.material.opacity = 0.5;
-            muzzleFlash.scale.set(0.1, 0.1, 1);
+            muzzleFlash.scale.set(0.08, 0.08, 1);
         }, 20);
 
         setTimeout(() => {
@@ -381,8 +382,8 @@
         tempGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         
         const tempMat = new THREE.PointsMaterial({
-            size: 0.04, 
-            map: getFlashTexture(), // 🔥 使用发光纹理，粒子不再是方块！
+            size: 0.035, 
+            map: getFlashTexture(), 
             vertexColors: true, 
             transparent: true,
             opacity: 1,

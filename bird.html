@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>射</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- 🔥 替换为国内极速 CDN -->
+    <script src="https://cdn.staticfile.org/three.js/0.128.0/three.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -129,7 +130,8 @@
             border-radius: 30px; font-size: 18px; letter-spacing: 2px;
             cursor: pointer; transition: all 0.3s; font-family: inherit;
         }
-        .btn:hover { background: rgba(37, 99, 235, 0.5); color: #fff; box-shadow: 0 0 20px rgba(96, 165, 250, 0.4); }
+        .btn:hover:not(:disabled) { background: rgba(37, 99, 235, 0.5); color: #fff; box-shadow: 0 0 20px rgba(96, 165, 250, 0.4); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; border-color: #555; color: #888; }
         
         .hit-marker {
             position: absolute; top: 50%; left: 50%;
@@ -199,7 +201,8 @@
         <div>命中率<strong id="final-accuracy">0%</strong></div>
     </div>
     
-    <button class="btn" id="btn-start">点击开始</button>
+    <!-- 🔥 增加 Loading 状态 -->
+    <button class="btn" id="btn-start" disabled>正在加载资源...</button>
 </div>
 
 <script>
@@ -303,7 +306,8 @@
 
         raycaster = new THREE.Raycaster();
 
-        loadWeapon();
+        // 🔥 预加载图片资源
+        preloadResources();
 
         window.addEventListener('resize', onWindowResize);
         document.addEventListener('mousemove', onMouseMove);
@@ -311,15 +315,12 @@
         document.addEventListener('mouseup', onMouseUp);
         document.addEventListener('pointerlockchange', onPointerLockChange);
         
-        // 🔥 彻底封印 Edge 手势的终极代码
         const blockEvent = (e) => { e.preventDefault(); e.stopPropagation(); return false; };
         window.addEventListener('contextmenu', blockEvent, { capture: true, passive: false });
         window.addEventListener('dragstart', blockEvent, { capture: true, passive: false });
-        window.addEventListener('auxclick', blockEvent, { capture: true, passive: false });
         window.addEventListener('mousedown', (e) => {
             if (e.button === 2) {
                 document.body.style.overflow = 'hidden'; 
-                // 为了防边缘手势，短暂阻断鼠标事件
                 document.body.style.pointerEvents = 'none'; 
                 setTimeout(() => document.body.style.pointerEvents = '', 100);
             }
@@ -329,7 +330,36 @@
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
-    // 极度极简的图片加载，不搞花里胡哨的去白底裁切，防止任何跨域报错
+    // 🔥 预加载资源
+    function preloadResources() {
+        let loadedCount = 0;
+        const total = Object.keys(WEAPON_CONFIGS).length;
+        
+        const imgUrls = Object.values(WEAPON_CONFIGS).map(c => c.img);
+
+        imgUrls.forEach(url => {
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+                loadedCount++;
+                if (loadedCount === total) {
+                    btnStart.disabled = false;
+                    btnStart.textContent = '点击开始';
+                    loadWeapon(); // 加载默认武器
+                }
+            };
+            img.onerror = () => {
+                console.warn(`图片 ${url} 加载失败，但游戏将继续。`);
+                loadedCount++;
+                if (loadedCount === total) {
+                    btnStart.disabled = false;
+                    btnStart.textContent = '点击开始 (部分贴图缺失)';
+                    loadWeapon();
+                }
+            };
+        });
+    }
+
     function loadWeapon() {
         if (weaponSprite) {
             camera.remove(weaponSprite);
@@ -337,7 +367,6 @@
         }
 
         const config = WEAPON_CONFIGS[currentWeaponType];
-        // 加上时间戳，强制浏览器不用缓存，拉取最新图片
         let imgUrl = encodeURI(config.img) + '?t=' + Date.now(); 
         
         const loader = new THREE.TextureLoader();
@@ -363,7 +392,7 @@
             },
             undefined,
             function(err) {
-                console.error(`❌ 彻底加载失败 ${config.img}。请去 GitHub 检查文件名！`);
+                console.error(`❌ 加载失败 ${config.img}`);
             }
         );
     }
@@ -552,7 +581,7 @@
             
         } else if (e.button === 2) { 
             e.preventDefault(); 
-            e.stopPropagation(); // 阻断向上冒泡
+            e.stopPropagation(); 
             if (currentWeaponType === 'm82') {
                 isScoped = true;
                 scopeOverlay.style.display = 'flex';

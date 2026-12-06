@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>死斗</title>
-    <!-- 不再在这里阻塞加载 Three.js -->
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -78,11 +77,14 @@
         }
         #overlay.active { opacity: 1; pointer-events: auto; }
         #overlay h1 { font-size: 48px; letter-spacing: 8px; margin-bottom: 20px; text-shadow: 0 0 20px #60a5fa; }
+        
+        /* 🔥 修复：增加禁用状态的按钮样式 */
         .btn-start {
             padding: 14px 48px; background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.5);
             color: #60a5fa; border-radius: 30px; font-size: 18px; letter-spacing: 2px; cursor: pointer; transition: all 0.3s;
         }
-        .btn-start:hover { background: rgba(37, 99, 235, 0.5); color: #fff; }
+        .btn-start:hover:not(:disabled) { background: rgba(37, 99, 235, 0.5); color: #fff; }
+        .btn-start:disabled { opacity: 0.5; cursor: not-allowed; border-color: #555; color: #888; }
 
         #loading-screen {
             position: absolute; inset: 0; z-index: 9999; background: #050505;
@@ -163,21 +165,22 @@
 
 <div id="overlay">
     <h1>死 斗</h1>
-    <button class="btn-start" id="btn-start">进入战场</button>
+    <!-- 按钮默认禁用，等加载完再启用 -->
+    <button class="btn-start" id="btn-start" disabled>正在加载引擎...</button>
 </div>
 
 <script>
-    // 🔥 动态异步加载，绝不卡死页面
     const loadStatusText = document.getElementById('load-status-text');
     const loadPercent = document.getElementById('load-percent');
     const loadBar = document.getElementById('load-bar');
     const loadingScreen = document.getElementById('loading-screen');
     const overlay = document.getElementById('overlay');
+    const btnStart = document.getElementById('btn-start');
 
     let progress = 0;
     let engineLoaded = false;
     
-    // 加载动画在引擎下载时先跑起来
+    // 进度条 UI 模拟
     const interval = setInterval(() => {
         if (progress < 90) {
             progress += engineLoaded ? 15 : (Math.random() * 2);
@@ -200,19 +203,25 @@
         loadBar.style.width = progress + '%';
     }, 40);
 
-    // 动态注入 Three.js
+    // 🔥 换用国内极度稳定的七牛 CDN 动态加载
     const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    script.src = 'https://cdn.staticfile.org/three.js/0.128.0/three.min.js';
     script.onload = () => {
         engineLoaded = true;
         loadStatusText.textContent = 'ENGINE READY';
-        setTimeout(initGame, 100);
+        
+        // 引擎加载完毕，初始化场景
+        initGame(); 
+        
+        // 解锁开始按钮
+        btnStart.disabled = false;
+        btnStart.textContent = '进入战场';
     };
     script.onerror = () => {
         loadStatusText.textContent = 'NETWORK ERROR';
         loadStatusText.style.color = '#ff453a';
         clearInterval(interval);
-        alert('引擎加载失败，请检查网络或刷新页面重试。');
+        alert('3D引擎加载失败，请检查网络或刷新页面重试。');
     };
     document.body.appendChild(script);
 
@@ -258,7 +267,7 @@
     let currentKnifeModel = null;
     let weaponAnimOffset = { y: 0, z: 0 }; 
     let isSwitchingWeapon = false;
-    let switchTimeout = null; // 用于清理切枪定时器
+    let switchTimeout = null; 
 
     function initGame() {
         scene = new THREE.Scene();
@@ -542,7 +551,7 @@
     }
 
     function damageEnemy(amount) {
-        if (!enemy || enemy.hp <= 0) return; // 防鞭尸
+        if (!enemy || enemy.hp <= 0) return;
 
         enemy.hp -= amount;
         hitMarker.classList.add('active');
@@ -781,6 +790,12 @@
     }
 
     function startGame() {
+        // 🔥 防错机制
+        if (!renderer) {
+            alert('引擎尚未加载完成，请稍候...');
+            return;
+        }
+
         player.hp = 100; player.armor = 50; player.kills = 0; 
         player.activeWeapon = 'ak47';
         player.isJumping = false; player.isCrouching = false;
@@ -819,7 +834,7 @@
         document.getElementById('btn-start').textContent = '再来一局';
     }
 
-    document.getElementById('btn-start').addEventListener('click', startGame);
+    btnStart.addEventListener('click', startGame);
 </script>
 </body>
 </html>

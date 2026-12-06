@@ -42,21 +42,20 @@
         #crosshair .dot { position: absolute; top: 10px; left: 10px; width: 4px; height: 4px; background: #fff; border-radius: 50%; }
         #crosshair.fire::before, #crosshair.fire::after { background: #ff453a; transform: scale(1.2); box-shadow: 0 0 10px #ff453a; }
 
-        /* 🔥 CF 风格狙击镜：中间透明圆，周围全黑 */
+        /* CF 风格狙击镜 */
         #scope-overlay {
             position: absolute; inset: 0; z-index: 20;
-            display: none; /* 默认隐藏 */
+            display: none;
             justify-content: center; align-items: center;
             pointer-events: none;
             background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
         }
         
-        /* 镜内十字线 */
         .scope-crosshair {
             position: absolute;
             width: 60vmin; height: 60vmin;
             border-radius: 50%;
-            border: 2px solid rgba(0, 0, 0, 0.8); /* 镜筒边缘暗角 */
+            border: 2px solid rgba(0, 0, 0, 0.8);
         }
         .scope-crosshair::before, .scope-crosshair::after {
             content: ''; position: absolute; background: rgba(255, 255, 255, 0.7);
@@ -64,7 +63,6 @@
         .scope-crosshair::before { width: 2px; height: 100%; top: 0; left: 50%; transform: translateX(-50%); }
         .scope-crosshair::after { height: 2px; width: 100%; left: 0; top: 50%; transform: translateY(-50%); }
         
-        /* 狙击镜中心红点 */
         .scope-dot {
             position: absolute; width: 6px; height: 6px; background: #ff0000;
             border-radius: 50%; z-index: 21;
@@ -163,7 +161,6 @@
 <div id="game-container"></div>
 <div id="muzzle-flash-overlay"></div>
 
-<!-- 狙击镜遮罩 -->
 <div id="scope-overlay">
     <div class="scope-crosshair">
         <div class="scope-dot"></div>
@@ -318,13 +315,19 @@
         document.addEventListener('mousedown', onMouseDown);
         document.addEventListener('mouseup', onMouseUp);
         document.addEventListener('pointerlockchange', onPointerLockChange);
-        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        // 🔥 极致的 Edge 手势拦截
+        window.addEventListener('contextmenu', e => e.preventDefault(), { capture: true });
+        window.addEventListener('dragstart', e => e.preventDefault(), { capture: true });
+        window.addEventListener('auxclick', e => { if (e.button === 2) e.preventDefault(); }, { capture: true });
+        window.addEventListener('mousedown', e => { if (e.button === 2) e.preventDefault(); }, { capture: true });
+        window.addEventListener('mouseup', e => { if (e.button === 2) e.preventDefault(); }, { capture: true });
+        window.addEventListener('mousemove', e => { if (e.buttons === 2) e.preventDefault(); }, { capture: true });
         
         sensSlider.value = userSensitivity;
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
-    // 纯原生纹理加载，彻底告别 Canvas 跨域蓝块
     function loadWeapon() {
         if (weaponSprite) {
             camera.remove(weaponSprite);
@@ -357,8 +360,7 @@
             },
             undefined,
             function(err) {
-                // 直接静默报错，不再画蓝块
-                console.error(`图片 ${config.img} 加载失败，请检查路径或清理缓存。`);
+                console.error(`图片 ${config.img} 加载失败。`);
             }
         );
     }

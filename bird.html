@@ -184,11 +184,30 @@
         <div>最终得分<strong id="final-score">0</strong></div>
         <div>命中率<strong id="final-accuracy">0%</strong></div>
     </div>
-    <!-- 🔥 按钮默认禁用 -->
     <button class="btn" id="btn-start" disabled>引擎加载中...</button>
 </div>
 
 <script>
+    // ==========================================
+    // UI 交互逻辑（提前绑定，防止卡死）
+    // ==========================================
+    let userSensitivity = parseFloat(localStorage.getItem('aim_sens')) || 2.0;
+    let mouseSensitivity = userSensitivity * 0.001;
+    const sensSlider = document.getElementById('sens-slider');
+    const sensValue = document.getElementById('sens-value');
+
+    // 初始化 UI 值
+    sensSlider.value = userSensitivity;
+    sensValue.textContent = userSensitivity.toFixed(1);
+
+    // 监听滑块拖动
+    sensSlider.addEventListener('input', (e) => {
+        userSensitivity = parseFloat(e.target.value);
+        mouseSensitivity = userSensitivity * 0.001;
+        sensValue.textContent = userSensitivity.toFixed(1);
+        localStorage.setItem('aim_sens', userSensitivity);
+    });
+
     const loadStatusText = document.getElementById('load-status-text');
     const loadPercent = document.getElementById('load-percent');
     const loadBar = document.getElementById('load-bar');
@@ -199,7 +218,7 @@
     let progress = 0;
     let engineLoaded = false;
     
-    // UI 进度条动画
+    // 进度条 UI
     const interval = setInterval(() => {
         if (progress < 90) progress += engineLoaded ? 15 : (Math.random() * 2);
         else if (engineLoaded && progress < 100) progress += 10;
@@ -219,16 +238,13 @@
         loadBar.style.width = progress + '%';
     }, 40);
 
-    // 🔥 极速 CDN 动态注入
+    // 极速 CDN 动态注入
     const script = document.createElement('script');
     script.src = 'https://cdn.staticfile.org/three.js/0.128.0/three.min.js';
     script.onload = () => {
         engineLoaded = true;
         loadStatusText.textContent = 'ENGINE READY';
-        
         initGame(); 
-        
-        // 引擎加载完毕，解锁按钮
         btnStart.disabled = false;
         btnStart.textContent = '点击开始';
     };
@@ -241,7 +257,7 @@
     document.body.appendChild(script);
 
     // ==========================================
-    // 🔧 游戏核心变量
+    // 游戏核心变量
     // ==========================================
     let scene, camera, renderer, raycaster;
     let targets = [];
@@ -249,10 +265,7 @@
     let isScoped = false; 
     let score = 0, shotsFired = 0, shotsHit = 0, timeLeft = 30;
     let timerInterval;
-
     let yaw = 0, pitch = 0; 
-    let userSensitivity = parseFloat(localStorage.getItem('aim_sens')) || 2.0;
-    let mouseSensitivity = userSensitivity * 0.001;
     let isLocked = false;
 
     let weaponSprite = null;
@@ -323,9 +336,6 @@
                 setTimeout(() => document.body.style.pointerEvents = '', 100);
             }
         }, { capture: true, passive: false });
-        
-        document.getElementById('sens-slider').value = userSensitivity;
-        document.getElementById('sens-value').textContent = userSensitivity.toFixed(1);
         
         animate();
     }
@@ -471,13 +481,6 @@
         document.getElementById('scope-overlay').style.display = 'none';
         if (weaponSprite) weaponSprite.visible = true;
         loadWeapon();
-    });
-
-    document.getElementById('sens-slider').addEventListener('input', (e) => {
-        userSensitivity = parseFloat(e.target.value);
-        mouseSensitivity = userSensitivity * 0.001;
-        document.getElementById('sens-value').textContent = userSensitivity.toFixed(1);
-        localStorage.setItem('aim_sens', userSensitivity);
     });
 
     function onWindowResize() {

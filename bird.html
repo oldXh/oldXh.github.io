@@ -28,7 +28,6 @@
         .topbar a:hover { transform: scale(1.15); }
         #game-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; cursor: none; }
         
-        /* 准星 */
         #crosshair {
             position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%);
@@ -73,7 +72,6 @@
         .setting-item label { font-size: 14px; color: #8a8a96; letter-spacing: 1px; }
         .setting-item span { color: #60a5fa; font-weight: bold; font-size: 16px; }
         
-        /* 下拉框样式 */
         .select-wrapper { position: relative; display: inline-block; }
         .select-wrapper::after {
             content: '▼'; font-size: 10px; color: #cdbf9e;
@@ -155,7 +153,6 @@
             </div>
         </div>
         
-        <!-- 保留下来的下拉框 -->
         <div class="setting-item">
             <label>选择主武器</label>
             <div class="select-wrapper">
@@ -203,11 +200,9 @@
     let mouseSensitivity = userSensitivity * 0.001;
     let isLocked = false;
 
-    // 武器系统
     let weaponSprite = null;
     let currentWeaponType = 'ak47';
     
-    // 后坐力参数
     let recoilOffset = 0;       
     const BASE_WEAPON_POS = new THREE.Vector3(0.38, -0.35, -0.75); 
 
@@ -237,8 +232,7 @@
 
         raycaster = new THREE.Raycaster();
 
-        // 加载武器
-        loadWeapon(currentWeaponType);
+        loadWeapon();
 
         window.addEventListener('resize', onWindowResize);
         document.addEventListener('mousemove', onMouseMove);
@@ -249,74 +243,49 @@
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
-    // ================= 加载并自动去白底 =================
-    function loadWeapon(type) {
+    // ================= 纯正 PNG 加载 =================
+    function loadWeapon() {
         if (weaponSprite) {
             camera.remove(weaponSprite);
             weaponSprite = null;
         }
 
-        // 🔥 替换为你的文件名，并使用 encodeURI 处理中文和括号
+        // 文件名
         let imgUrl = encodeURI('抠图枪械(1).png'); 
         
-        const img = new Image();
-        img.src = imgUrl;
-        
-        img.onload = function() {
-            // 1. 用 Canvas 去除白底
-            const canvas = document.createElement('canvas');
-            canvas.width = img.width;
-            canvas.height = img.height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
-            
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const data = imageData.data;
-            
-            // 遍历像素，如果 RGB 都大于 240（纯白或近白），设为透明
-            for (let i = 0; i < data.length; i += 4) {
-                if (data[i] > 240 && data[i+1] > 240 && data[i+2] > 240) {
-                    data[i+3] = 0; // 透明
-                }
+        const loader = new THREE.TextureLoader();
+        loader.load(imgUrl, 
+            function(texture) {
+                // 加载成功
+                texture.minFilter = THREE.LinearFilter;
+                const material = new THREE.SpriteMaterial({ 
+                    map: texture, 
+                    transparent: true,
+                    depthTest: false, 
+                    depthWrite: false
+                });
+                weaponSprite = new THREE.Sprite(material);
+                
+                // 根据你的图片比例调整缩放（宽1.6，高0.72）
+                weaponSprite.scale.set(1.6, 0.72, 1); 
+                weaponSprite.position.copy(BASE_WEAPON_POS);
+                weaponSprite.material.rotation = -0.25; 
+                
+                weaponSprite.renderOrder = 999; 
+                camera.add(weaponSprite);
+            },
+            undefined,
+            function(err) {
+                // 加载失败：不再画巨大的蓝块，而是弹窗提醒
+                console.error('图片加载失败', err);
+                alert('❌ 枪械图片加载失败！\n\n请检查：\n1. 图片名字是不是叫 "抠图枪械(1).png"\n2. 图片和 bird.html 是不是放在同一个文件夹下。');
             }
-            ctx.putImageData(imageData, 0, 0);
-            
-            // 2. 生成 Three.js 纹理
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.minFilter = THREE.LinearFilter;
-            
-            const material = new THREE.SpriteMaterial({ 
-                map: texture, 
-                transparent: true,
-                depthTest: false, 
-                depthWrite: false
-            });
-            weaponSprite = new THREE.Sprite(material);
-            
-            weaponSprite.scale.set(1.6, 0.72, 1); 
-            weaponSprite.position.copy(BASE_WEAPON_POS);
-            weaponSprite.material.rotation = -0.25; 
-            
-            weaponSprite.renderOrder = 999; 
-            camera.add(weaponSprite);
-        };
-        
-        img.onerror = function() {
-            console.error("找不到图片文件，请检查文件名是否为：抠图枪械(1).png");
-            const material = new THREE.SpriteMaterial({ color: 0x2e5bff });
-            weaponSprite = new THREE.Sprite(material);
-            weaponSprite.scale.set(1.6, 0.72, 1);
-            weaponSprite.position.copy(BASE_WEAPON_POS);
-            weaponSprite.material.rotation = -0.25;
-            camera.add(weaponSprite);
-        };
+        );
     }
 
-    // ================= 震撼开火特效 =================
     function fireWeapon() {
         recoilOffset = 0.18; 
         
-        // 相机震动
         const shakeIntensity = 0.008;
         camera.position.x = (Math.random() - 0.5) * shakeIntensity;
         camera.position.y = 1.6 + (Math.random() - 0.5) * shakeIntensity;
@@ -325,15 +294,14 @@
             camera.position.y = 1.6;
         }, 50);
 
-        // 屏幕泛光
         flashOverlay.style.opacity = 1;
         setTimeout(() => { flashOverlay.style.opacity = 0; }, 80);
 
-        // 准星爆闪
         crosshair.classList.add('fire');
         setTimeout(() => crosshair.classList.remove('fire'), 100);
 
-        // 枪口火焰 Sprite (紫红色)
+        if (!weaponSprite) return; // 如果枪没加载出来，就不喷火
+
         const flashMaterial = new THREE.SpriteMaterial({ 
             color: 0xcc00ff, 
             transparent: true, 
@@ -357,7 +325,6 @@
             muzzleFlash.material.dispose();
         }, 60);
 
-        // 火焰与雷电粒子飞溅
         const particleCount = 25;
         const positions = [];
         const velocities = [];
@@ -413,11 +380,9 @@
         animateParticles();
     }
 
-    // ================= 交互控制 =================
-    // 监听下拉框切换
     gunSelect.addEventListener('change', (e) => {
         currentWeaponType = e.target.value;
-        loadWeapon(currentWeaponType);
+        loadWeapon();
     });
 
     sensSlider.addEventListener('input', (e) => {

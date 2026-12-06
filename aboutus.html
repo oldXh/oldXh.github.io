@@ -23,6 +23,7 @@
     z-index: -1; pointer-events: none;
   }
 
+  /* ===== 统一顶部导航栏 ===== */
   .topbar {
     position: fixed; left: 0; top: 0; width: 100%; height: 42px;
     background: linear-gradient(90deg, rgba(30,58,138,0.6) 0%, rgba(37,99,235,0.7) 50%, rgba(30,58,138,0.6) 100%);
@@ -37,89 +38,166 @@
   }
   .topbar a:hover { transform: scale(1.15); }
 
+  /* ===== 主容器 ===== */
   .container {
-    max-width: 800px; margin: 100px auto 80px;
-    padding: 0 20px; z-index: 1; position: relative;
+    max-width: 800px;
+    margin: 100px auto 80px;
+    padding: 0 20px;
+    z-index: 1;
+    position: relative;
   }
 
+  /* ===== 顶部筛选区 ===== */
   .filter-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 40px; flex-wrap: wrap; gap: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    gap: 15px;
     background: rgba(255, 255, 255, 0.03);
-    padding: 15px 25px; border-radius: 12px;
+    padding: 15px 25px;
+    border-radius: 12px;
     border: 1px solid rgba(255, 220, 150, 0.15);
   }
 
   .filter-title {
-    font-size: 24px; color: #f2ead8;
+    font-size: 24px;
+    color: #f2ead8;
     font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
-    letter-spacing: 2px; text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
   }
 
-  .date-picker-group { display: flex; align-items: center; gap: 10px; }
+  .date-picker-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
   input[type="date"] {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 220, 150, 0.3);
-    border-radius: 8px; padding: 8px 12px; color: #f2ead8;
-    font-family: inherit; font-size: 15px; outline: none;
-    cursor: pointer; transition: all 0.3s ease;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #f2ead8;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
   }
-  input[type="date"]:focus {
+  input[type="date"]:hover, input[type="date"]:focus {
     border-color: rgba(96, 165, 250, 0.8);
     box-shadow: 0 0 15px rgba(96, 165, 250, 0.3);
   }
-  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+  }
 
   .btn-reset, .btn-admin {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #cdbf9e; padding: 8px 16px; border-radius: 8px;
-    font-size: 14px; cursor: pointer; transition: all 0.2s;
+    color: #cdbf9e;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
     font-family: inherit;
   }
-  .btn-reset:hover, .btn-admin:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+  .btn-reset:hover, .btn-admin:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
   .btn-admin { color: #f0b429; border-color: rgba(240, 180, 41, 0.4); }
   .btn-admin:hover { background: rgba(240, 180, 41, 0.15); }
 
-  .timeline { position: relative; display: flex; flex-direction: column; gap: 20px; }
+  /* ===== 时间线列表 ===== */
+  .timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
   .timeline::before {
-    content: ''; position: absolute; left: 30px; top: 0; bottom: 0;
-    width: 2px; background: rgba(255, 255, 255, 0.1);
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.1);
   }
 
   .post-card {
-    display: flex; align-items: flex-start; gap: 20px;
-    position: relative; animation: fadeIn 0.4s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    position: relative;
+    animation: fadeIn 0.4s ease;
   }
 
   .post-date {
-    width: 60px; height: 60px; flex-shrink: 0;
-    background: #1c1c20; border: 2px solid rgba(96, 165, 250, 0.5);
-    border-radius: 12px; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; z-index: 2;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    background: #1c1c20;
+    border: 2px solid rgba(96, 165, 250, 0.5);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
     box-shadow: 0 0 15px rgba(96, 165, 250, 0.15);
   }
   .post-date .month { font-size: 12px; color: #8a8a96; margin-bottom: 2px; }
   .post-date .day { font-size: 22px; font-weight: bold; color: #60a5fa; line-height: 1; font-family: -apple-system, sans-serif; }
 
   .post-content {
-    flex: 1; background: rgba(255, 255, 255, 0.03);
+    flex: 1;
+    background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px; padding: 20px; transition: all 0.3s ease;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
     position: relative;
   }
   .post-content:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(96, 165, 250, 0.4); transform: translateX(5px);
+    border-color: rgba(96, 165, 250, 0.4);
+    transform: translateX(5px);
   }
 
-  .post-title { font-size: 20px; color: #f2ead8; font-weight: 600; margin-bottom: 10px; letter-spacing: 1px; }
-  .post-body { font-size: 15px; color: #cdbf9e; line-height: 1.8; white-space: pre-wrap; }
+  .post-title {
+    font-size: 20px;
+    color: #f2ead8;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
 
-  .empty-state { text-align: center; color: #8a8a96; padding: 60px 0; font-size: 16px; display: none; }
+  .post-body {
+    font-size: 15px;
+    color: #cdbf9e;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
 
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  .empty-state {
+    text-align: center;
+    color: #8a8a96;
+    padding: 60px 0;
+    font-size: 16px;
+    display: none;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   @media (max-width: 600px) {
     .filter-bar { flex-direction: column; align-items: stretch; }
@@ -132,29 +210,69 @@
     .post-title { font-size: 17px; }
   }
 
-  /* 管理员面板 */
+  /* ==========================================
+     管理员编辑面板样式
+     ========================================== */
   #admin-panel {
-    display: none; background: rgba(20, 28, 48, 0.6);
+    display: none;
+    background: rgba(20, 28, 48, 0.6);
     border: 1px solid rgba(96, 165, 250, 0.4);
-    border-radius: 12px; padding: 20px; margin-bottom: 30px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.4); animation: fadeIn 0.3s ease;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    animation: fadeIn 0.3s ease;
   }
-  #admin-panel h3 { color: #60a5fa; font-size: 18px; margin-bottom: 15px; }
-  .admin-form { display: flex; flex-direction: column; gap: 12px; }
+  #admin-panel h3 {
+    color: #60a5fa;
+    font-size: 18px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
   .admin-form input, .admin-form textarea {
-    width: 100%; background: rgba(0, 0, 0, 0.3);
+    width: 100%;
+    background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 6px; padding: 10px; color: #fff;
-    font-family: inherit; font-size: 14px; outline: none;
+    border-radius: 6px;
+    padding: 10px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
   }
-  .admin-form input:focus, .admin-form textarea:focus { border-color: #60a5fa; }
-  .admin-form textarea { resize: vertical; min-height: 80px; }
-  .admin-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 5px; }
+  .admin-form input:focus, .admin-form textarea:focus {
+    border-color: #60a5fa;
+  }
+  .admin-form textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+  .admin-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 5px;
+  }
   .admin-btn {
-    padding: 8px 16px; border-radius: 6px; font-size: 14px;
-    cursor: pointer; border: none; font-family: inherit; transition: all 0.2s;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.2s;
   }
-  .btn-publish { background: #2563eb; color: #fff; }
+  .btn-publish {
+    background: #2563eb; color: #fff;
+  }
   .btn-publish:hover { background: #3b82f6; }
   .btn-export {
     background: rgba(240, 180, 41, 0.2); color: #f0b429;
@@ -162,97 +280,91 @@
   }
   .btn-export:hover { background: rgba(240, 180, 41, 0.4); color: #fff; }
   .btn-delete {
-    position: absolute; top: 10px; right: 10px;
-    background: rgba(239, 68, 68, 0.2); color: #ef4444;
+    position: absolute;
+    top: 10px; right: 10px;
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
     border: 1px solid rgba(239, 68, 68, 0.5);
-    padding: 4px 8px; border-radius: 4px;
-    font-size: 12px; cursor: pointer; display: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    display: none;
   }
   .btn-delete:hover { background: rgba(239, 68, 68, 0.5); color: #fff; }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <a href="index.html">← 返回首页</a>
-</div>
-
-<div class="container">
-  <div class="filter-bar">
-    <div class="filter-title">📢 站点公告</div>
-    <div class="date-picker-group">
-      <input type="date" id="datePicker">
-      <button class="btn-reset" id="btnReset">查看全部</button>
-      <button class="btn-admin" id="btnAdmin">🔒 管理</button>
-    </div>
+<div id="page-content">
+  <div class="topbar">
+    <a href="index.html">← 返回首页</a>
   </div>
 
-  <div id="admin-panel">
-    <h3>👑 管理员控制台</h3>
-    <div class="admin-form">
-      <input type="date" id="new-date">
-      <input type="text" id="new-title" placeholder="公告标题">
-      <textarea id="new-content" placeholder="公告内容（可选）"></textarea>
-      <div class="admin-actions">
-        <button class="admin-btn btn-export" id="btnExport">📋 复制最新代码</button>
-        <button class="admin-btn btn-publish" id="btnPublish">发布公告</button>
+  <div class="container">
+    <div class="filter-bar">
+      <div class="filter-title">📢 站点公告</div>
+      <div class="date-picker-group">
+        <input type="date" id="datePicker">
+        <button class="btn-reset" id="btnReset">查看全部</button>
+        <button class="btn-admin" id="btnAdmin">🔒 管理</button>
       </div>
     </div>
-  </div>
 
-  <div class="timeline" id="timeline"></div>
-  <div class="empty-state" id="emptyState">这一天没有发布公告哦，换个日期试试吧～</div>
+    <div id="admin-panel">
+      <h3>👑 管理员控制台</h3>
+      <div class="admin-form">
+        <input type="date" id="new-date">
+        <input type="text" id="new-title" placeholder="公告标题">
+        <textarea id="new-content" placeholder="公告内容（可选）"></textarea>
+        <div class="admin-actions">
+          <button class="admin-btn btn-export" id="btnExport">📋 复制完整代码</button>
+          <button class="admin-btn btn-publish" id="btnPublish">发布公告</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+    <div class="empty-state" id="emptyState">这一天没有发布公告哦，换个日期试试吧～</div>
+  </div>
 </div>
 
 <script>
-  // ==========================================
-  // 这里就是你之前的所有公告数据，我已经帮你修好了
-  // ==========================================
   const defaultAnnouncements = [
     {
-        "date": "2026-12-01",
-        "title": "更新下载",
-        "content": "用户现在可以在已上传文件了。"
+      date: "2026-11-25",
+      title: "在“解方程”中加入计算器",
+      content: "更新了 eq.html，增加了唤起系统计算器的功能，并在终端增添了打字机效果。"
     },
     {
-        "date": "2026-11-30",
-        "title": "更新“方程”，加入限权机制",
-        "content": "结果保留分数和根式\n同时加入了限权机制，为后续转正做准备"
+      date: "2026-11-23",
+      title: "英伟达首席执行官黄仁勋在前段时间被剥夺首席执行官职位后重新复职！",
+      content: ""
     },
     {
-        "date": "2026-11-25",
-        "title": "在“解方程”中加入计算器",
-        "content": "更新了 eq.html，增加了唤起系统计算器的功能，并在终端增添了打字机效果。"
+      date: "2026-11-22",
+      title: "主页更新，加入解方程功能",
+      content: "导航栏的“其他”栏目下，现在可以体验解方程工具了。"
     },
     {
-        "date": "2026-11-23",
-        "title": "英伟达首席执行官黄仁勋在前段时间被剥夺首席执行官职位后重新复职！",
-        "content": ""
+      date: "2026-11-15",
+      title: "在导航栏内加入“天气预报”",
+      content: "你可以随时查看上海各区未来14天的天气状况。"
     },
     {
-        "date": "2026-11-22",
-        "title": "主页更新，加入解方程功能",
-        "content": "导航栏的“其他”栏目下，现在可以体验解方程工具了。"
+      date: "2026-11-07",
+      title: "开始完善下载功能",
+      content: "download.html 页面支持搜索和在线预览音频/视频。"
     },
     {
-        "date": "2026-11-15",
-        "title": "在导航栏内加入“天气预报”",
-        "content": "你可以随时查看上海各区未来14天的天气状况。"
+      date: "2026-11-01",
+      title: "完成公告功能 & 未来更新计划",
+      content: "以下是预计更新的内容：\n1.歌曲（11.15以前）\n2.聊天社交（预计2027年暑假）\n3.小游戏（预计2027年寒假）\n4.ai对话（预计2027年暑假）\n5.资源下载（2026年12月）\n6.工具箱toolbox(11月末上线)\n\n大家可以参考上面更新内容，导航栏里会放5个栏目...\n其余内容持续更新中，不急不急慢慢来^v^……"
     },
     {
-        "date": "2026-11-07",
-        "title": "开始完善下载功能",
-        "content": "download.html 页面支持搜索和在线预览音频/视频。"
-    },
-    {
-        "date": "2026-11-01",
-        "title": "完成公告功能 & 未来更新计划",
-        "content": "以下是预计更新的内容：\n1.歌曲（11.15以前）\n2.聊天社交（预计2027年暑假）\n3.小游戏（预计2027年寒假）\n4.ai对话（预计2027年暑假）\n5.资源下载（2026年12月）\n6.工具箱toolbox(11月末上线)\n\n大家可以参考上面更新内容，导航栏里会放5个栏目...\n其余内容持续更新中，不急不急慢慢来^v^……"
-    },
-    {
-        "date": "2026-10-31",
-        "title": "于2026.10.31开始编辑",
-        "content": "网站正式动工。"
+      date: "2026-10-31",
+      title: "于2026.10.31开始编辑",
+      content: "网站正式动工。"
     }
   ];
 
@@ -275,49 +387,95 @@
 
   btnAdmin.addEventListener('click', () => {
     if (isAdminMode) {
-      isAdminMode = false; adminPanel.style.display = 'none';
-      btnAdmin.textContent = '🔒 管理'; btnAdmin.style.color = '#f0b429';
-      render(); return;
+      isAdminMode = false;
+      adminPanel.style.display = 'none';
+      btnAdmin.textContent = '🔒 管理';
+      btnAdmin.style.color = '#f0b429';
+      render(); 
+      return;
     }
+
     const pwd = prompt('请输入管理员密码：');
     if (pwd === '111021') {
-      isAdminMode = true; adminPanel.style.display = 'block';
-      btnAdmin.textContent = '❌ 退出管理'; btnAdmin.style.color = '#ef4444';
+      isAdminMode = true;
+      adminPanel.style.display = 'block';
+      btnAdmin.textContent = '❌ 退出管理';
+      btnAdmin.style.color = '#ef4444';
+      
       const today = new Date();
-      newDate.value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      newDate.value = `${yyyy}-${mm}-${dd}`;
+
       render(); 
-    } else if (pwd !== null) { alert('密码错误！'); }
+    } else if (pwd !== null) {
+      alert('密码错误！');
+    }
   });
 
   btnPublish.addEventListener('click', () => {
-    const d = newDate.value; const t = newTitle.value.trim(); const c = newContent.value.trim();
-    if (!d || !t) { alert('日期和标题不能为空！'); return; }
+    const d = newDate.value;
+    const t = newTitle.value.trim();
+    const c = newContent.value.trim();
+
+    if (!d || !t) {
+      alert('日期和标题不能为空！');
+      return;
+    }
+
     announcements.unshift({ date: d, title: t, content: c });
     localStorage.setItem('site_announcements', JSON.stringify(announcements));
-    newTitle.value = ''; newContent.value = ''; datePicker.value = '';
-    render(); alert('发布成功！已保存到本地。');
+    
+    newTitle.value = '';
+    newContent.value = '';
+    datePicker.value = '';
+    render();
+    alert('发布成功！已保存到本地。');
   });
 
-  btnExport.addEventListener('click', () => {
-    const codeStr = `  const defaultAnnouncements = ${JSON.stringify(announcements, null, 4)};`;
-    navigator.clipboard.writeText(codeStr).then(() => {
-      alert('代码已复制到剪贴板！\n\n请打开 aboutus.html，用复制的代码替换掉原来的 defaultAnnouncements 数组，然后上传到 GitHub 即可让所有人看到更新。');
-    }).catch(err => { alert('复制失败，请手动在控制台查看。'); console.log(codeStr); });
+  // 🔥 核心修改：抓取源码并替换，复制完整网页代码
+  btnExport.addEventListener('click', async () => {
+    const newArrayStr = `const defaultAnnouncements = ${JSON.stringify(announcements, null, 4)};`;
+
+    try {
+      // 抓取当前服务器上的原始 HTML 源码
+      const response = await fetch(window.location.href);
+      let htmlText = await response.text();
+
+      // 匹配原有的数组并进行替换
+      const regex = /const defaultAnnouncements\s*=\s*\[[\s\S]*?\];/;
+      htmlText = htmlText.replace(regex, newArrayStr);
+
+      // 复制完整代码
+      await navigator.clipboard.writeText(htmlText);
+      
+      alert('✅ 完整网页代码已复制！\n\n请直接打开 GitHub 上的 aboutus.html，全选删除，粘贴刚刚复制的内容，然后提交即可。');
+    } catch (err) {
+      console.error(err);
+      alert('抓取或复制失败，请确保部署在服务器上后重试。');
+    }
   });
 
   function formatDateDisplay(dateStr) {
     const d = new Date(dateStr);
-    return { month: (d.getMonth() + 1).toString().padStart(2, '0'), day: d.getDate().toString().padStart(2, '0') };
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const day = d.getDate().toString().padStart(2, '0');
+    return { month, day };
   }
 
   function render(filterDate = '') {
-    timeline.innerHTML = ''; let hasData = false;
+    timeline.innerHTML = '';
+    let hasData = false;
+
     const sorted = [...announcements].sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    sorted.forEach((post) => {
+    sorted.forEach((post, index) => {
       if (filterDate && post.date !== filterDate) return;
+
       hasData = true;
       const { month, day } = formatDateDisplay(post.date);
+
       const card = document.createElement('div');
       card.className = 'post-card';
       card.innerHTML = `
@@ -333,6 +491,7 @@
       `;
       timeline.appendChild(card);
     });
+
     emptyState.style.display = hasData ? 'none' : 'block';
   }
 
@@ -349,6 +508,7 @@
 
   datePicker.addEventListener('change', (e) => { render(e.target.value); });
   btnReset.addEventListener('click', () => { datePicker.value = ''; render(); });
+
   render();
 </script>
 </body>

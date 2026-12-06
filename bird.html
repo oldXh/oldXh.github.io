@@ -12,6 +12,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             user-select: none;
             touch-action: none;
+            overscroll-behavior: none;
         }
         .topbar {
             position: fixed; left: 0; top: 0; width: 100%; height: 42px;
@@ -42,7 +43,6 @@
         #crosshair .dot { position: absolute; top: 10px; left: 10px; width: 4px; height: 4px; background: #fff; border-radius: 50%; }
         #crosshair.fire::before, #crosshair.fire::after { background: #ff453a; transform: scale(1.2); box-shadow: 0 0 10px #ff453a; }
 
-        /* CF 风格狙击镜 */
         #scope-overlay {
             position: absolute; inset: 0; z-index: 20;
             display: none;
@@ -50,23 +50,18 @@
             pointer-events: none;
             background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
         }
-        
         .scope-crosshair {
-            position: absolute;
-            width: 60vmin; height: 60vmin;
-            border-radius: 50%;
-            border: 2px solid rgba(0, 0, 0, 0.8);
+            position: absolute; width: 60vmin; height: 60vmin;
+            border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.8);
         }
         .scope-crosshair::before, .scope-crosshair::after {
             content: ''; position: absolute; background: rgba(255, 255, 255, 0.7);
         }
         .scope-crosshair::before { width: 2px; height: 100%; top: 0; left: 50%; transform: translateX(-50%); }
         .scope-crosshair::after { height: 2px; width: 100%; left: 0; top: 50%; transform: translateY(-50%); }
-        
         .scope-dot {
             position: absolute; width: 6px; height: 6px; background: #ff0000;
-            border-radius: 50%; z-index: 21;
-            box-shadow: 0 0 5px rgba(255,0,0,0.8);
+            border-radius: 50%; z-index: 21; box-shadow: 0 0 5px rgba(255,0,0,0.8);
         }
 
         #hud {
@@ -316,18 +311,25 @@
         document.addEventListener('mouseup', onMouseUp);
         document.addEventListener('pointerlockchange', onPointerLockChange);
         
-        // 🔥 极致的 Edge 手势拦截
-        window.addEventListener('contextmenu', e => e.preventDefault(), { capture: true });
-        window.addEventListener('dragstart', e => e.preventDefault(), { capture: true });
-        window.addEventListener('auxclick', e => { if (e.button === 2) e.preventDefault(); }, { capture: true });
-        window.addEventListener('mousedown', e => { if (e.button === 2) e.preventDefault(); }, { capture: true });
-        window.addEventListener('mouseup', e => { if (e.button === 2) e.preventDefault(); }, { capture: true });
-        window.addEventListener('mousemove', e => { if (e.buttons === 2) e.preventDefault(); }, { capture: true });
+        // 🔥 彻底封印 Edge 手势的终极代码
+        const blockEvent = (e) => { e.preventDefault(); e.stopPropagation(); return false; };
+        window.addEventListener('contextmenu', blockEvent, { capture: true, passive: false });
+        window.addEventListener('dragstart', blockEvent, { capture: true, passive: false });
+        window.addEventListener('auxclick', blockEvent, { capture: true, passive: false });
+        window.addEventListener('mousedown', (e) => {
+            if (e.button === 2) {
+                document.body.style.overflow = 'hidden'; 
+                // 为了防边缘手势，短暂阻断鼠标事件
+                document.body.style.pointerEvents = 'none'; 
+                setTimeout(() => document.body.style.pointerEvents = '', 100);
+            }
+        }, { capture: true, passive: false });
         
         sensSlider.value = userSensitivity;
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
+    // 极度极简的图片加载，不搞花里胡哨的去白底裁切，防止任何跨域报错
     function loadWeapon() {
         if (weaponSprite) {
             camera.remove(weaponSprite);
@@ -335,7 +337,8 @@
         }
 
         const config = WEAPON_CONFIGS[currentWeaponType];
-        let imgUrl = encodeURI(config.img); 
+        // 加上时间戳，强制浏览器不用缓存，拉取最新图片
+        let imgUrl = encodeURI(config.img) + '?t=' + Date.now(); 
         
         const loader = new THREE.TextureLoader();
         loader.setCrossOrigin('anonymous');
@@ -360,7 +363,7 @@
             },
             undefined,
             function(err) {
-                console.error(`图片 ${config.img} 加载失败。`);
+                console.error(`❌ 彻底加载失败 ${config.img}。请去 GitHub 检查文件名！`);
             }
         );
     }
@@ -549,6 +552,7 @@
             
         } else if (e.button === 2) { 
             e.preventDefault(); 
+            e.stopPropagation(); // 阻断向上冒泡
             if (currentWeaponType === 'm82') {
                 isScoped = true;
                 scopeOverlay.style.display = 'flex';
@@ -562,6 +566,8 @@
         if (e.button === 0) {
             isFiring = false;
         } else if (e.button === 2) {
+            e.preventDefault();
+            e.stopPropagation();
             if (isScoped) {
                 isScoped = false;
                 scopeOverlay.style.display = 'none';

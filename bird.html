@@ -3,10 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D 定位训练 - Aim Trainer Pro</title>
+    <title>射</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- 引入圆角几何体插件，让枪械不再锐利刺眼 -->
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -29,17 +27,21 @@
         }
         .topbar a:hover { transform: scale(1.15); }
         #game-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; cursor: none; }
+        
+        /* 准星 */
         #crosshair {
             position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            width: 20px; height: 20px;
+            width: 24px; height: 24px;
             pointer-events: none; z-index: 10;
             opacity: 0; transition: opacity 0.3s;
         }
-        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #60a5fa; }
-        #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
-        #crosshair::after { top: 0; left: 9px; width: 2px; height: 20px; }
-        #crosshair .dot { position: absolute; top: 8px; left: 8px; width: 4px; height: 4px; background: #fff; border-radius: 50%; }
+        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #60a5fa; transition: all 0.05s; }
+        #crosshair::before { top: 11px; left: 0; width: 24px; height: 2px; }
+        #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
+        #crosshair .dot { position: absolute; top: 10px; left: 10px; width: 4px; height: 4px; background: #fff; border-radius: 50%; }
+        #crosshair.fire::before, #crosshair.fire::after { background: #ff453a; transform: scale(1.2); box-shadow: 0 0 10px #ff453a; }
+
         #hud {
             position: absolute; top: 60px; left: 20px; right: 20px;
             display: flex; justify-content: space-between;
@@ -49,6 +51,7 @@
         }
         #hud span { color: #60a5fa; font-weight: bold; font-size: 28px; }
         #accuracy { font-size: 14px; color: #cdbf9e; margin-top: 5px;}
+        
         #overlay {
             position: absolute; inset: 0;
             background: rgba(5, 5, 8, 0.85); backdrop-filter: blur(8px);
@@ -59,6 +62,7 @@
         #overlay.hidden { opacity: 0; pointer-events: none; }
         #overlay h1 { font-size: 36px; letter-spacing: 4px; margin-bottom: 10px; }
         #overlay p { color: #cdbf9e; margin-bottom: 20px; font-size: 15px; letter-spacing: 1px; text-align: center; line-height: 1.6; }
+        
         .settings-panel {
             display: flex; gap: 30px; margin-bottom: 30px;
             background: rgba(255,255,255,0.03);
@@ -68,6 +72,8 @@
         .setting-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         .setting-item label { font-size: 14px; color: #8a8a96; letter-spacing: 1px; }
         .setting-item span { color: #60a5fa; font-weight: bold; font-size: 16px; }
+        
+        /* 下拉框样式 */
         .select-wrapper { position: relative; display: inline-block; }
         .select-wrapper::after {
             content: '▼'; font-size: 10px; color: #cdbf9e;
@@ -83,6 +89,7 @@
         }
         select:hover, select:focus { border-color: rgba(96, 165, 250, 0.8); box-shadow: 0 0 15px rgba(96, 165, 250, 0.3); }
         select option { background: #1c1c20; color: #f2ead8; }
+
         input[type=range] { -webkit-appearance: none; width: 150px; background: transparent; }
         input[type=range]:focus { outline: none; }
         input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; }
@@ -91,6 +98,7 @@
             cursor: pointer; -webkit-appearance: none; margin-top: -6px;
             box-shadow: 0 0 10px rgba(96,165,250,0.5);
         }
+        
         .stats-box { display: flex; gap: 40px; margin-bottom: 30px; text-align: center; }
         .stats-box div { font-size: 16px; color: #8a8a96; }
         .stats-box strong { display: block; font-size: 32px; color: #60a5fa; margin-top: 5px; }
@@ -101,14 +109,21 @@
             cursor: pointer; transition: all 0.3s; font-family: inherit;
         }
         .btn:hover { background: rgba(37, 99, 235, 0.5); color: #fff; box-shadow: 0 0 20px rgba(96, 165, 250, 0.4); }
+        
         .hit-marker {
             position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%) scale(1);
-            color: #ff453a; font-size: 24px; font-weight: bold;
+            color: #ff453a; font-size: 28px; font-weight: bold;
             pointer-events: none; z-index: 11; opacity: 0;
             transition: opacity 0.1s, transform 0.1s;
         }
-        .hit-marker.active { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+        .hit-marker.active { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+
+        #muzzle-flash-overlay {
+            position: absolute; inset: 0; pointer-events: none; z-index: 5;
+            background: radial-gradient(circle at 70% 70%, rgba(200, 50, 255, 0.4) 0%, transparent 60%);
+            opacity: 0; transition: opacity 0.05s;
+        }
     </style>
 </head>
 <body>
@@ -118,6 +133,7 @@
 </div>
 
 <div id="game-container"></div>
+<div id="muzzle-flash-overlay"></div>
 <div id="crosshair"><div class="dot"></div></div>
 <div class="hit-marker" id="hit-marker">×</div>
 
@@ -127,7 +143,7 @@
 </div>
 
 <div id="overlay">
-    <h1>3D 定位训练</h1>
+    <h1>火麒麟 · 专项训练</h1>
     <p>移动鼠标控制视角，<strong>点击左键</strong>射击蓝色靶子。<br>建议使用电脑游玩。</p>
     
     <div class="settings-panel">
@@ -138,12 +154,13 @@
                 <span id="sens-value">2.0</span>
             </div>
         </div>
+        
+        <!-- 保留下来的下拉框 -->
         <div class="setting-item">
             <label>选择主武器</label>
             <div class="select-wrapper">
                 <select id="gun-select">
-                    <option value="ak47">AK-47</option>
-                    <option value="guardian">戍卫 (Guardian)</option>
+                    <option value="ak47">AK47-火麒麟</option>
                 </select>
             </div>
         </div>
@@ -173,6 +190,7 @@
     const sensSlider = document.getElementById('sens-slider');
     const sensValue = document.getElementById('sens-value');
     const gunSelect = document.getElementById('gun-select');
+    const flashOverlay = document.getElementById('muzzle-flash-overlay');
 
     let scene, camera, renderer, raycaster;
     let targets = [];
@@ -185,15 +203,13 @@
     let mouseSensitivity = userSensitivity * 0.001;
     let isLocked = false;
 
-    let viewModelGroup = new THREE.Group();
-    let currentGunMesh = null;
+    // 武器系统
+    let weaponSprite = null;
+    let currentWeaponType = 'ak47';
     
-    let bobTime = 0;
-    let recoilOffset = 0;
-    
-    // 位置基准：屏幕右下角
-    const BASE_POS = { x: 0.28, y: -0.24, z: -0.55 }; 
-    const BASE_ROT = { x: 0.05, y: -0.12, z: 0 };
+    // 后坐力参数
+    let recoilOffset = 0;       
+    const BASE_WEAPON_POS = new THREE.Vector3(0.38, -0.35, -0.75); 
 
     function init() {
         scene = new THREE.Scene();
@@ -203,36 +219,26 @@
         camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 1.6, 0);
         camera.rotation.order = 'YXZ';
-        
-        camera.add(viewModelGroup);
-        viewModelGroup.position.set(BASE_POS.x, BASE_POS.y, BASE_POS.z);
-        viewModelGroup.rotation.set(BASE_ROT.x, BASE_ROT.y, BASE_ROT.z);
         scene.add(camera); 
 
-        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        // 光照系统
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
         scene.add(ambientLight);
-        
-        // 跟随相机的环境主光，照亮枪械侧面
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
         dirLight.position.set(1, 2, 1);
         camera.add(dirLight);
-        
-        // 肤色补光，让手模更有温润感
-        const fillLight = new THREE.PointLight(0xffe4e1, 0.4, 2);
-        fillLight.position.set(-0.5, 0, -0.2);
-        camera.add(fillLight);
 
-        // 靶场网格
         const gridHelper = new THREE.GridHelper(100, 100, 0x1c1c20, 0x111116);
         scene.add(gridHelper);
 
         raycaster = new THREE.Raycaster();
+
+        // 加载武器
+        loadWeapon(currentWeaponType);
 
         window.addEventListener('resize', onWindowResize);
         document.addEventListener('mousemove', onMouseMove);
@@ -241,231 +247,179 @@
         
         sensSlider.value = userSensitivity;
         sensValue.textContent = userSensitivity.toFixed(1);
-        
-        switchGun(gunSelect.value);
     }
 
-    // ================= 高级材质定义 =================
-    // 皮肤材质（带微通透感）
-    const matSkin = new THREE.MeshPhysicalMaterial({ 
-        color: 0xffeedd, roughness: 0.4, metalness: 0.0, clearcoat: 0.3 
-    });
-    // 粉嫩指甲油
-    const matNail = new THREE.MeshPhysicalMaterial({ 
-        color: 0xffb6c1, roughness: 0.1, metalness: 0.1, clearcoat: 0.8
-    });
-    // 战术手套（暗灰/粉色拼接）
-    const matGlove = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6 });
-    const matGloveTrim = new THREE.MeshStandardMaterial({ color: 0xff69b4, roughness: 0.4 });
-
-    // 枪械材质
-    const matGunBlack = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.35, metalness: 0.85 });
-    const matGunWood = new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: 0.5, metalness: 0.1 });
-    const matGunWhite = new THREE.MeshStandardMaterial({ color: 0xf0f0f5, roughness: 0.15, metalness: 0.7 });
-    const matGunGold = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.2, metalness: 0.95 });
-    const matGunGlow = new THREE.MeshStandardMaterial({ color: 0x00ffff, emissive: 0x00aaff, emissiveIntensity: 2.0 });
-
-    // ================= 建模辅助 =================
-    // 圆角方块
-    function createRBox(w, h, d, r, mat, pos=[0,0,0], rot=[0,0,0]) {
-        const mesh = new THREE.Mesh(new THREE.RoundedBoxGeometry(w, h, d, 2, r), mat);
-        mesh.position.set(...pos); mesh.rotation.set(...rot); return mesh;
-    }
-    // 圆柱
-    function createCylinder(rt, rb, h, mat, pos=[0,0,0], rot=[0,0,0]) {
-        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 16), mat);
-        mesh.position.set(...pos); mesh.rotation.set(...rot); return mesh;
-    }
-    // 胶囊体（用于指节）
-    function createCapsule(radius, length, mat, pos=[0,0,0], rot=[0,0,0]) {
-        const group = new THREE.Group();
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 12), mat);
-        const sphereTop = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 12), mat);
-        const sphereBot = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 12), mat);
-        sphereTop.position.y = length / 2;
-        sphereBot.position.y = -length / 2;
-        group.add(cyl, sphereTop, sphereBot);
-        group.position.set(...pos); group.rotation.set(...rot); return group;
-    }
-
-    // ================= 二次元少女手模 =================
-    // 单根手指构造器：len 长度, r 半径, bend 弯曲弧度
-    function buildFinger(len, r, bend, hasNail = true) {
-        const f = new THREE.Group();
-        // 前半段（指尖部分，露肤）
-        const seg1 = createCapsule(r, len*0.45, matSkin);
-        // 后半段（带手套）
-        const seg2 = createCapsule(r*1.05, len*0.45, matGlove, [0, len*0.45, 0], [bend, 0, 0]);
-        // 指关节
-        const joint = new THREE.Mesh(new THREE.SphereGeometry(r*0.95, 12, 12), matGlove);
-        joint.position.set(0, len*0.45, 0);
-        
-        // 指尖
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(r*0.9, 12, 12), matSkin);
-        tip.position.set(0, Math.cos(bend)*len*0.45, Math.sin(bend)*len*0.45);
-        
-        f.add(seg1, seg2, joint, tip);
-
-        if (hasNail) {
-            const nail = new THREE.Mesh(new THREE.SphereGeometry(r*0.7, 12, 12), matNail);
-            nail.scale.set(1, 1.3, 0.6);
-            nail.position.set(0, Math.cos(bend)*len*0.45, Math.sin(bend)*len*0.45 + r*0.5);
-            nail.rotation.x = -bend + Math.PI/6;
-            f.add(nail);
-        }
-        return f;
-    }
-
-    // 构建右手（握把）
-    function buildRightHand() {
-        const hand = new THREE.Group();
-        
-        // 腕部与袖口
-        const wrist = createCylinder(0.035, 0.04, 0.15, matGlove, [0, -0.1, 0.08], [Math.PI/3, 0, 0]);
-        const trim = createCylinder(0.042, 0.042, 0.02, matGloveTrim, [0, -0.04, 0.04], [Math.PI/3, 0, 0]);
-        
-        // 手背/手掌
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 16), matGlove);
-        palm.scale.set(1, 1.2, 0.6);
-        
-        hand.add(wrist, trim, palm);
-
-        // 食指（扣扳机 - 伸直）
-        const index = buildFinger(0.08, 0.012, 0.2);
-        index.position.set(0.025, 0.02, -0.01);
-        index.rotation.set(0, 0, -0.2);
-        hand.add(index);
-
-        // 其余三指（弯曲紧握）
-        for(let i=1; i<=3; i++) {
-            const f = buildFinger(0.07, 0.011, Math.PI/1.6);
-            f.position.set(0.025, -0.01 - i*0.02, -0.01);
-            f.rotation.set(0, 0, -0.5 - i*0.1);
-            hand.add(f);
+    // ================= 加载并自动去白底 =================
+    function loadWeapon(type) {
+        if (weaponSprite) {
+            camera.remove(weaponSprite);
+            weaponSprite = null;
         }
 
-        // 大拇指（搭在侧面）
-        const thumb = buildFinger(0.06, 0.014, 0.8);
-        thumb.position.set(-0.03, 0.03, -0.02);
-        thumb.rotation.set(0, 0, Math.PI/1.2);
-        hand.add(thumb);
-
-        return hand;
+        // 🔥 替换为你的文件名，并使用 encodeURI 处理中文和括号
+        let imgUrl = encodeURI('抠图枪械(1).png'); 
+        
+        const img = new Image();
+        img.src = imgUrl;
+        
+        img.onload = function() {
+            // 1. 用 Canvas 去除白底
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            // 遍历像素，如果 RGB 都大于 240（纯白或近白），设为透明
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i] > 240 && data[i+1] > 240 && data[i+2] > 240) {
+                    data[i+3] = 0; // 透明
+                }
+            }
+            ctx.putImageData(imageData, 0, 0);
+            
+            // 2. 生成 Three.js 纹理
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            
+            const material = new THREE.SpriteMaterial({ 
+                map: texture, 
+                transparent: true,
+                depthTest: false, 
+                depthWrite: false
+            });
+            weaponSprite = new THREE.Sprite(material);
+            
+            weaponSprite.scale.set(1.6, 0.72, 1); 
+            weaponSprite.position.copy(BASE_WEAPON_POS);
+            weaponSprite.material.rotation = -0.25; 
+            
+            weaponSprite.renderOrder = 999; 
+            camera.add(weaponSprite);
+        };
+        
+        img.onerror = function() {
+            console.error("找不到图片文件，请检查文件名是否为：抠图枪械(1).png");
+            const material = new THREE.SpriteMaterial({ color: 0x2e5bff });
+            weaponSprite = new THREE.Sprite(material);
+            weaponSprite.scale.set(1.6, 0.72, 1);
+            weaponSprite.position.copy(BASE_WEAPON_POS);
+            weaponSprite.material.rotation = -0.25;
+            camera.add(weaponSprite);
+        };
     }
 
-    // 构建左手（托护木）
-    function buildLeftHand() {
-        const hand = new THREE.Group();
+    // ================= 震撼开火特效 =================
+    function fireWeapon() {
+        recoilOffset = 0.18; 
         
-        // 腕部
-        const wrist = createCylinder(0.035, 0.04, 0.15, matGlove, [0, -0.1, 0.08], [Math.PI/4, 0.5, 0]);
-        const trim = createCylinder(0.042, 0.042, 0.02, matGloveTrim, [0, -0.04, 0.04], [Math.PI/4, 0.5, 0]);
-        
-        // 手掌（平摊）
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 16), matGlove);
-        palm.scale.set(1.2, 0.6, 0.8);
-        
-        hand.add(wrist, trim, palm);
+        // 相机震动
+        const shakeIntensity = 0.008;
+        camera.position.x = (Math.random() - 0.5) * shakeIntensity;
+        camera.position.y = 1.6 + (Math.random() - 0.5) * shakeIntensity;
+        setTimeout(() => {
+            camera.position.x = 0;
+            camera.position.y = 1.6;
+        }, 50);
 
-        // 四指托住
-        for(let i=0; i<4; i++) {
-            const f = buildFinger(0.07, 0.012, 0.6);
-            f.position.set(0.01 + i*0.022, 0, -0.02);
-            f.rotation.set(Math.PI/2.5, 0, 0); 
-            hand.add(f);
+        // 屏幕泛光
+        flashOverlay.style.opacity = 1;
+        setTimeout(() => { flashOverlay.style.opacity = 0; }, 80);
+
+        // 准星爆闪
+        crosshair.classList.add('fire');
+        setTimeout(() => crosshair.classList.remove('fire'), 100);
+
+        // 枪口火焰 Sprite (紫红色)
+        const flashMaterial = new THREE.SpriteMaterial({ 
+            color: 0xcc00ff, 
+            transparent: true, 
+            opacity: 1,
+            blending: THREE.AdditiveBlending,
+            depthTest: false
+        });
+        const muzzleFlash = new THREE.Sprite(flashMaterial);
+        muzzleFlash.scale.set(0.6, 0.6, 1);
+        muzzleFlash.position.copy(weaponSprite.position).add(new THREE.Vector3(0.55, 0.35, 0));
+        muzzleFlash.renderOrder = 1000;
+        camera.add(muzzleFlash);
+        
+        setTimeout(() => {
+            muzzleFlash.material.color.setHex(0xff0000);
+            muzzleFlash.scale.set(0.4, 0.4, 1);
+        }, 30);
+
+        setTimeout(() => {
+            camera.remove(muzzleFlash);
+            muzzleFlash.material.dispose();
+        }, 60);
+
+        // 火焰与雷电粒子飞溅
+        const particleCount = 25;
+        const positions = [];
+        const velocities = [];
+        const origin = muzzleFlash.position.clone();
+
+        for (let i = 0; i < particleCount; i++) {
+            positions.push(origin.x, origin.y, origin.z);
+            const speed = 0.08 + Math.random() * 0.1;
+            velocities.push(
+                (Math.random() - 0.5) * 0.1, 
+                (Math.random() - 0.5) * 0.1, 
+                -speed 
+            );
         }
 
-        // 大拇指从下方扣住
-        const thumb = buildFinger(0.06, 0.014, 0.8);
-        thumb.position.set(-0.02, -0.02, 0);
-        thumb.rotation.set(0, 0, -Math.PI/3);
-        hand.add(thumb);
-
-        return hand;
-    }
-
-    // ================= 枪械组装 =================
-    function buildAK47() {
-        const group = new THREE.Group();
+        const tempGeo = new THREE.BufferGeometry();
+        tempGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         
-        // 核心机匣（使用圆角，质感大幅提升）
-        const receiver = createRBox(0.05, 0.08, 0.3, 0.01, matGunBlack);
-        // 枪管
-        const barrel = createCylinder(0.012, 0.012, 0.4, matGunBlack, [0, 0.02, -0.35], [Math.PI/2, 0, 0]);
-        // 木质护木
-        const handguard = createRBox(0.045, 0.05, 0.18, 0.015, matGunWood, [0, 0.01, -0.18]);
-        // 弯曲弹匣（两段圆角）
-        const mag1 = createRBox(0.035, 0.1, 0.06, 0.01, matGunBlack, [0, -0.08, 0.02], [0.2, 0, 0]);
-        const mag2 = createRBox(0.035, 0.1, 0.06, 0.01, matGunBlack, [0, -0.16, 0.07], [0.5, 0, 0]);
-        // 木质枪托
-        const stock = createRBox(0.04, 0.06, 0.22, 0.01, matGunWood, [0, -0.02, 0.24]);
-        // 准星
-        const sight = createRBox(0.015, 0.04, 0.02, 0.005, matGunBlack, [0, 0.06, -0.1]);
-        // 快慢机拨片
-        const lever = createRBox(0.005, 0.02, 0.08, 0.002, matGunBlack, [0.026, 0.02, 0.02]);
-
-        group.add(receiver, barrel, handguard, mag1, mag2, stock, sight, lever);
-
-        // 装配手部
-        const rightHand = buildRightHand();
-        rightHand.position.set(0, -0.08, 0.1);
-        group.add(rightHand);
-
-        const leftHand = buildLeftHand();
-        leftHand.position.set(0, -0.05, -0.18);
-        group.add(leftHand);
-
-        return group;
-    }
-
-    function buildGuardian() {
-        const group = new THREE.Group();
+        const tempMat = new THREE.PointsMaterial({
+            color: Math.random() > 0.5 ? 0xff00ff : 0xff4400, 
+            size: 0.05,
+            transparent: true,
+            opacity: 1,
+            blending: THREE.AdditiveBlending,
+            depthTest: false
+        });
         
-        // 模块化机身（圆角切割）
-        const bodyBack = createRBox(0.06, 0.09, 0.15, 0.015, matGunWhite, [0, 0, 0.1]);
-        const bodyMid = createRBox(0.055, 0.08, 0.2, 0.01, matGunBlack, [0, 0, -0.08]);
-        const bodyFront = createRBox(0.06, 0.07, 0.15, 0.015, matGunWhite, [0, 0, -0.25]);
-        
-        // 枪管与枪口
-        const barrel = createCylinder(0.01, 0.01, 0.25, matGunBlack, [0, 0.01, -0.4], [Math.PI/2, 0, 0]);
-        const muzzle = createCylinder(0.015, 0.015, 0.04, matGunGold, [0, 0.01, -0.52], [Math.PI/2, 0, 0]);
-        
-        // 瞄具
-        const scopeBase = createRBox(0.03, 0.03, 0.15, 0.005, matGunBlack, [0, 0.06, -0.05]);
-        const scope = createCylinder(0.025, 0.025, 0.15, matGunBlack, [0, 0.08, -0.05], [Math.PI/2, 0, 0]);
-        const scopeLens = createCylinder(0.02, 0.02, 0.01, matGunGlow, [0, 0.08, -0.12], [Math.PI/2, 0, 0]);
+        const tempPoints = new THREE.Points(tempGeo, tempMat);
+        tempPoints.renderOrder = 1001;
+        camera.add(tempPoints);
 
-        // 发光条与金饰
-        const glowStripL = createRBox(0.005, 0.02, 0.15, 0.002, matGunGlow, [0.032, 0, -0.08]);
-        const glowStripR = createRBox(0.005, 0.02, 0.15, 0.002, matGunGlow, [-0.032, 0, -0.08]);
-        const goldAccent = createRBox(0.065, 0.02, 0.08, 0.005, matGunGold, [0, -0.01, -0.1]);
-
-        // 弹匣
-        const mag = createRBox(0.035, 0.1, 0.06, 0.01, matGunBlack, [0, -0.08, -0.02], [0.1, 0, 0]);
-
-        group.add(bodyBack, bodyMid, bodyFront, barrel, muzzle, scopeBase, scope, scopeLens, glowStripL, glowStripR, goldAccent, mag);
-
-        // 装配手部
-        const rightHand = buildRightHand();
-        rightHand.position.set(0, -0.08, 0.1);
-        group.add(rightHand);
-
-        const leftHand = buildLeftHand();
-        leftHand.position.set(0, -0.05, -0.25);
-        group.add(leftHand);
-
-        return group;
-    }
-
-    function switchGun(type) {
-        if (currentGunMesh) viewModelGroup.remove(currentGunMesh);
-        currentGunMesh = (type === 'ak47') ? buildAK47() : buildGuardian();
-        currentGunMesh.scale.set(0.8, 0.8, 0.8); 
-        viewModelGroup.add(currentGunMesh);
+        const startTime = Date.now();
+        function animateParticles() {
+            const elapsed = (Date.now() - startTime) / 1000;
+            if (elapsed > 0.4) { 
+                camera.remove(tempPoints);
+                tempGeo.dispose();
+                tempMat.dispose();
+                return;
+            }
+            
+            const posAttr = tempGeo.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+                velocities[i*3+1] -= 0.005; 
+                posAttr.setX(i, posAttr.getX(i) + velocities[i*3]);
+                posAttr.setY(i, posAttr.getY(i) + velocities[i*3+1]);
+                posAttr.setZ(i, posAttr.getZ(i) + velocities[i*3+2]);
+            }
+            posAttr.needsUpdate = true;
+            tempMat.opacity = 1 - (elapsed / 0.4);
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
     }
 
     // ================= 交互控制 =================
-    gunSelect.addEventListener('change', (e) => switchGun(e.target.value));
+    // 监听下拉框切换
+    gunSelect.addEventListener('change', (e) => {
+        currentWeaponType = e.target.value;
+        loadWeapon(currentWeaponType);
+    });
+
     sensSlider.addEventListener('input', (e) => {
         userSensitivity = parseFloat(e.target.value);
         mouseSensitivity = userSensitivity * 0.001;
@@ -492,7 +446,9 @@
     }
     function onMouseDown(e) {
         if (e.button !== 0 || !isLocked || !isPlaying) return;
-        recoilOffset = 0.06; // 后坐力稍微加大一点更有感觉
+
+        fireWeapon();
+
         shotsFired++;
         updateAccuracy();
 
@@ -505,7 +461,7 @@
             scoreEl.textContent = score;
             updateAccuracy();
             hitMarker.classList.add('active');
-            setTimeout(() => hitMarker.classList.remove('active'), 100);
+            setTimeout(() => hitMarker.classList.remove('active'), 150);
             const hitTarget = intersects[0].object;
             scene.remove(hitTarget);
             targets = targets.filter(t => t !== hitTarget);
@@ -574,20 +530,17 @@
 
     function animate() {
         requestAnimationFrame(animate);
+        
         const time = Date.now() * 0.002;
         targets.forEach((t, index) => { t.position.y += Math.sin(time + index) * 0.002; });
 
-        if (isPlaying && currentGunMesh) {
-            bobTime += 0.05;
-            const swayX = Math.sin(bobTime) * 0.002;
-            const swayY = Math.cos(bobTime * 2) * 0.002;
-            recoilOffset = THREE.MathUtils.lerp(recoilOffset, 0, 0.15);
-
-            viewModelGroup.position.x = BASE_POS.x + swayX;
-            viewModelGroup.position.y = BASE_POS.y + swayY;
-            viewModelGroup.position.z = BASE_POS.z + recoilOffset;
-            viewModelGroup.rotation.x = BASE_ROT.x + recoilOffset * 3;
+        if (isPlaying && weaponSprite) {
+            recoilOffset = THREE.MathUtils.lerp(recoilOffset, 0, 0.12);
+            weaponSprite.position.z = BASE_WEAPON_POS.z + recoilOffset;
+            weaponSprite.position.y = BASE_WEAPON_POS.y + recoilOffset * 0.5;
+            weaponSprite.material.rotation = -0.25 + recoilOffset * 1.5;
         }
+
         renderer.render(scene, camera);
     }
 

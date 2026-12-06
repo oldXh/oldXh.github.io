@@ -243,20 +243,19 @@
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
-    // ================= 纯正 PNG 加载 =================
+    // ================= 加载贴图 =================
     function loadWeapon() {
         if (weaponSprite) {
             camera.remove(weaponSprite);
             weaponSprite = null;
         }
 
-        // 文件名
-        let imgUrl = encodeURI('抠图枪械(1).png'); 
+        // 🔥 图片名字改为全小写 ak47.png
+        let imgUrl = 'ak47.png'; 
         
         const loader = new THREE.TextureLoader();
         loader.load(imgUrl, 
             function(texture) {
-                // 加载成功
                 texture.minFilter = THREE.LinearFilter;
                 const material = new THREE.SpriteMaterial({ 
                     map: texture, 
@@ -266,7 +265,6 @@
                 });
                 weaponSprite = new THREE.Sprite(material);
                 
-                // 根据你的图片比例调整缩放（宽1.6，高0.72）
                 weaponSprite.scale.set(1.6, 0.72, 1); 
                 weaponSprite.position.copy(BASE_WEAPON_POS);
                 weaponSprite.material.rotation = -0.25; 
@@ -276,9 +274,8 @@
             },
             undefined,
             function(err) {
-                // 加载失败：不再画巨大的蓝块，而是弹窗提醒
                 console.error('图片加载失败', err);
-                alert('❌ 枪械图片加载失败！\n\n请检查：\n1. 图片名字是不是叫 "抠图枪械(1).png"\n2. 图片和 bird.html 是不是放在同一个文件夹下。');
+                alert('❌ 枪械图片加载失败！\n\n请检查：\n1. GitHub 上的图片名字是不是改成了 "ak47.png"\n2. 必须是全小写');
             }
         );
     }
@@ -300,7 +297,7 @@
         crosshair.classList.add('fire');
         setTimeout(() => crosshair.classList.remove('fire'), 100);
 
-        if (!weaponSprite) return; // 如果枪没加载出来，就不喷火
+        if (!weaponSprite) return; 
 
         const flashMaterial = new THREE.SpriteMaterial({ 
             color: 0xcc00ff, 

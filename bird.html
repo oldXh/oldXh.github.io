@@ -189,18 +189,16 @@
 
 <script>
     // ==========================================
-    // UI 交互逻辑（提前绑定，防止卡死）
+    // UI 交互（脱离引擎独立绑定）
     // ==========================================
     let userSensitivity = parseFloat(localStorage.getItem('aim_sens')) || 2.0;
     let mouseSensitivity = userSensitivity * 0.001;
     const sensSlider = document.getElementById('sens-slider');
     const sensValue = document.getElementById('sens-value');
 
-    // 初始化 UI 值
     sensSlider.value = userSensitivity;
     sensValue.textContent = userSensitivity.toFixed(1);
 
-    // 监听滑块拖动
     sensSlider.addEventListener('input', (e) => {
         userSensitivity = parseFloat(e.target.value);
         mouseSensitivity = userSensitivity * 0.001;
@@ -218,7 +216,6 @@
     let progress = 0;
     let engineLoaded = false;
     
-    // 进度条 UI
     const interval = setInterval(() => {
         if (progress < 90) progress += engineLoaded ? 15 : (Math.random() * 2);
         else if (engineLoaded && progress < 100) progress += 10;
@@ -238,7 +235,6 @@
         loadBar.style.width = progress + '%';
     }, 40);
 
-    // 极速 CDN 动态注入
     const script = document.createElement('script');
     script.src = 'https://cdn.staticfile.org/three.js/0.128.0/three.min.js';
     script.onload = () => {
@@ -257,7 +253,7 @@
     document.body.appendChild(script);
 
     // ==========================================
-    // 游戏核心变量
+    // 游戏核心
     // ==========================================
     let scene, camera, renderer, raycaster;
     let targets = [];
@@ -477,7 +473,7 @@
     document.getElementById('gun-select').addEventListener('change', (e) => {
         currentWeaponType = e.target.value;
         isScoped = false; 
-        isFiring = false; 
+        isFiring = false; // 🔥 切枪打断开火
         document.getElementById('scope-overlay').style.display = 'none';
         if (weaponSprite) weaponSprite.visible = true;
         loadWeapon();
@@ -489,8 +485,13 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
     }
     function onPointerLockChange() {
-        if (document.pointerLockElement === renderer.domElement) isLocked = true;
-        else { isLocked = false; if (isPlaying) endGame(); }
+        if (document.pointerLockElement === renderer.domElement) {
+            isLocked = true;
+        } else {
+            isLocked = false; 
+            isFiring = false; // 🔥 退出锁定打断开火
+            if (isPlaying) endGame(); 
+        }
     }
     function onMouseMove(e) {
         if (!isLocked || !isPlaying) return;
@@ -581,7 +582,7 @@
         isPlaying = false;
         isFiring = false;
         clearInterval(timerInterval);
-        document.exitPointerLock();
+        if (document.pointerLockElement) document.exitPointerLock();
         document.getElementById('crosshair').style.opacity = 0; 
         document.getElementById('hud').style.opacity = 0;
         document.getElementById('scope-overlay').style.display = 'none'; 
@@ -605,6 +606,7 @@
 
     function animate() {
         requestAnimationFrame(animate);
+        if (!renderer) return; // 🔥 双重保险：引擎没加载好不渲染
         
         const time = Date.now() * 0.002;
         targets.forEach((t, index) => { t.position.y += Math.sin(time + index) * 0.002; });

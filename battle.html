@@ -78,7 +78,6 @@
         #overlay.active { opacity: 1; pointer-events: auto; }
         #overlay h1 { font-size: 48px; letter-spacing: 8px; margin-bottom: 20px; text-shadow: 0 0 20px #60a5fa; }
         
-        /* 🔥 修复：增加禁用状态的按钮样式 */
         .btn-start {
             padding: 14px 48px; background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.5);
             color: #60a5fa; border-radius: 30px; font-size: 18px; letter-spacing: 2px; cursor: pointer; transition: all 0.3s;
@@ -165,11 +164,13 @@
 
 <div id="overlay">
     <h1>死 斗</h1>
-    <!-- 按钮默认禁用，等加载完再启用 -->
     <button class="btn-start" id="btn-start" disabled>正在加载引擎...</button>
 </div>
 
 <script>
+    // ==========================================
+    // 加载逻辑与 UI 分离
+    // ==========================================
     const loadStatusText = document.getElementById('load-status-text');
     const loadPercent = document.getElementById('load-percent');
     const loadBar = document.getElementById('load-bar');
@@ -180,13 +181,9 @@
     let progress = 0;
     let engineLoaded = false;
     
-    // 进度条 UI 模拟
     const interval = setInterval(() => {
-        if (progress < 90) {
-            progress += engineLoaded ? 15 : (Math.random() * 2);
-        } else if (engineLoaded && progress < 100) {
-            progress += 10;
-        }
+        if (progress < 90) progress += engineLoaded ? 15 : (Math.random() * 2);
+        else if (engineLoaded && progress < 100) progress += 10;
         
         if (progress >= 100) {
             progress = 100;
@@ -203,17 +200,12 @@
         loadBar.style.width = progress + '%';
     }, 40);
 
-    // 🔥 换用国内极度稳定的七牛 CDN 动态加载
     const script = document.createElement('script');
     script.src = 'https://cdn.staticfile.org/three.js/0.128.0/three.min.js';
     script.onload = () => {
         engineLoaded = true;
         loadStatusText.textContent = 'ENGINE READY';
-        
-        // 引擎加载完毕，初始化场景
         initGame(); 
-        
-        // 解锁开始按钮
         btnStart.disabled = false;
         btnStart.textContent = '进入战场';
     };
@@ -226,7 +218,7 @@
     document.body.appendChild(script);
 
     // ==========================================
-    // 🔧 核心变量
+    // 核心变量
     // ==========================================
     const container = document.getElementById('game-container');
     const hpEl = document.getElementById('player-hp');
@@ -364,6 +356,8 @@
         
         if (switchTimeout) clearTimeout(switchTimeout);
 
+        // 切枪强制打断开镜和开火
+        isFiring = false;
         if (player.isScoped) {
             player.isScoped = false;
             scopeOverlay.style.display = 'none';
@@ -498,7 +492,7 @@
             }
         } else if (e.button === 2) {
             e.preventDefault(); e.stopPropagation();
-            if (player.activeWeapon === 'm82') {
+            if (player.activeWeapon === 'm82' && !isSwitchingWeapon) {
                 player.isScoped = true;
                 scopeOverlay.style.display = 'flex';
                 if (currentGunSprite) currentGunSprite.visible = false;
@@ -527,11 +521,22 @@
         setTimeout(() => crosshair.classList.remove('fire'), 80);
 
         raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-        let targetMeshes = [];
-        if (enemy && enemy.hp > 0) enemy.group.children.forEach(m => targetMeshes.push(m));
         
-        const intersects = raycaster.intersectObjects(targetMeshes);
+        // 🔥 收集所有可击中对象（敌人 + 掩体）
+        let checkObjs = [];
+        if (enemy && enemy.hp > 0) enemy.group.children.forEach(m => checkObjs.push(m));
+        obstacles.forEach(o => checkObjs.push(o.mesh));
+
+        const intersects = raycaster.intersectObjects(checkObjs);
         if (intersects.length > 0) {
+            // 判断第一个碰到的是什么
+            let firstHit = intersects[0].object;
+            
+            // 如果第一个碰到的是掩体，说明被挡住了，不扣血
+            let isObstacleHit = obstacles.some(obs => obs.mesh === firstHit);
+            if (isObstacleHit) return;
+
+            // 确认击中了敌人
             let damage = player.activeWeapon === 'm82' ? 100 : 25;
             damageEnemy(damage);
         }
@@ -540,18 +545,26 @@
     function slashKnife() {
         raycaster.setFromCamera({ x: 0, y: 0 }, camera);
         raycaster.far = 2.5;
-        let targetMeshes = [];
-        if (enemy && enemy.hp > 0) enemy.group.children.forEach(m => targetMeshes.push(m));
         
-        const intersects = raycaster.intersectObjects(targetMeshes);
+        let checkObjs = [];
+        if (enemy && enemy.hp > 0) enemy.group.children.forEach(m => checkObjs.push(m));
+        obstacles.forEach(o => checkObjs.push(o.mesh));
+        
+        const intersects = raycaster.intersectObjects(checkObjs);
         if (intersects.length > 0) {
+            let firstHit = intersects[0].object;
+            let isObstacleHit = obstacles.some(obs => obs.mesh === firstHit);
+            if (isObstacleHit) {
+                raycaster.far = 1000;
+                return;
+            }
             damageEnemy(50);
         }
         raycaster.far = 1000;
     }
 
     function damageEnemy(amount) {
-        if (!enemy || enemy.hp <= 0) return;
+        if (!enemy || enemy.hp <= 0) return; // 🔥 防鞭尸
 
         enemy.hp -= amount;
         hitMarker.classList.add('active');
@@ -564,7 +577,7 @@
             player.kills++;
             killsEl.textContent = player.kills;
             const deadEnemyGroup = enemy.group;
-            enemy = null;
+            enemy = null; // 立刻置空，防止复活期间的开火误判
             scene.remove(deadEnemyGroup);
             setTimeout(() => spawnEnemy(), 1500);
         }
@@ -710,7 +723,17 @@
                 gun.material.emissive = new THREE.Color(0xffaa00);
                 setTimeout(() => gun.material.emissive = new THREE.Color(0x000000), 50);
 
-                if (Math.random() > 0.3) damagePlayer(15);
+                // 🔥 加一个判断：如果玩家躲在掩体后面，AI 不应该穿墙打人
+                let canSeePlayer = true;
+                const rayToPlayer = new THREE.Raycaster(enemyPos.clone().setY(1.5), new THREE.Vector3(dx, 0, dz).normalize());
+                let checkObjs = [];
+                obstacles.forEach(o => checkObjs.push(o.mesh));
+                const hits = rayToPlayer.intersectObjects(checkObjs);
+                if (hits.length > 0 && hits[0].distance < distance) {
+                    canSeePlayer = false;
+                }
+
+                if (canSeePlayer && Math.random() > 0.3) damagePlayer(15);
             }
         }
     }
@@ -732,6 +755,8 @@
 
     function gameLoop() {
         requestAnimationFrame(gameLoop);
+        if (!renderer) return;
+
         if (isPlaying) {
             updatePlayer();
             updateEnemy();
@@ -762,7 +787,7 @@
                 currentGunSprite.position.y = (player.activeWeapon === 'm82' ? -0.42 : -0.42) + weaponAnimOffset.z * 0.3;
             }
 
-            if (isFiring && player.activeWeapon !== 'knife') {
+            if (isFiring && player.activeWeapon !== 'knife' && !isSwitchingWeapon) {
                 const now = Date.now();
                 let rate = player.activeWeapon === 'm82' ? 1200 : 100;
                 if (now - lastFireTime >= rate) {
@@ -779,7 +804,7 @@
             isLocked = true;
         } else {
             isLocked = false; 
-            isFiring = false;
+            isFiring = false; // 🔥 退出锁定打断开火
         }
     }
 
@@ -790,7 +815,6 @@
     }
 
     function startGame() {
-        // 🔥 防错机制
         if (!renderer) {
             alert('引擎尚未加载完成，请稍候...');
             return;
@@ -800,7 +824,7 @@
         player.activeWeapon = 'ak47';
         player.isJumping = false; player.isCrouching = false;
         player.height = 1.6;
-        isFiring = false;
+        isFiring = false; // 🔥 重置开火状态
         
         hpEl.textContent = player.hp; hpBar.style.width = '100%';
         armorEl.textContent = player.armor; armorBar.style.width = '100%';
@@ -823,8 +847,8 @@
 
     function gameOver() {
         isPlaying = false;
-        isFiring = false;
-        document.exitPointerLock();
+        isFiring = false; 
+        if (document.pointerLockElement) document.exitPointerLock();
         document.getElementById('hud').style.opacity = 0;
         document.getElementById('weapon-hud').style.opacity = 0;
         crosshair.style.opacity = 0;

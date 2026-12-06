@@ -210,7 +210,7 @@
     let scene, camera, renderer, raycaster;
     let targets = [];
     let isPlaying = false;
-    let isScoped = false;
+    let isScoped = false; 
     let score = 0, shotsFired = 0, shotsHit = 0, timeLeft = 30;
     let timerInterval;
 
@@ -222,6 +222,11 @@
     let weaponSprite = null;
     let currentWeaponType = 'ak47';
     let recoilOffset = 0;       
+
+    // 🔥 新增：全自动开火控制参数
+    let isFiring = false;
+    let lastFireTime = 0;
+    const AK47_FIRE_RATE = 100; // 600发/分钟 = 100毫秒/发
 
     const WEAPON_CONFIGS = {
         ak47: {
@@ -308,7 +313,7 @@
         let imgUrl = encodeURI(config.img); 
         
         const img = new Image();
-        img.crossOrigin = 'Anonymous'; // 🔥 修复跨域限制
+        img.crossOrigin = 'Anonymous';
         img.src = imgUrl;
         
         img.onload = function() {
@@ -359,7 +364,6 @@
         };
     }
 
-    // 如果图片加载失败，回退到一个简单的蓝色方块
     function fallbackWeapon(config) {
         const material = new THREE.SpriteMaterial({ color: 0x2e5bff });
         weaponSprite = new THREE.Sprite(material);
@@ -369,9 +373,9 @@
     }
 
     function fireWeapon() {
-        recoilOffset = currentWeaponType === 'm82' ? 0.25 : 0.15; 
+        recoilOffset = currentWeaponType === 'm82' ? 0.25 : 0.1; 
         
-        const shakeIntensity = currentWeaponType === 'm82' ? 0.015 : 0.006;
+        const shakeIntensity = currentWeaponType === 'm82' ? 0.015 : 0.005;
         camera.position.x = (Math.random() - 0.5) * shakeIntensity;
         camera.position.y = 1.6 + (Math.random() - 0.5) * shakeIntensity;
         setTimeout(() => {
@@ -424,7 +428,7 @@
             muzzleFlash.material.dispose();
         }, 50);
 
-        const particleCount = currentWeaponType === 'm82' ? 50 : 40; 
+        const particleCount = currentWeaponType === 'm82' ? 50 : 20; 
         const positions = [];
         const velocities = [];
         const colors = [];
@@ -486,9 +490,33 @@
         animateParticles();
     }
 
+    // 🔥 提取射击逻辑，供单发和自动连发调用
+    function shoot() {
+        fireWeapon();
+        shotsFired++;
+        updateAccuracy();
+
+        raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+        const intersects = raycaster.intersectObjects(targets);
+
+        if (intersects.length > 0) {
+            shotsHit++;
+            score++;
+            scoreEl.textContent = score;
+            updateAccuracy();
+            hitMarker.classList.add('active');
+            setTimeout(() => hitMarker.classList.remove('active'), 150);
+            const hitTarget = intersects[0].object;
+            scene.remove(hitTarget);
+            targets = targets.filter(t => t !== hitTarget);
+            spawnTarget();
+        }
+    }
+
     gunSelect.addEventListener('change', (e) => {
         currentWeaponType = e.target.value;
         isScoped = false; 
+        isFiring = false; // 切枪重置开火状态
         scopeOverlay.style.display = 'none';
         if (weaponSprite) weaponSprite.visible = true;
         loadWeapon();
@@ -523,25 +551,10 @@
         if (!isLocked || !isPlaying) return;
         
         if (e.button === 0) { 
-            fireWeapon();
-            shotsFired++;
-            updateAccuracy();
-
-            raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-            const intersects = raycaster.intersectObjects(targets);
-
-            if (intersects.length > 0) {
-                shotsHit++;
-                score++;
-                scoreEl.textContent = score;
-                updateAccuracy();
-                hitMarker.classList.add('active');
-                setTimeout(() => hitMarker.classList.remove('active'), 150);
-                const hitTarget = intersects[0].object;
-                scene.remove(hitTarget);
-                targets = targets.filter(t => t !== hitTarget);
-                spawnTarget();
-            }
+            isFiring = true;
+            lastFireTime = Date.now();
+            shoot(); // 按下立即开第一枪
+            
         } else if (e.button === 2) { 
             e.preventDefault(); 
             if (currentWeaponType === 'm82') {
@@ -554,7 +567,9 @@
     }
 
     function onMouseUp(e) {
-        if (e.button === 2) {
+        if (e.button === 0) {
+            isFiring = false;
+        } else if (e.button === 2) {
             if (isScoped) {
                 isScoped = false;
                 scopeOverlay.style.display = 'none';
@@ -588,6 +603,7 @@
         targets.forEach(t => scene.remove(t));
         targets = [];
         yaw = 0; pitch = 0; camera.rotation.set(0, 0, 0);
+        isFiring = false; // 重置开火状态
         for (let i = 0; i < 3; i++) spawnTarget();
         overlay.classList.add('hidden');
         crosshair.style.opacity = 1;
@@ -605,6 +621,7 @@
 
     function endGame() {
         isPlaying = false;
+        isFiring = false; // 游戏结束停止开火
         clearInterval(timerInterval);
         document.exitPointerLock();
         crosshair.style.opacity = 0; hud.style.opacity = 0;
@@ -631,6 +648,15 @@
         
         const time = Date.now() * 0.002;
         targets.forEach((t, index) => { t.position.y += Math.sin(time + index) * 0.002; });
+
+        // 🔥 全自动开火检测 (仅限 AK47 和左键按住状态)
+        if (isPlaying && isFiring && !isScoped && currentWeaponType === 'ak47') {
+            const now = Date.now();
+            if (now - lastFireTime >= AK47_FIRE_RATE) {
+                shoot();
+                lastFireTime = now;
+            }
+        }
 
         if (isPlaying && weaponSprite && !isScoped) {
             recoilOffset = THREE.MathUtils.lerp(recoilOffset, 0, 0.15);

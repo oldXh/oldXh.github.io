@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>死斗</title>
-    <!-- 国内极速 CDN -->
-    <script src="https://cdn.staticfile.org/three.js/0.128.0/three.min.js"></script>
+    <!-- 不再在这里阻塞加载 Three.js -->
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -85,7 +84,6 @@
         }
         .btn-start:hover { background: rgba(37, 99, 235, 0.5); color: #fff; }
 
-        /* COD 风格加载界面 */
         #loading-screen {
             position: absolute; inset: 0; z-index: 9999; background: #050505;
             display: flex; transition: opacity 0.5s ease;
@@ -122,7 +120,7 @@
         <div class="cod-title">DEATHMATCH</div>
         <div class="cod-subtitle">// TACTICAL SIMULATION //</div>
         <div class="cod-loading-info">
-            <div class="status-text">LOADING ASSETS<span class="blink">_</span></div>
+            <div class="status-text" id="load-status-text">LOADING ENGINE<span class="blink">_</span></div>
             <div class="percent-text" id="load-percent">0%</div>
         </div>
         <div class="progress-track"><div class="progress-fill" id="load-bar"></div></div>
@@ -169,10 +167,59 @@
 </div>
 
 <script>
-    const container = document.getElementById('game-container');
-    const overlay = document.getElementById('overlay');
+    // 🔥 动态异步加载，绝不卡死页面
+    const loadStatusText = document.getElementById('load-status-text');
+    const loadPercent = document.getElementById('load-percent');
+    const loadBar = document.getElementById('load-bar');
     const loadingScreen = document.getElementById('loading-screen');
+    const overlay = document.getElementById('overlay');
+
+    let progress = 0;
+    let engineLoaded = false;
     
+    // 加载动画在引擎下载时先跑起来
+    const interval = setInterval(() => {
+        if (progress < 90) {
+            progress += engineLoaded ? 15 : (Math.random() * 2);
+        } else if (engineLoaded && progress < 100) {
+            progress += 10;
+        }
+        
+        if (progress >= 100) {
+            progress = 100;
+            clearInterval(interval);
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    overlay.classList.add('active');
+                }, 300);
+            }, 100);
+        }
+        loadPercent.textContent = Math.floor(progress) + '%';
+        loadBar.style.width = progress + '%';
+    }, 40);
+
+    // 动态注入 Three.js
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    script.onload = () => {
+        engineLoaded = true;
+        loadStatusText.textContent = 'ENGINE READY';
+        setTimeout(initGame, 100);
+    };
+    script.onerror = () => {
+        loadStatusText.textContent = 'NETWORK ERROR';
+        loadStatusText.style.color = '#ff453a';
+        clearInterval(interval);
+        alert('引擎加载失败，请检查网络或刷新页面重试。');
+    };
+    document.body.appendChild(script);
+
+    // ==========================================
+    // 🔧 核心变量
+    // ==========================================
+    const container = document.getElementById('game-container');
     const hpEl = document.getElementById('player-hp');
     const hpBar = document.getElementById('hp-bar');
     const armorEl = document.getElementById('player-armor');
@@ -211,8 +258,9 @@
     let currentKnifeModel = null;
     let weaponAnimOffset = { y: 0, z: 0 }; 
     let isSwitchingWeapon = false;
+    let switchTimeout = null; // 用于清理切枪定时器
 
-    function init() {
+    function initGame() {
         scene = new THREE.Scene();
         scene.background = new THREE.Color(0x0a0a0c);
         scene.fog = new THREE.FogExp2(0x0a0a0c, 0.015);
@@ -253,28 +301,7 @@
             }
         }, { capture: true, passive: false });
 
-        startFastLoading();
-    }
-
-    // 🔥 绝对秒开：不等待任何图片，瞬间拉满加载条
-    function startFastLoading() {
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += 20; 
-            if (progress >= 100) {
-                progress = 100;
-                clearInterval(interval);
-                setTimeout(() => {
-                    loadingScreen.style.opacity = '0';
-                    setTimeout(() => {
-                        loadingScreen.style.display = 'none';
-                        overlay.classList.add('active');
-                    }, 300);
-                }, 100);
-            }
-            document.getElementById('load-percent').textContent = Math.floor(progress) + '%';
-            document.getElementById('load-bar').style.width = progress + '%';
-        }, 40);
+        gameLoop();
     }
 
     function loadWeaponModel() {
@@ -326,6 +353,8 @@
         if (isSwitchingWeapon || player.activeWeapon === target) return;
         isSwitchingWeapon = true;
         
+        if (switchTimeout) clearTimeout(switchTimeout);
+
         if (player.isScoped) {
             player.isScoped = false;
             scopeOverlay.style.display = 'none';
@@ -334,7 +363,7 @@
 
         weaponAnimOffset.y = -1.0;
         
-        setTimeout(() => {
+        switchTimeout = setTimeout(() => {
             player.activeWeapon = target;
             loadWeaponModel();
             weaponAnimOffset.y = -1.0; 
@@ -419,7 +448,8 @@
                 const dz = Math.abs(newPos.z - obs.z);
                 const halfW = obs.w / 2 + player.radius;
                 const halfD = obs.d / 2 + player.radius;
-                if (dx < halfW && dz < halfD) {
+                
+                if (dx < halfW && dz < halfD && newPos.y - 0.5 < obs.h) {
                     const overlapX = halfW - dx;
                     const overlapZ = halfD - dz;
                     if (overlapX < overlapZ) newPos.x += newPos.x > obs.x ? overlapX : -overlapX;
@@ -512,6 +542,8 @@
     }
 
     function damageEnemy(amount) {
+        if (!enemy || enemy.hp <= 0) return; // 防鞭尸
+
         enemy.hp -= amount;
         hitMarker.classList.add('active');
         setTimeout(() => hitMarker.classList.remove('active'), 150);
@@ -522,7 +554,9 @@
         if (enemy.hp <= 0) {
             player.kills++;
             killsEl.textContent = player.kills;
-            scene.remove(enemy.group);
+            const deadEnemyGroup = enemy.group;
+            enemy = null;
+            scene.remove(deadEnemyGroup);
             setTimeout(() => spawnEnemy(), 1500);
         }
     }
@@ -587,7 +621,7 @@
         enemyGroup.position.set((Math.random()-0.5)*20, 0, (Math.random()-0.5)*20);
         scene.add(enemyGroup);
 
-        enemy = { group: enemyGroup, hp: 100, radius: 0.4, speed: 0.04, lastShootTime: 0, walkCycle: 0 };
+        enemy = { group: enemyGroup, hp: 100, radius: 0.4, speed: 0.04, lastShootTime: 0, walkCycle: 0, avoidTime: 0 };
     }
 
     function generateMap() {
@@ -630,15 +664,28 @@
         enemy.group.rotation.y = Math.atan2(dx, dz);
 
         if (distance > 8) {
-            const angle = Math.atan2(dx, dz);
-            let newX = enemyPos.x + Math.sin(angle) * enemy.speed;
-            let newZ = enemyPos.z + Math.cos(angle) * enemy.speed;
+            if (enemy.avoidTime > 0) {
+                enemy.avoidTime -= 1;
+                enemy.group.position.x += Math.cos(enemy.group.rotation.y) * enemy.speed * 0.5;
+                enemy.group.position.z -= Math.sin(enemy.group.rotation.y) * enemy.speed * 0.5;
+            } else {
+                const angle = Math.atan2(dx, dz);
+                let newX = enemyPos.x + Math.sin(angle) * enemy.speed;
+                let newZ = enemyPos.z + Math.cos(angle) * enemy.speed;
 
-            let canMove = true;
-            obstacles.forEach(obs => {
-                if (Math.abs(newX - obs.x) < obs.w/2 + enemy.radius && Math.abs(newZ - obs.z) < obs.d/2 + enemy.radius) canMove = false;
-            });
-            if (canMove) { enemy.group.position.x = newX; enemy.group.position.z = newZ; }
+                let canMove = true;
+                obstacles.forEach(obs => {
+                    if (Math.abs(newX - obs.x) < obs.w/2 + enemy.radius && Math.abs(newZ - obs.z) < obs.d/2 + enemy.radius) {
+                        canMove = false;
+                    }
+                });
+                if (canMove) { 
+                    enemy.group.position.x = newX; 
+                    enemy.group.position.z = newZ; 
+                } else {
+                    enemy.avoidTime = 20;
+                }
+            }
             
             enemy.walkCycle += 0.2;
             enemy.group.children[9].rotation.x = Math.sin(enemy.walkCycle) * 0.5;
@@ -719,8 +766,12 @@
     }
 
     function onPointerLockChange() {
-        if (document.pointerLockElement === renderer.domElement) isLocked = true;
-        else { isLocked = false; isFiring = false; }
+        if (document.pointerLockElement === renderer.domElement) {
+            isLocked = true;
+        } else {
+            isLocked = false; 
+            isFiring = false;
+        }
     }
 
     function onWindowResize() {
@@ -734,6 +785,7 @@
         player.activeWeapon = 'ak47';
         player.isJumping = false; player.isCrouching = false;
         player.height = 1.6;
+        isFiring = false;
         
         hpEl.textContent = player.hp; hpBar.style.width = '100%';
         armorEl.textContent = player.armor; armorBar.style.width = '100%';
@@ -751,11 +803,12 @@
         
         generateMap();
         spawnEnemy();
-        loadWeaponModel(); // 点击开始时才去加载枪械
+        loadWeaponModel();
     }
 
     function gameOver() {
         isPlaying = false;
+        isFiring = false;
         document.exitPointerLock();
         document.getElementById('hud').style.opacity = 0;
         document.getElementById('weapon-hud').style.opacity = 0;
@@ -767,8 +820,6 @@
     }
 
     document.getElementById('btn-start').addEventListener('click', startGame);
-    init();
-    gameLoop();
 </script>
 </body>
 </html>

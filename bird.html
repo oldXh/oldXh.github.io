@@ -235,22 +235,41 @@
         loadBar.style.width = progress + '%';
     }, 40);
 
-    const script = document.createElement('script');
-    script.src = 'https://cdn.staticfile.org/three.js/0.128.0/three.min.js';
-    script.onload = () => {
-        engineLoaded = true;
-        loadStatusText.textContent = 'ENGINE READY';
-        initGame(); 
-        btnStart.disabled = false;
-        btnStart.textContent = '点击开始';
-    };
-    script.onerror = () => {
-        loadStatusText.textContent = 'NETWORK ERROR';
-        loadStatusText.style.color = '#ff453a';
-        clearInterval(interval);
-        alert('3D引擎加载失败，请检查网络或刷新页面重试。');
-    };
-    document.body.appendChild(script);
+    // 🔥 多路 CDN 急救机制
+    const cdnUrls = [
+        'https://cdn.bootcdn.net/ajax/libs/three.js/0.128.0/three.min.js',
+        'https://lib.baomitu.com/three.js/0.128.0/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+    ];
+    let cdnIndex = 0;
+
+    function loadThreeJS() {
+        if (cdnIndex >= cdnUrls.length) {
+            loadStatusText.textContent = 'NETWORK ERROR';
+            loadStatusText.style.color = '#ff453a';
+            clearInterval(interval);
+            alert('3D引擎加载失败，请检查网络或刷新页面重试。');
+            return;
+        }
+
+        const script = document.createElement('script');
+        script.src = cdnUrls[cdnIndex];
+        script.onload = () => {
+            engineLoaded = true;
+            loadStatusText.textContent = 'ENGINE READY';
+            initGame(); 
+            btnStart.disabled = false;
+            btnStart.textContent = '点击开始';
+        };
+        script.onerror = () => {
+            console.warn(`CDN ${cdnUrls[cdnIndex]} 加载失败，尝试备用源...`);
+            cdnIndex++;
+            loadThreeJS();
+        };
+        document.body.appendChild(script);
+    }
+    
+    loadThreeJS();
 
     // ==========================================
     // 游戏核心
@@ -606,7 +625,7 @@
 
     function animate() {
         requestAnimationFrame(animate);
-        if (!renderer) return; // 🔥 双重保险：引擎没加载好不渲染
+        if (!renderer) return; 
         
         const time = Date.now() * 0.002;
         targets.forEach((t, index) => { t.position.y += Math.sin(time + index) * 0.002; });

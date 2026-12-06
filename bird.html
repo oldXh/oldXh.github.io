@@ -11,6 +11,7 @@
             background-color: #050508; height: 100vh; overflow: hidden;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             user-select: none;
+            touch-action: none; /* 阻止触摸滚动和手势 */
         }
         .topbar {
             position: fixed; left: 0; top: 0; width: 100%; height: 42px;
@@ -28,6 +29,7 @@
         .topbar a:hover { transform: scale(1.15); }
         #game-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; cursor: none; }
         
+        /* 准星 */
         #crosshair {
             position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%);
@@ -40,6 +42,27 @@
         #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
         #crosshair .dot { position: absolute; top: 10px; left: 10px; width: 4px; height: 4px; background: #fff; border-radius: 50%; }
         #crosshair.fire::before, #crosshair.fire::after { background: #ff453a; transform: scale(1.2); box-shadow: 0 0 10px #ff453a; }
+
+        /* CF 风格开镜遮罩 */
+        #scope-overlay {
+            position: absolute; inset: 0; z-index: 20;
+            background: #000; 
+            display: none; /* 默认隐藏 */
+            justify-content: center; align-items: center;
+            pointer-events: none; /* 防止遮挡鼠标事件 */
+        }
+        /* 狙击镜十字线 */
+        #scope-overlay::before, #scope-overlay::after {
+            content: ''; position: absolute; background: #fff;
+        }
+        #scope-overlay::before { width: 2px; height: 100%; top: 0; left: 50%; transform: translateX(-50%); }
+        #scope-overlay::after { height: 2px; width: 100%; left: 0; top: 50%; transform: translateY(-50%); }
+        
+        /* 狙击镜中心红点 */
+        .scope-dot {
+            position: absolute; width: 4px; height: 4px; background: #ff0000;
+            border-radius: 50%; z-index: 21;
+        }
 
         #hud {
             position: absolute; top: 60px; left: 20px; right: 20px;
@@ -132,6 +155,10 @@
 
 <div id="game-container"></div>
 <div id="muzzle-flash-overlay"></div>
+
+<!-- CF 开镜遮罩 -->
+<div id="scope-overlay"><div class="scope-dot"></div></div>
+
 <div id="crosshair"><div class="dot"></div></div>
 <div class="hit-marker" id="hit-marker">×</div>
 
@@ -142,7 +169,7 @@
 
 <div id="overlay">
     <h1>3D 射击训练</h1>
-    <p>移动鼠标控制视角，<strong>点击左键</strong>射击蓝色靶子。<br>建议使用电脑游玩。</p>
+    <p>移动鼠标控制视角，<strong>点击左键</strong>射击蓝色靶子。<br>右键开镜，建议使用电脑游玩。</p>
     
     <div class="settings-panel">
         <div class="setting-item">
@@ -158,6 +185,7 @@
             <div class="select-wrapper">
                 <select id="gun-select">
                     <option value="ak47">AK47</option>
+                    <option value="m82">M82 狙击枪</option>
                 </select>
             </div>
         </div>
@@ -176,6 +204,7 @@
     const overlay = document.getElementById('overlay');
     const btnStart = document.getElementById('btn-start');
     const crosshair = document.getElementById('crosshair');
+    const scopeOverlay = document.getElementById('scope-overlay');
     const hud = document.getElementById('hud');
     const scoreEl = document.getElementById('score');
     const timeEl = document.getElementById('time');
@@ -192,6 +221,7 @@
     let scene, camera, renderer, raycaster;
     let targets = [];
     let isPlaying = false;
+    let isScoped = false; // 开镜状态
     let score = 0, shotsFired = 0, shotsHit = 0, timeLeft = 30;
     let timerInterval;
 
@@ -202,17 +232,33 @@
 
     let weaponSprite = null;
     let currentWeaponType = 'ak47';
-    
     let recoilOffset = 0;       
-    // 🔥 调整：位置更靠左下，把水印挤出屏幕外
-    const BASE_WEAPON_POS = new THREE.Vector3(-0.55, -0.42, -0.75); 
+
+    // 🔥 武器配置表
+    const WEAPON_CONFIGS = {
+        ak47: {
+            img: 'ak47.png',
+            pos: new THREE.Vector3(-0.55, -0.42, -0.75), // 左下
+            scale: new THREE.Vector2(0.9, 0.4),
+            muzzleOffset: new THREE.Vector3(0.3, 0.16, 0), // 火焰相对于枪的位置
+            flashColor: 0xffaa00,
+            particleColors: [0xffdd00, 0xff6600, 0xff00ff, 0xffffff]
+        },
+        m82: {
+            img: 'm82.png',
+            pos: new THREE.Vector3(0.5, -0.42, -0.75), // 右下
+            scale: new THREE.Vector2(0.9, 0.4),
+            muzzleOffset: new THREE.Vector3(-0.3, 0.16, 0), // 枪口朝左上
+            flashColor: 0x00ffff,
+            particleColors: [0x00ffff, 0x60a5fa, 0xffffff]
+        }
+    };
 
     let flashTexture = null;
     function getFlashTexture() {
         if (flashTexture) return flashTexture;
         const canvas = document.createElement('canvas');
-        canvas.width = 64;
-        canvas.height = 64;
+        canvas.width = 64; canvas.height = 64;
         const ctx = canvas.getContext('2d');
         const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
         gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
@@ -256,54 +302,84 @@
         window.addEventListener('resize', onWindowResize);
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mousedown', onMouseDown);
+        document.addEventListener('mouseup', onMouseUp);
         document.addEventListener('pointerlockchange', onPointerLockChange);
+        
+        // 🔥 拦截右键菜单，防止 Edge 触发侧滑手势
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
         
         sensSlider.value = userSensitivity;
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
-    // ================= 加载贴图 =================
+    // ================= 加载与处理贴图 =================
     function loadWeapon() {
         if (weaponSprite) {
             camera.remove(weaponSprite);
             weaponSprite = null;
         }
 
-        let imgUrl = 'ak47.png'; 
+        const config = WEAPON_CONFIGS[currentWeaponType];
+        let imgUrl = encodeURI(config.img); 
         
-        const loader = new THREE.TextureLoader();
-        loader.load(imgUrl, 
-            function(texture) {
-                texture.minFilter = THREE.LinearFilter;
-                const material = new THREE.SpriteMaterial({ 
-                    map: texture, 
-                    transparent: true,
-                    depthTest: false, 
-                    depthWrite: false
-                });
-                weaponSprite = new THREE.Sprite(material);
-                
-                // 🔥 调整：整体缩小，避免水印露出来
-                weaponSprite.scale.set(0.9, 0.4, 1); 
-                weaponSprite.position.copy(BASE_WEAPON_POS);
-                weaponSprite.material.rotation = 0; 
-                
-                weaponSprite.renderOrder = 999; 
-                camera.add(weaponSprite);
-            },
-            undefined,
-            function(err) {
-                console.error('图片加载失败', err);
-                alert('❌ 枪械图片加载失败！\n\n请检查：\n1. 图片名字是不是全小写 "ak47.png"\n2. 确保图片已经上传到了 GitHub');
+        const img = new Image();
+        img.src = imgUrl;
+        
+        img.onload = function() {
+            // 1. 创建 Canvas 处理图片 (去白底 + 裁切水印)
+            const canvas = document.createElement('canvas');
+            // 如果是 M82，截取上部 88% 的内容，去掉底部的水印
+            const cropHeight = currentWeaponType === 'm82' ? img.height * 0.88 : img.height;
+            canvas.width = img.width;
+            canvas.height = cropHeight;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, img.width, cropHeight, 0, 0, img.width, cropHeight);
+            
+            // 简单去白底 (把 RGB 接近 255 的设为透明)
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i] > 240 && data[i+1] > 240 && data[i+2] > 240) {
+                    data[i+3] = 0; 
+                }
             }
-        );
+            ctx.putImageData(imageData, 0, 0);
+            
+            // 2. 生成 Three.js 纹理
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            
+            const material = new THREE.SpriteMaterial({ 
+                map: texture, 
+                transparent: true,
+                depthTest: false, 
+                depthWrite: false
+            });
+            weaponSprite = new THREE.Sprite(material);
+            
+            // 3. 应用配置
+            weaponSprite.scale.set(config.scale.x, config.scale.y, 1); 
+            weaponSprite.position.copy(config.pos);
+            
+            // M82 原图向右上角倾斜（枪口朝左上），不需要手动旋转
+            weaponSprite.material.rotation = 0; 
+            
+            weaponSprite.renderOrder = 999; 
+            camera.add(weaponSprite);
+        };
+        
+        img.onerror = function() {
+            alert(`❌ 找不到图片 ${config.img}！请检查文件名和路径。`);
+        };
     }
 
     // ================= 震撼特效 =================
     function fireWeapon() {
-        recoilOffset = 0.15; 
+        // 开镜时不开火，或者开火但有特殊效果，这里为了简单直接允许开火
+        recoilOffset = currentWeaponType === 'm82' ? 0.25 : 0.15; 
         
-        const shakeIntensity = 0.006;
+        const shakeIntensity = currentWeaponType === 'm82' ? 0.015 : 0.006;
         camera.position.x = (Math.random() - 0.5) * shakeIntensity;
         camera.position.y = 1.6 + (Math.random() - 0.5) * shakeIntensity;
         setTimeout(() => {
@@ -311,25 +387,31 @@
             camera.position.y = 1.6;
         }, 50);
 
+        // 屏幕泛光（M82 是蓝色，AK 是紫色）
+        flashOverlay.style.background = currentWeaponType === 'm82' 
+            ? 'radial-gradient(circle at 75% 75%, rgba(0, 255, 255, 0.2) 0%, transparent 50%)'
+            : 'radial-gradient(circle at 25% 75%, rgba(200, 50, 255, 0.15) 0%, transparent 50%)';
         flashOverlay.style.opacity = 1;
         setTimeout(() => { flashOverlay.style.opacity = 0; }, 60);
 
-        crosshair.classList.add('fire');
-        setTimeout(() => crosshair.classList.remove('fire'), 80);
+        if (!isScoped) {
+            crosshair.classList.add('fire');
+            setTimeout(() => crosshair.classList.remove('fire'), 80);
+        }
 
         if (!weaponSprite) return; 
 
-        // 🔥 调整：因为枪变小了，特效的相对偏移量也要变小
-        const muzzlePos = weaponSprite.position.clone().add(new THREE.Vector3(0.3, 0.16, 0));
+        const config = WEAPON_CONFIGS[currentWeaponType];
+        const muzzlePos = weaponSprite.position.clone().add(config.muzzleOffset);
 
-        const muzzleLight = new THREE.PointLight(0xff00ff, 2, 4);
+        const muzzleLight = new THREE.PointLight(config.flashColor, 2, 4);
         muzzleLight.position.copy(muzzlePos);
         camera.add(muzzleLight);
         setTimeout(() => camera.remove(muzzleLight), 40);
 
-        // 枪口光斑
         const flashMaterial = new THREE.SpriteMaterial({ 
             map: getFlashTexture(),
+            color: config.flashColor,
             transparent: true, 
             opacity: 1,
             blending: THREE.AdditiveBlending,
@@ -352,26 +434,23 @@
         }, 50);
 
         // 粒子飞溅
-        const particleCount = 40; 
+        const particleCount = currentWeaponType === 'm82' ? 50 : 40; 
         const positions = [];
         const velocities = [];
         const colors = [];
         
-        const colorPool = [
-            new THREE.Color(0xffdd00), 
-            new THREE.Color(0xff6600), 
-            new THREE.Color(0xff00ff), 
-            new THREE.Color(0xffffff)  
-        ];
+        // 根据武器配置颜色
+        const colorPool = config.particleColors.map(c => new THREE.Color(c));
 
         for (let i = 0; i < particleCount; i++) {
             positions.push(muzzlePos.x, muzzlePos.y, muzzlePos.z);
             
+            // M82 粒子往左上喷(正X, 正Y)，AK 往右上喷
+            const dirX = currentWeaponType === 'm82' ? (0.3 - Math.random() * 0.15) : (Math.random() - 0.3) * 0.15;
             const speedZ = -(0.1 + Math.random() * 0.15);
-            const speedX = (Math.random() - 0.3) * 0.15; 
             const speedY = (Math.random() - 0.2) * 0.15; 
             
-            velocities.push(speedX, speedY, speedZ);
+            velocities.push(dirX, speedY, speedZ);
             
             const c = colorPool[Math.floor(Math.random() * colorPool.length)];
             colors.push(c.r, c.g, c.b);
@@ -382,7 +461,7 @@
         tempGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         
         const tempMat = new THREE.PointsMaterial({
-            size: 0.035, 
+            size: currentWeaponType === 'm82' ? 0.05 : 0.035, 
             map: getFlashTexture(), 
             vertexColors: true, 
             transparent: true,
@@ -419,8 +498,12 @@
         animateParticles();
     }
 
+    // ================= 交互与事件 =================
     gunSelect.addEventListener('change', (e) => {
         currentWeaponType = e.target.value;
+        isScoped = false; // 切枪时强制收镜
+        scopeOverlay.style.display = 'none';
+        if (weaponSprite) weaponSprite.visible = true;
         loadWeapon();
     });
 
@@ -448,28 +531,51 @@
         camera.rotation.y = yaw;
         camera.rotation.x = pitch;
     }
+
+    // 左键开火，右键开镜
     function onMouseDown(e) {
-        if (e.button !== 0 || !isLocked || !isPlaying) return;
-
-        fireWeapon();
-
-        shotsFired++;
-        updateAccuracy();
-
-        raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-        const intersects = raycaster.intersectObjects(targets);
-
-        if (intersects.length > 0) {
-            shotsHit++;
-            score++;
-            scoreEl.textContent = score;
+        if (!isLocked || !isPlaying) return;
+        
+        if (e.button === 0) { // 左键
+            fireWeapon();
+            shotsFired++;
             updateAccuracy();
-            hitMarker.classList.add('active');
-            setTimeout(() => hitMarker.classList.remove('active'), 150);
-            const hitTarget = intersects[0].object;
-            scene.remove(hitTarget);
-            targets = targets.filter(t => t !== hitTarget);
-            spawnTarget();
+
+            raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+            const intersects = raycaster.intersectObjects(targets);
+
+            if (intersects.length > 0) {
+                shotsHit++;
+                score++;
+                scoreEl.textContent = score;
+                updateAccuracy();
+                hitMarker.classList.add('active');
+                setTimeout(() => hitMarker.classList.remove('active'), 150);
+                const hitTarget = intersects[0].object;
+                scene.remove(hitTarget);
+                targets = targets.filter(t => t !== hitTarget);
+                spawnTarget();
+            }
+        } else if (e.button === 2) { // 右键开镜
+            e.preventDefault(); // 阻止边缘手势
+            if (currentWeaponType === 'm82') {
+                isScoped = true;
+                scopeOverlay.style.display = 'flex';
+                if (weaponSprite) weaponSprite.visible = false; // 隐藏枪模
+                crosshair.style.opacity = 0; // 隐藏默认准星
+            }
+        }
+    }
+
+    // 松开右键收镜
+    function onMouseUp(e) {
+        if (e.button === 2) {
+            if (isScoped) {
+                isScoped = false;
+                scopeOverlay.style.display = 'none';
+                if (weaponSprite) weaponSprite.visible = true;
+                crosshair.style.opacity = 1;
+            }
         }
     }
 
@@ -517,6 +623,9 @@
         clearInterval(timerInterval);
         document.exitPointerLock();
         crosshair.style.opacity = 0; hud.style.opacity = 0;
+        scopeOverlay.style.display = 'none'; isScoped = false;
+        if (weaponSprite) weaponSprite.visible = true;
+        
         overlay.classList.remove('hidden');
         overlay.querySelector('h1').textContent = '训练结束';
         overlay.querySelector('p').style.display = 'none';
@@ -538,10 +647,11 @@
         const time = Date.now() * 0.002;
         targets.forEach((t, index) => { t.position.y += Math.sin(time + index) * 0.002; });
 
-        if (isPlaying && weaponSprite) {
+        if (isPlaying && weaponSprite && !isScoped) {
             recoilOffset = THREE.MathUtils.lerp(recoilOffset, 0, 0.15);
-            weaponSprite.position.z = BASE_WEAPON_POS.z + recoilOffset;
-            weaponSprite.position.y = BASE_WEAPON_POS.y + recoilOffset * 0.3;
+            const config = WEAPON_CONFIGS[currentWeaponType];
+            weaponSprite.position.z = config.pos.z + recoilOffset;
+            weaponSprite.position.y = config.pos.y + recoilOffset * 0.3;
         }
 
         renderer.render(scene, camera);

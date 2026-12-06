@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>射</title>
-    <script src="https://cdn.staticfile.org/three.js/0.128.0/three.min.js"></script>
+    <!-- 🔥 换用国内字节跳动极速 CDN -->
+    <script src="https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/three.js/0.128.0/three.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -15,7 +16,6 @@
             overscroll-behavior: none;
         }
         
-        /* 顶部导航栏 (最高层，加载时也可点击返回) */
         .topbar {
             position: fixed; left: 0; top: 0; width: 100%; height: 42px;
             background: linear-gradient(90deg, rgba(30,58,138,0.6) 0%, rgba(37,99,235,0.7) 50%, rgba(30,58,138,0.6) 100%);
@@ -150,123 +150,44 @@
             opacity: 0; transition: opacity 0.05s;
         }
 
-        /* ==========================================
-           🔥 纯正 COD 战术简报加载界面
-           ========================================== */
+        /* 极简加载界面 */
         #loading-screen {
             position: absolute; inset: 0; z-index: 9999;
             background: #050505;
-            display: flex;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
             transition: opacity 0.5s ease;
         }
 
-        /* 屏幕扫描线滤镜 */
-        #loading-screen::after {
-            content: ''; position: absolute; inset: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-            background-size: 100% 4px;
-            pointer-events: none; z-index: 10;
-        }
-
-        /* 边框装饰 */
-        .cod-borders {
-            position: absolute; inset: 20px;
-            border: 1px solid rgba(96, 165, 250, 0.15);
-            pointer-events: none;
-        }
-        .cod-borders::before, .cod-borders::after {
-            content: ''; position: absolute; background: #60a5fa;
-        }
-        .cod-borders::before { top: -1px; left: -1px; width: 20px; height: 20px; border-left: 2px solid #60a5fa; border-top: 2px solid #60a5fa; }
-        .cod-borders::after { bottom: -1px; right: -1px; width: 20px; height: 20px; border-right: 2px solid #60a5fa; border-bottom: 2px solid #60a5fa; }
-
-        .cod-content {
-            margin: auto;
-            width: 80%; max-width: 800px;
-            display: flex; flex-direction: column;
-            z-index: 20;
-        }
-
-        .cod-title {
-            font-size: 48px; font-weight: 900; color: #fff;
-            letter-spacing: 5px; text-transform: uppercase;
-            margin-bottom: 5px;
-            text-shadow: 0 0 20px rgba(96, 165, 250, 0.4);
-        }
-        .cod-subtitle {
+        .simple-loading-container { width: 300px; display: flex; flex-direction: column; }
+        .simple-text {
             font-size: 16px; color: #60a5fa; font-weight: bold;
-            letter-spacing: 3px; text-transform: uppercase;
-            margin-bottom: 50px;
-        }
-
-        .cod-loading-info {
-            display: flex; align-items: flex-end; justify-content: space-between;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 10px; margin-bottom: 10px;
-            position: relative;
-        }
-        
-        .status-text {
-            font-size: 14px; color: #a1a1aa; letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-        .blink { animation: blink 1s step-end infinite; }
-        @keyframes blink { 50% { opacity: 0; } }
-
-        .percent-text {
-            font-size: 32px; color: #fff; font-weight: bold;
-            line-height: 1;
-        }
-
-        .progress-track {
-            width: 100%; height: 4px; background: rgba(255,255,255,0.1);
-            position: relative;
-        }
-        .progress-fill {
-            height: 100%; width: 0%;
-            background: #60a5fa;
-            box-shadow: 0 0 10px rgba(96, 165, 250, 0.8);
-            transition: width 0.1s linear;
-        }
-
-        .cod-footer {
-            margin-top: 40px;
+            letter-spacing: 2px; margin-bottom: 15px;
             display: flex; justify-content: space-between;
-            font-size: 12px; color: rgba(255, 255, 255, 0.4);
-            letter-spacing: 1px; text-transform: uppercase;
+        }
+        .simple-bar-bg { width: 100%; height: 2px; background: rgba(255,255,255,0.1); }
+        .simple-bar-fill {
+            width: 0%; height: 100%; background: #60a5fa;
+            box-shadow: 0 0 8px #60a5fa;
+            transition: width 0.1s linear;
         }
     </style>
 </head>
 <body>
 
-<!-- 顶部导航栏 -->
 <div class="topbar">
     <a href="index.html">← 返回首页</a>
 </div>
 
-<!-- COD 风格加载界面 -->
 <div id="loading-screen">
-    <div class="cod-borders"></div>
-    <div class="cod-content">
-        
-        <div class="cod-title">MISSION: AIM TRAINING</div>
-        <div class="cod-subtitle">// 3D SHOOTING RANGE //</div>
-
-        <div class="cod-loading-info">
-            <div class="status-text">LOADING ASSETS<span class="blink">_</span></div>
-            <div class="percent-text" id="load-percent">0%</div>
+    <div class="simple-loading-container">
+        <div class="simple-text">
+            <span>LOADING...</span>
+            <span id="load-percent">0%</span>
         </div>
-        
-        <div class="progress-track">
-            <div class="progress-fill" id="load-bar"></div>
+        <div class="simple-bar-bg">
+            <div class="simple-bar-fill" id="load-bar"></div>
         </div>
-
-        <div class="cod-footer">
-            <span>WEAPONS: AK-47 / M82</span>
-            <span>ENV: VIRTUAL SIMULATION</span>
-            <span>SEC: CLASSIFIED</span>
-        </div>
-
     </div>
 </div>
 
@@ -448,11 +369,17 @@
         sensValue.textContent = userSensitivity.toFixed(1);
     }
 
+    // 🔥 极速加载逻辑
     function startLoadingSequence() {
         let progress = 0;
         let loadedImages = 0;
         const totalImages = Object.keys(WEAPON_CONFIGS).length;
         let assetsReady = false;
+
+        // 强制超时机制：最多等 3 秒，防止被大图片卡死
+        const timeout = setTimeout(() => {
+            assetsReady = true;
+        }, 3000);
 
         const imgUrls = Object.values(WEAPON_CONFIGS).map(c => c.img);
         imgUrls.forEach(url => {
@@ -462,15 +389,17 @@
                 loadedImages++;
                 if (loadedImages === totalImages) {
                     assetsReady = true;
+                    clearTimeout(timeout);
                 }
             };
         });
 
         const progressInterval = setInterval(() => {
             if (progress < 90) {
-                progress += Math.random() * 4;
+                // 如果资源在 1 秒内加载完了，进度条走得飞快
+                progress += assetsReady ? 10 : (Math.random() * 5);
             } else if (assetsReady && progress < 100) {
-                progress += 2;
+                progress += 5;
             }
 
             if (progress >= 100) {
@@ -483,12 +412,12 @@
                         loadWeapon();
                         overlay.classList.add('active');
                     }, 500);
-                }, 300);
+                }, 200);
             }
 
             loadPercent.textContent = Math.floor(progress) + '%';
             loadBar.style.width = progress + '%';
-        }, 60);
+        }, 40);
     }
 
     function loadWeapon() {

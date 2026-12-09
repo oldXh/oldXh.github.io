@@ -29,7 +29,6 @@
         touch-action: none;
     }
 
-    /* 顶栏 */
     .topbar {
         position: fixed; top: 0; left: 0; width: 100%; height: 42px;
         display: flex; align-items: center; justify-content: center;
@@ -42,10 +41,8 @@
     .topbar a { color: #dfe8ff; text-decoration: none; transition: color .2s ease, text-shadow .2s ease; }
     .topbar a:hover { color: #fff; text-shadow: 0 0 12px rgba(96,165,250,.9); }
 
-    /* 3D 容器 */
     #game-container { position: fixed; inset: 0; z-index: 0; }
 
-    /* 准星 */
     #crosshair {
         position: fixed; top: 50%; left: 50%;
         width: 0; height: 0;
@@ -62,7 +59,6 @@
     #crosshair .ch-t, #crosshair .ch-b { width: 2px; height: 8px; margin: -4px 0 0 -1px; }
     #crosshair .ch-l, #crosshair .ch-r { height: 2px; width: 8px; margin: -1px 0 0 -4px; }
 
-    /* 狙击镜 */
     #scope-overlay {
         position: fixed; inset: 0; display: none; pointer-events: none; z-index: 550;
         background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
@@ -83,7 +79,6 @@
         box-shadow: 0 0 8px rgba(255,0,0,.9);
     }
 
-    /* 枪口闪光 */
     #muzzle-flash {
         position: fixed; inset: 0; pointer-events: none; opacity: 0;
         background: radial-gradient(circle at 62% 68%, rgba(150,195,255,.35), transparent 52%);
@@ -91,16 +86,13 @@
         z-index: 500;
     }
 
-    /* 受伤红晕 */
     #damage-vignette {
         position: fixed; inset: 0; pointer-events: none; z-index: 590;
         background: radial-gradient(circle at center, transparent 42%, rgba(220, 50, 50, 0.65) 100%);
-        opacity: 0;
-        transition: opacity .45s ease;
+        opacity: 0; transition: opacity .45s ease;
     }
     #damage-vignette.show { opacity: 1; transition: opacity .04s ease; }
 
-    /* Hitmarker */
     #hitmarker {
         position: fixed; top: 50%; left: 50%;
         width: 26px; height: 26px;
@@ -120,7 +112,6 @@
         background: #ff4455; box-shadow: 0 0 10px rgba(255,68,85,.9);
     }
 
-    /* 击杀弹窗 */
     #kill-popup {
         position: fixed; top: 58%; left: 50%;
         transform: translate(-50%, 0);
@@ -132,7 +123,6 @@
     }
     #kill-popup.show { opacity: 1; transform: translate(-50%, -22px); }
 
-    /* HUD */
     #hud {
         position: fixed; inset: 0; z-index: 600;
         pointer-events: none; opacity: 0;
@@ -143,13 +133,8 @@
         position: absolute; left: 28px; bottom: 26px;
         display: flex; flex-direction: column; gap: 8px;
     }
-    .stat-line {
-        display: flex; align-items: center; gap: 10px;
-    }
-    .stat-k {
-        width: 24px; font-size: 10px; letter-spacing: .2em;
-        color: rgba(255,255,255,.55);
-    }
+    .stat-line { display: flex; align-items: center; gap: 10px; }
+    .stat-k { width: 24px; font-size: 10px; letter-spacing: .2em; color: rgba(255,255,255,.55); }
     .stat-bar {
         width: 180px; height: 8px;
         background: rgba(255,255,255,.08);
@@ -157,15 +142,11 @@
         overflow: hidden;
     }
     .stat-fill {
-        height: 100%; width: 100%;
-        background: #34c759;
+        height: 100%; width: 100%; background: #34c759;
         box-shadow: 0 0 10px rgba(52,199,89,.5);
         transition: width .18s ease, background .2s ease;
     }
-    .stat-fill.ap {
-        background: #60a5fa;
-        box-shadow: 0 0 10px rgba(96,165,250,.5);
-    }
+    .stat-fill.ap { background: #60a5fa; box-shadow: 0 0 10px rgba(96,165,250,.5); }
     .stat-v {
         min-width: 34px; text-align: right;
         font-size: 15px; font-weight: 600; color: #fff;
@@ -173,30 +154,22 @@
         text-shadow: 0 0 12px rgba(96,165,250,.3);
     }
 
-    .hud-kills {
-        position: absolute; right: 28px; top: 60px;
-        text-align: right;
-    }
+    .hud-kills { position: absolute; right: 28px; top: 60px; text-align: right; }
     .hud-kills-label {
         display: block; font-size: 10px; letter-spacing: .3em;
         color: rgba(255,255,255,.45); margin-bottom: 4px;
     }
     .hud-kills-num {
-        font-size: 32px; font-weight: 700; line-height: 1;
-        color: #fff;
+        font-size: 32px; font-weight: 700; line-height: 1; color: #fff;
         text-shadow: 0 0 22px rgba(96,165,250,.4);
         font-variant-numeric: tabular-nums;
     }
 
     .hud-weapon {
         position: absolute; right: 28px; bottom: 26px;
-        display: flex; flex-direction: column; align-items: flex-end;
-        gap: 6px;
+        display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
     }
-    .weapon-name {
-        font-size: 11px; letter-spacing: .3em;
-        color: var(--accent);
-    }
+    .weapon-name { font-size: 11px; letter-spacing: .3em; color: var(--accent); }
     .ammo-line {
         display: flex; align-items: baseline; gap: 4px;
         font-size: 22px; font-weight: 600; color: #fff;
@@ -207,7 +180,7 @@
     .ammo-sep { color: rgba(255,255,255,.4); margin: 0 2px; }
     #ammoRes { color: rgba(255,255,255,.6); font-size: 16px; }
 
-    /* 加载页（复用 bird.html） */
+    /* 加载页 */
     #loading {
         position: fixed; inset: 0; z-index: 2000;
         display: flex; align-items: center; justify-content: center;
@@ -397,10 +370,7 @@
         box-shadow: 0 8px 28px rgba(37,99,235,.35);
         transition: box-shadow .25s ease, transform .25s ease;
     }
-    .btn:hover {
-        box-shadow: 0 10px 40px rgba(59,130,246,.6);
-        transform: translateY(-1px);
-    }
+    .btn:hover { box-shadow: 0 10px 40px rgba(59,130,246,.6); transform: translateY(-1px); }
     .btn:active { transform: translateY(0); }
     .btn::after {
         content: ''; position: absolute; inset: 0;
@@ -411,10 +381,7 @@
     .btn:hover::after { transform: translateX(100%); }
 
     .btn-main { flex: 1; text-align: left; }
-    .btn-sub {
-        font-size: 10px; letter-spacing: .2em;
-        color: rgba(255,255,255,.65); font-weight: 400;
-    }
+    .btn-sub { font-size: 10px; letter-spacing: .2em; color: rgba(255,255,255,.65); font-weight: 400; }
     .btn-arrow { font-size: 18px; }
 
     .menu-foot {
@@ -561,9 +528,9 @@ const WEAPONS = {
     m82:  { name: 'M82',  file: 'm82.png',  mag: 5,  maxMag: 5,  reserve: 20,
             fireRate: 0.9, dmg: 100, auto: false, recoil: 0.04, spread: 0.08,
             scope: true,  pos: [0.50, -0.34, -0.85], scale: [1.20, 0.50] },
-    knife:{ name: '匕首', file: null,       mag: 0,  maxMag: 0,  reserve: 0,
+    knife:{ name: '动能匕首', file: null, mag: 0, maxMag: 0, reserve: 0,
             fireRate: 0.4, dmg: 50, auto: false, recoil: 0, spread: 0,
-            scope: false, pos: [0.35, -0.30, -0.55], scale: [0.9, 0.45] }
+            scope: false, pos: [0.34, -0.28, -0.55], scale: [0.9, 0.45] }
 };
 const WEAPON_ORDER = ['ak47', 'm82', 'knife'];
 
@@ -588,6 +555,8 @@ let obstacles = [];
 let groundMesh = null;
 
 let hitmarkerTimer = null, killPopupTimer = null, damageTimer = null;
+let knifePulse = 0;
+let lastFrame = performance.now();
 
 /* ==================== DOM ==================== */
 const loadingEl  = document.getElementById('loading');
@@ -686,7 +655,7 @@ function finishLoading() {
     if (bootStage >= BOOT_STAGES.length) loadStatus.textContent = 'DEPLOYMENT READY';
 }
 
-/* ==================== 音频（WebAudio 程序化） ==================== */
+/* ==================== 音频 ==================== */
 let audioCtx = null;
 function initAudio() {
     if (!audioCtx) {
@@ -819,8 +788,10 @@ function makeGroundTexture() {
     return c;
 }
 
-/* ==================== 武器贴图 ==================== */
+/* ==================== 武器贴图：真实图片优先 ==================== */
 function makeGunCanvas(type) {
+    if (type === 'knife') return makeKnifeCanvas();
+
     const c = document.createElement('canvas');
     c.width = 512; c.height = 224;
     const x = c.getContext('2d');
@@ -835,23 +806,6 @@ function makeGunCanvas(type) {
     wood.addColorStop(1, '#452910');
 
     x.lineJoin = 'round';
-
-    if (type === 'knife') {
-        x.fillStyle = '#2a2d33';
-        x.fillRect(20, 100, 130, 24);
-        x.fillStyle = '#c4ccd4';
-        x.beginPath();
-        x.moveTo(150, 100);
-        x.lineTo(400, 92);
-        x.lineTo(460, 112);
-        x.lineTo(400, 132);
-        x.lineTo(150, 124);
-        x.closePath(); x.fill();
-        x.strokeStyle = 'rgba(255,255,255,0.45)';
-        x.lineWidth = 2;
-        x.beginPath(); x.moveTo(152, 104); x.lineTo(400, 97); x.stroke();
-        return c;
-    }
 
     if (type === 'ak47') {
         x.fillStyle = metal;
@@ -904,6 +858,151 @@ function makeGunCanvas(type) {
     return c;
 }
 
+/* ==================== 动能匕首：CODM 突击匕首-能源汲取风格 ==================== */
+function makeKnifeCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 224;
+    const x = c.getContext('2d');
+    x.clearRect(0, 0, c.width, c.height);
+    x.lineJoin = 'round';
+
+    /* ---- 刀身：深色战术金属，带能量刃口 ---- */
+    const bladeGrad = x.createLinearGradient(130, 70, 400, 160);
+    bladeGrad.addColorStop(0, '#2c3140');
+    bladeGrad.addColorStop(0.45, '#181b23');
+    bladeGrad.addColorStop(1, '#0d0f14');
+
+    x.fillStyle = bladeGrad;
+    x.beginPath();
+    x.moveTo(130, 92);
+    x.lineTo(395, 74);
+    x.quadraticCurveTo(448, 82, 468, 100);
+    x.quadraticCurveTo(448, 118, 395, 126);
+    x.lineTo(130, 116);
+    x.closePath();
+    x.fill();
+
+    /* 刀背的高光棱线 */
+    x.strokeStyle = 'rgba(180,200,230,0.35)';
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(140, 98);
+    x.lineTo(392, 80);
+    x.quadraticCurveTo(436, 86, 456, 100);
+    x.stroke();
+
+    /* ---- 橙色能量刃口（动能无限标志性发光） ---- */
+    x.shadowColor = 'rgba(255,140,40,0.95)';
+    x.shadowBlur = 18;
+    x.strokeStyle = 'rgba(255,170,60,0.95)';
+    x.lineWidth = 4;
+    x.beginPath();
+    x.moveTo(136, 114);
+    x.lineTo(392, 124);
+    x.quadraticCurveTo(444, 116, 464, 100);
+    x.stroke();
+
+    x.shadowBlur = 8;
+    x.strokeStyle = 'rgba(255,230,180,0.9)';
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.moveTo(136, 114);
+    x.lineTo(392, 124);
+    x.quadraticCurveTo(444, 116, 464, 100);
+    x.stroke();
+    x.shadowBlur = 0;
+
+    /* ---- 刀身上的能量导流槽 ---- */
+    const grooveGrad = x.createLinearGradient(150, 0, 360, 0);
+    grooveGrad.addColorStop(0, 'rgba(255,140,40,0.05)');
+    grooveGrad.addColorStop(0.5, 'rgba(255,140,40,0.85)');
+    grooveGrad.addColorStop(1, 'rgba(255,140,40,0.05)');
+
+    x.fillStyle = grooveGrad;
+    x.beginPath();
+    x.moveTo(160, 98);
+    x.lineTo(360, 92);
+    x.lineTo(360, 98);
+    x.lineTo(160, 104);
+    x.closePath();
+    x.fill();
+
+    /* 导流槽上的分段刻度 */
+    x.fillStyle = 'rgba(10,12,18,0.85)';
+    for (let i = 0; i < 5; i++) {
+        const gx = 190 + i * 35;
+        x.fillRect(gx, 93, 3, 8);
+    }
+
+    /* ---- 蓝色能量核心（靠近护手） ---- */
+    const coreGlow = x.createRadialGradient(150, 104, 2, 150, 104, 26);
+    coreGlow.addColorStop(0, 'rgba(120,200,255,0.95)');
+    coreGlow.addColorStop(0.5, 'rgba(60,140,255,0.45)');
+    coreGlow.addColorStop(1, 'rgba(30,80,200,0)');
+    x.fillStyle = coreGlow;
+    x.beginPath();
+    x.arc(150, 104, 26, 0, Math.PI * 2);
+    x.fill();
+
+    x.fillStyle = '#b8e4ff';
+    x.shadowColor = 'rgba(100,180,255,0.9)';
+    x.shadowBlur = 14;
+    x.beginPath();
+    x.arc(150, 104, 5, 0, Math.PI * 2);
+    x.fill();
+    x.shadowBlur = 0;
+
+    /* ---- 护手 / 战术握柄 ---- */
+    const handleGrad = x.createLinearGradient(0, 84, 0, 136);
+    handleGrad.addColorStop(0, '#242833');
+    handleGrad.addColorStop(1, '#111319');
+
+    x.fillStyle = handleGrad;
+    x.beginPath();
+    x.moveTo(68, 84);
+    x.lineTo(132, 88);
+    x.lineTo(132, 118);
+    x.lineTo(68, 122);
+    x.quadraticCurveTo(56, 104, 68, 84);
+    x.closePath();
+    x.fill();
+
+    /* 握柄缠绳/防滑纹 */
+    x.strokeStyle = 'rgba(80,90,110,0.7)';
+    x.lineWidth = 3;
+    for (let i = 0; i < 6; i++) {
+        x.beginPath();
+        x.moveTo(72 + i * 9, 88);
+        x.lineTo(72 + i * 9, 120);
+        x.stroke();
+    }
+
+    /* 护手两端的小型能量指示灯 */
+    x.fillStyle = 'rgba(255,150,50,0.9)';
+    x.shadowColor = 'rgba(255,140,40,0.8)';
+    x.shadowBlur = 8;
+    x.fillRect(126, 86, 5, 5);
+    x.fillRect(126, 114, 5, 5);
+    x.shadowBlur = 0;
+
+    /* ---- 尾部能量电池 ---- */
+    x.fillStyle = '#1a1d26';
+    x.beginPath();
+    x.moveTo(56, 90);
+    x.lineTo(70, 88);
+    x.lineTo(70, 120);
+    x.lineTo(56, 118);
+    x.closePath();
+    x.fill();
+
+    x.fillStyle = 'rgba(255,140,40,0.85)';
+    x.fillRect(58, 96, 10, 4);
+    x.fillRect(58, 108, 10, 4);
+
+    return c;
+}
+
 function stripWatermark(img) {
     const c = document.createElement('canvas');
     c.width = img.width; c.height = img.height;
@@ -919,6 +1018,7 @@ function stripWatermark(img) {
 function switchWeapon(type) {
     if (!WEAPONS[type] || type === weaponType) return;
     weaponType = type;
+    knifePulse = 1;
     isScoped = false;
     scopeEl.style.display = 'none';
     targetFov = 75;
@@ -928,33 +1028,73 @@ function switchWeapon(type) {
     weaponSprite = null;
 
     const w = WEAPONS[type];
-    const tex0 = new THREE.CanvasTexture(makeGunCanvas(type));
-    tex0.minFilter = THREE.LinearFilter;
+
+    // 匕首：直接用动能无限风格 Canvas，不进图片加载流程
+    if (type === 'knife') {
+        const tex = new THREE.CanvasTexture(makeKnifeCanvas());
+        tex.minFilter = THREE.LinearFilter;
+        weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: tex, depthTest: false, transparent: true
+        }));
+        weaponSprite.scale.set(w.scale[0], w.scale[1], 1);
+        weaponSprite.position.set(w.pos[0], w.pos[1], w.pos[2]);
+        weaponSprite.renderOrder = 999;
+        camera.add(weaponSprite);
+
+        weaponName.textContent = w.name;
+        updateAmmoUI();
+        return;
+    }
+
+    // 枪械：真实图片绝对优先，透明占位
+    const placeholderCanvas = document.createElement('canvas');
+    placeholderCanvas.width = 1; placeholderCanvas.height = 1;
+    const placeholderTex = new THREE.CanvasTexture(placeholderCanvas);
+
     weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: tex0, depthTest: false, transparent: true
+        map: placeholderTex, depthTest: false, transparent: true
     }));
     weaponSprite.scale.set(w.scale[0], w.scale[1], 1);
     weaponSprite.position.set(w.pos[0], w.pos[1], w.pos[2]);
     weaponSprite.renderOrder = 999;
     camera.add(weaponSprite);
 
-    if (w.file) {
-        const gunAtLoad = type;
-        new THREE.TextureLoader().load(
-            w.file,
-            tex => {
-                if (!weaponSprite || gunAtLoad !== weaponType) return;
-                const cleanCanvas = stripWatermark(tex.image);
-                const cleanTex = new THREE.CanvasTexture(cleanCanvas);
-                cleanTex.minFilter = THREE.LinearFilter;
-                weaponSprite.material.map = cleanTex;
-                weaponSprite.material.needsUpdate = true;
-                tex.dispose();
-            },
-            undefined,
-            () => {}
-        );
-    }
+    const gunAtLoad = type;
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(
+        w.file,
+        tex => {
+            if (!weaponSprite || gunAtLoad !== weaponType) { tex.dispose(); return; }
+
+            const cleanCanvas = stripWatermark(tex.image);
+            const cleanTex = new THREE.CanvasTexture(cleanCanvas);
+            cleanTex.minFilter = THREE.LinearFilter;
+
+            const img = tex.image;
+            const ratio = img.width / img.height;
+            const baseH = w.scale[1];
+            let sw = baseH * ratio;
+            let sh = baseH;
+            if (sw > 2.2) { sw = 2.2; sh = sw / ratio; }
+
+            weaponSprite.material.map = cleanTex;
+            weaponSprite.material.needsUpdate = true;
+            weaponSprite.scale.set(sw, sh, 1);
+            weaponSprite.position.set(w.pos[0], w.pos[1], w.pos[2]);
+
+            tex.dispose();
+        },
+        undefined,
+        () => {
+            if (!weaponSprite || gunAtLoad !== weaponType) return;
+            console.warn('武器图片加载失败，使用程序化贴图：', w.file);
+            const canvasTex = new THREE.CanvasTexture(makeGunCanvas(type));
+            canvasTex.minFilter = THREE.LinearFilter;
+            weaponSprite.material.map = canvasTex;
+            weaponSprite.material.needsUpdate = true;
+        }
+    );
 
     weaponName.textContent = w.name;
     updateAmmoUI();
@@ -1442,8 +1582,6 @@ function damagePlayer(dmg) {
 }
 
 /* ==================== 主循环 ==================== */
-let lastFrame = performance.now();
-
 function animate() {
     requestAnimationFrame(animate);
     const now = performance.now();
@@ -1460,12 +1598,10 @@ function animate() {
 
     updateRecoilAndSpread(dt);
 
-    // 相机姿态
     camera.rotation.x = pitch + recoilPitch;
     camera.rotation.y = yaw;
     camera.rotation.z = swayRoll;
 
-    // 屏幕震动
     const sx = shakeAmount > 0.0005 ? (Math.random() - 0.5) * shakeAmount : 0;
     const sy = shakeAmount > 0.0005 ? (Math.random() - 0.5) * shakeAmount : 0;
     const px = camera.position.x, py = camera.position.y;
@@ -1514,4 +1650,96 @@ function updateMovement(dt) {
     }
     vy -= GRAVITY * dt;
     jumpY += vy * dt;
-    if (jumpY <= 0) { jump
+    if (jumpY <= 0) { jumpY = 0; vy = 0; onGround = true; }
+
+    const moving = Math.hypot(velX, velZ);
+    if (moving > 0.1) {
+        walkCycle += dt * (sprinting ? 14 : 9);
+    } else {
+        walkCycle += dt * 2;
+    }
+}
+
+function updateCamera(dt) {
+    const moving = Math.hypot(velX, velZ);
+    const bobAmp = moving > 0.1 ? (keys['shift'] ? 0.055 : 0.035) : 0.006;
+    const bobY = Math.sin(walkCycle * 2) * bobAmp;
+    const targetRoll = -velX * 0.004 + Math.sin(walkCycle) * 0.003;
+
+    camera.position.y += (EYE_HEIGHT + jumpY + bobY - camera.position.y) * Math.min(1, dt * 18);
+    swayRoll += (targetRoll - swayRoll) * Math.min(1, dt * 10);
+
+    const targetFovNow = isScoped ? 32 : 75;
+    if (Math.abs(camera.fov - targetFovNow) > 0.1) {
+        camera.fov += (targetFovNow - camera.fov) * Math.min(1, dt * 14);
+        camera.updateProjectionMatrix();
+    }
+}
+
+function updateRecoilAndSpread(dt) {
+    recoilPitch *= Math.pow(0.001, dt);
+    if (recoilPitch < 0.0001) recoilPitch = 0;
+
+    spreadValue *= Math.pow(0.02, dt);
+    if (spreadValue < 0.0005) spreadValue = 0;
+
+    if (weaponType !== 'knife') updateCrosshair();
+    else {
+        chT.style.transform = 'translate(-50%, -50%) translate(0, -8px)';
+        chB.style.transform = 'translate(-50%, -50%) translate(0, 8px)';
+        chL.style.transform = 'translate(-50%, -50%) translate(-8px, 0)';
+        chR.style.transform = 'translate(-50%, -50%) translate(8px, 0)';
+    }
+
+    shakeAmount *= Math.pow(0.0005, dt);
+
+    knifePulse *= Math.pow(0.0008, dt);
+    if (weaponType === 'knife' && weaponSprite) {
+        const w = WEAPONS.knife;
+        const breathe = 0.9 + Math.sin(performance.now() * 0.005) * 0.03;
+        weaponSprite.scale.set(w.scale[0] * breathe + knifePulse * 0.04,
+                               w.scale[1] * breathe + knifePulse * 0.02, 1);
+    }
+}
+
+function updateFiring(now) {
+    const w = WEAPONS[weaponType];
+    if (isFiring && w.auto && weaponType !== 'knife') {
+        const rate = w.fireRate * 1000;
+        if (now - lastFire * 1000 > rate) {
+            shoot();
+            lastFire = now / 1000;
+        }
+    }
+}
+
+function updateEnemyAI(now) {
+    if (!enemyGroup) return;
+    const dx = camera.position.x - enemyGroup.position.x;
+    const dz = camera.position.z - enemyGroup.position.z;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+    enemyGroup.rotation.y = Math.atan2(dx, dz);
+
+    if (dist > 8) {
+        const nx = enemyGroup.position.x + Math.sin(enemyGroup.rotation.y) * 0.035;
+        const nz = enemyGroup.position.z + Math.cos(enemyGroup.rotation.y) * 0.035;
+        if (!collides(nx, nz)) {
+            enemyGroup.position.x = nx;
+            enemyGroup.position.z = nz;
+        }
+    } else {
+        const t = now / 1000;
+        if (t - enemyGroup.userData.lastShoot > enemyGroup.userData.fireInterval) {
+            enemyGroup.userData.lastShoot = t;
+            const hitChance = Math.max(0.18, 0.75 - dist * 0.04);
+            if (Math.random() < hitChance) {
+                damagePlayer(12 + Math.random() * 6);
+            }
+        }
+    }
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>

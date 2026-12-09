@@ -29,7 +29,6 @@
         touch-action: none;
     }
 
-    /* ============ 顶栏 ============ */
     .topbar {
         position: fixed; top: 0; left: 0; width: 100%; height: 42px;
         display: flex; align-items: center; justify-content: center;
@@ -37,9 +36,7 @@
         border-bottom: 1px solid rgba(96,165,250,.25);
         box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
         backdrop-filter: blur(6px);
-        z-index: 1000;
-        font-size: 12px;
-        letter-spacing: .18em;
+        z-index: 1000; font-size: 12px; letter-spacing: .18em;
     }
     .topbar a {
         color: #dfe8ff; text-decoration: none;
@@ -47,10 +44,8 @@
     }
     .topbar a:hover { color: #fff; text-shadow: 0 0 12px rgba(96,165,250,.9); }
 
-    /* ============ 3D 容器 ============ */
     #game-container { position: fixed; inset: 0; z-index: 0; }
 
-    /* ============ 准星 ============ */
     #crosshair {
         position: fixed; top: 50%; left: 50%;
         transform: translate(-50%, -50%);
@@ -66,7 +61,6 @@
     #crosshair::before { top: 11px; left: 0; width: 24px; height: 2px; }
     #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
 
-    /* ============ 狙击镜 ============ */
     #scope-overlay {
         position: fixed; inset: 0; display: none; pointer-events: none; z-index: 550;
         background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
@@ -89,7 +83,6 @@
         box-shadow: 0 0 8px rgba(255,0,0,.9);
     }
 
-    /* ============ 枪口闪光 ============ */
     #muzzle-flash {
         position: fixed; inset: 0; pointer-events: none; opacity: 0;
         background: radial-gradient(circle at 62% 68%, rgba(150,195,255,.30), transparent 52%);
@@ -97,7 +90,6 @@
         z-index: 500;
     }
 
-    /* ============ 命中提示 ============ */
     .hit {
         position: fixed; top: 50%; left: 50%;
         transform: translate(-50%, -40%);
@@ -109,7 +101,6 @@
     }
     .hit.show { opacity: 1; transform: translate(-50%, -72%); }
 
-    /* ============ HUD ============ */
     #hud {
         position: fixed; top: 62px; left: 24px; right: 24px;
         display: flex; justify-content: space-between;
@@ -128,7 +119,7 @@
     }
     .hud-value#time.low { color: #ef4444; text-shadow: 0 0 18px rgba(239,68,68,.7); }
 
-    /* ============ 加载页（COD 战术风） ============ */
+    /* ===== 加载页 ===== */
     #loading {
         position: fixed; inset: 0; z-index: 2000;
         display: flex; align-items: center; justify-content: center;
@@ -147,7 +138,6 @@
         -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
         mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
     }
-
     .ld-scan {
         position: absolute; left: 0; right: 0; top: -26%; height: 26%;
         pointer-events: none;
@@ -161,12 +151,10 @@
         88%  { opacity: 1; }
         100% { transform: translateY(120vh); opacity: 0; }
     }
-
     .ld-vignette {
         position: absolute; inset: 0; pointer-events: none;
         background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,.55) 100%);
     }
-
     .corner {
         position: absolute; width: 22px; height: 22px;
         border: 1px solid rgba(96,165,250,.55); z-index: 3;
@@ -225,9 +213,7 @@
         margin-bottom: 34px;
     }
 
-    .ld-bar {
-        display: flex; gap: 4px; height: 9px; margin-bottom: 18px;
-    }
+    .ld-bar { display: flex; gap: 4px; height: 9px; margin-bottom: 18px; }
     .ld-seg {
         flex: 1; background: rgba(255,255,255,.07);
         transition: background .18s ease, box-shadow .18s ease;
@@ -241,7 +227,6 @@
         display: flex; align-items: flex-end; justify-content: space-between;
         gap: 24px; min-height: 80px;
     }
-
     .ld-log {
         flex: 1; height: 80px;
         display: flex; flex-direction: column; justify-content: flex-end;
@@ -283,7 +268,7 @@
         z-index: 4;
     }
 
-    /* ============ 菜单 ============ */
+    /* ===== 菜单 ===== */
     #overlay {
         position: fixed; inset: 0; z-index: 1500;
         display: flex; align-items: center; justify-content: center;
@@ -318,10 +303,7 @@
         opacity: .7;
     }
 
-    .menu-kicker {
-        font-size: 10px; letter-spacing: .4em;
-        color: var(--accent); margin-bottom: 12px;
-    }
+    .menu-kicker { font-size: 10px; letter-spacing: .4em; color: var(--accent); margin-bottom: 12px; }
     .menu-title {
         font-size: clamp(26px, 3.4vw, 36px); font-weight: 700;
         letter-spacing: .14em; line-height: 1; color: #fff;
@@ -408,7 +390,6 @@
         color: var(--muted);
     }
 
-    /* 自定义滑块 */
     input[type="range"] {
         -webkit-appearance: none; appearance: none;
         width: 100%; height: 6px; border-radius: 3px;
@@ -445,7 +426,6 @@
         text-shadow: 0 0 12px rgba(96,165,250,.5);
     }
 
-    /* 部署按钮 */
     .btn {
         position: relative; width: 100%;
         display: flex; align-items: center; gap: 14px;
@@ -522,7 +502,6 @@
     </div>
 </div>
 
-<!-- ============ 加载页 ============ -->
 <div id="loading">
     <div class="ld-grid"></div>
     <div class="ld-scan"></div>
@@ -561,7 +540,6 @@
     </div>
 </div>
 
-<!-- ============ 菜单 ============ -->
 <div id="overlay" class="hidden">
     <div class="menu-panel">
         <div class="menu-head">
@@ -624,7 +602,7 @@ const guns = {
     m82:  { name: 'M82',  file: 'm82.png',  pos: [0.50, -0.34, -0.85], scale: [1.20, 0.50] }
 };
 
-/* 水印裁剪参数 */
+/* 水印裁剪比例 */
 const WM_W = 0.30;
 const WM_H = 0.20;
 
@@ -724,7 +702,7 @@ function finishLoading() {
     if (bootStage >= BOOT_STAGES.length) loadStatus.textContent = 'DEPLOYMENT READY';
 }
 
-/* ==================== 灵敏度（实时数值） ==================== */
+/* ==================== 灵敏度 ==================== */
 function syncSensUI() {
     const v = parseFloat(sensInput.value);
     sensScale = v * 0.001;
@@ -750,32 +728,22 @@ function drawGunSilhouette(canvas, type) {
     ctx.fillStyle = grad;
 
     if (type === 'ak47') {
-        // 枪托
         ctx.beginPath();
         ctx.moveTo(20, 48); ctx.lineTo(85, 46); ctx.lineTo(85, 72); ctx.lineTo(20, 68);
         ctx.closePath(); ctx.fill();
-        // 机匣
         ctx.fillRect(85, 42, 120, 30);
-        // 弹匣
         ctx.beginPath();
         ctx.moveTo(118, 72); ctx.lineTo(162, 72); ctx.lineTo(152, 98); ctx.lineTo(110, 94);
         ctx.closePath(); ctx.fill();
-        // 握把
         ctx.beginPath();
         ctx.moveTo(168, 72); ctx.lineTo(198, 72); ctx.lineTo(188, 98); ctx.lineTo(164, 94);
         ctx.closePath(); ctx.fill();
-        // 护木
         ctx.fillRect(205, 44, 58, 22);
-        // 导气管
         ctx.fillRect(205, 36, 110, 8);
-        // 枪管
         ctx.fillRect(263, 48, 77, 8);
-        // 准星
         ctx.fillRect(332, 28, 8, 22);
-        // 照门
         ctx.fillRect(195, 28, 13, 14);
     } else {
-        // M82
         ctx.beginPath();
         ctx.moveTo(12, 40); ctx.lineTo(85, 36); ctx.lineTo(85, 68); ctx.lineTo(12, 64);
         ctx.closePath(); ctx.fill();
@@ -784,17 +752,13 @@ function drawGunSilhouette(canvas, type) {
         ctx.beginPath();
         ctx.moveTo(172, 72); ctx.lineTo(202, 72); ctx.lineTo(192, 98); ctx.lineTo(168, 94);
         ctx.closePath(); ctx.fill();
-        // 枪管
         ctx.fillRect(215, 44, 135, 12);
-        // 制退器
         ctx.fillRect(325, 36, 33, 28);
-        // 瞄准镜
         ctx.fillRect(128, 6, 97, 18);
         ctx.beginPath();
         ctx.arc(128, 15, 9, 0, Math.PI * 2);
         ctx.arc(225, 15, 9, 0, Math.PI * 2);
         ctx.fill();
-        // 支架
         ctx.fillRect(140, 24, 8, 12);
         ctx.fillRect(205, 24, 8, 12);
     }
@@ -817,7 +781,7 @@ document.querySelectorAll('.weapon-card').forEach(card => {
     });
 });
 
-/* ==================== 程序化兜底贴图 ==================== */
+/* ==================== 程序化兜底贴图（仅在图片加载失败时使用） ==================== */
 function makeGunCanvas(type) {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 224;
@@ -899,37 +863,66 @@ function stripWatermark(img) {
     return c;
 }
 
-/* ==================== 装载武器 ==================== */
+/* ==================== 武器贴图：真实图片绝对优先 ==================== */
 function loadWeapon() {
     if (typeof THREE === 'undefined' || !camera) return;
     if (weaponSprite) { camera.remove(weaponSprite); weaponSprite = null; }
 
     const cfg = guns[currentGun];
+    const gunAtLoad = currentGun;
 
-    const canvasTex = new THREE.CanvasTexture(makeGunCanvas(currentGun));
-    canvasTex.minFilter = THREE.LinearFilter;
+    // 先用 1x1 透明占位，避免程序化贴图抢占真实图片
+    const placeholderCanvas = document.createElement('canvas');
+    placeholderCanvas.width = 1; placeholderCanvas.height = 1;
+    const placeholderTex = new THREE.CanvasTexture(placeholderCanvas);
+
     weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: canvasTex, depthTest: false, transparent: true
+        map: placeholderTex, depthTest: false, transparent: true
     }));
     weaponSprite.scale.set(cfg.scale[0], cfg.scale[1], 1);
     weaponSprite.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
     weaponSprite.renderOrder = 999;
     camera.add(weaponSprite);
 
-    const gunAtLoad = currentGun;
-    new THREE.TextureLoader().load(
+    // 加载你的真实图片
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(
         cfg.file,
         tex => {
-            if (!weaponSprite || gunAtLoad !== currentGun) return;
+            if (!weaponSprite || gunAtLoad !== currentGun) { tex.dispose(); return; }
+
+            // 去右下角水印，再用处理后的画布作为贴图
             const cleanCanvas = stripWatermark(tex.image);
             const cleanTex = new THREE.CanvasTexture(cleanCanvas);
             cleanTex.minFilter = THREE.LinearFilter;
+
+            // 按图片真实宽高比调整 Sprite 尺寸（保持设定高度，宽度按比例）
+            const img = tex.image;
+            const ratio = img.width / img.height;
+            const baseH = cfg.scale[1];
+            let w = baseH * ratio;
+            let h = baseH;
+            // 太宽时改为约束宽度
+            if (w > 2.2) { w = 2.2; h = w / ratio; }
+
             weaponSprite.material.map = cleanTex;
             weaponSprite.material.needsUpdate = true;
+            weaponSprite.scale.set(w, h, 1);
+            weaponSprite.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+
             tex.dispose();
         },
         undefined,
-        () => { /* 静默失败，保留程序化贴图 */ }
+        () => {
+            // 只有图片真的加载失败，才用程序化兜底
+            if (!weaponSprite || gunAtLoad !== currentGun) return;
+            console.warn('武器图片加载失败，使用程序化贴图：', cfg.file);
+            const canvasTex = new THREE.CanvasTexture(makeGunCanvas(currentGun));
+            canvasTex.minFilter = THREE.LinearFilter;
+            weaponSprite.material.map = canvasTex;
+            weaponSprite.material.needsUpdate = true;
+        }
     );
 }
 

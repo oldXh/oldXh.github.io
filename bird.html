@@ -82,7 +82,7 @@
 
     #muzzle-flash {
         position: fixed; inset: 0; pointer-events: none; opacity: 0;
-        background: radial-gradient(circle at 62% 68%, rgba(150,195,255,.30), transparent 52%);
+        background: radial-gradient(circle at 38% 68%, rgba(150,195,255,.30), transparent 52%);
         transition: opacity .08s ease;
         z-index: 500;
     }
@@ -113,7 +113,6 @@
     }
     .hud-value#time.low { color: #ef4444; text-shadow: 0 0 18px rgba(239,68,68,.7); }
 
-    /* ===== 加载页 ===== */
     #loading {
         position: fixed; inset: 0; z-index: 2000;
         display: flex; align-items: center; justify-content: center;
@@ -240,7 +239,6 @@
         font-size: 9px; letter-spacing: .26em; color: #4a4f5a; z-index: 4;
     }
 
-    /* ===== 菜单 ===== */
     #overlay {
         position: fixed; inset: 0; z-index: 1500;
         display: flex; align-items: center; justify-content: center;
@@ -540,22 +538,41 @@ let weaponSprite = null, currentGun = 'ak47';
 let sensScale = 0.002, timer = null;
 let recoil = 0, swayT = 0;
 
+/* 武器基础位置 / 倾角 / 枪口闪光屏幕坐标
+   AK47 与小手枪：左下角，枪口朝右上（CF 式持枪）
+   M82：右侧 */
 const guns = {
-    ak47: { name: 'AK47', file: 'ak47.png', pos: [0.52, -0.36, -0.85], scale: [1.15, 0.52] },
-    m82:  { name: 'M82',  file: 'm82.png',  pos: [0.50, -0.34, -0.85], scale: [1.20, 0.50] }
+    ak47: {
+        name: 'AK47', file: 'ak47.png',
+        pos: [-0.58, -0.42, -0.85],
+        scale: [1.15, 0.52],
+        rot: 0.06,
+        flashAt: '38% 66%'
+    },
+    m82: {
+        name: 'M82', file: 'm82.png',
+        pos: [0.50, -0.36, -0.85],
+        scale: [1.20, 0.50],
+        rot: -0.03,
+        flashAt: '62% 66%'
+    }
 };
 
-/* 小手枪兜底尺寸（canvas 512x320，比例 1.6） */
-const PISTOL_SCALE = [0.90, 0.5625];
-const PISTOL_POS = [0.50, -0.35, -0.85];
+/* 小手枪兜底：Canvas 512x320（比例 1.6），和 AK47 同位置同倾角 */
+const PISTOL_SCALE = [0.95, 0.59375];
+const PISTOL_POS = [-0.58, -0.42, -0.85];
+const PISTOL_ROT = 0.06;
+const PISTOL_FLASH = '38% 66%';
+
+/* 当前武器 Sprite 的实际基础位置（可能是小手枪替代） */
+let weaponBasePos = guns.ak47.pos.slice();
+let weaponFlashAt = guns.ak47.flashAt;
 
 const WM_W = 0.30;
 const WM_H = 0.20;
 const LOAD_TIMEOUT = 2000;
 
-/* 贴图缓存： 'ak47' / 'm82' -> THREE.Texture，且 userData.scale 记录最佳尺寸 */
 const gunTexCache = {};
-/* 加载状态： 'pending' / 'ok' / 'fail' */
 const gunLoadState = {};
 
 /* ==================== DOM ==================== */
@@ -733,7 +750,7 @@ document.querySelectorAll('.weapon-card').forEach(card => {
     });
 });
 
-/* ==================== 程序化：小手枪 ==================== */
+/* ==================== 小手枪（CF 式朝右上的枪口） ==================== */
 function makePistolCanvas() {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 320;
@@ -741,48 +758,56 @@ function makePistolCanvas() {
     x.clearRect(0, 0, 512, 320);
     x.lineJoin = 'round';
 
-    // 滑套
-    const slideGrad = x.createLinearGradient(0, 80, 0, 160);
+    // 为了和 AK47 的枪口方向一致，手枪也画成枪口朝右上：
+    // 握把在左下，滑套向右上延伸。
+    const slideGrad = x.createLinearGradient(0, 90, 0, 180);
     slideGrad.addColorStop(0, '#5a6070');
     slideGrad.addColorStop(0.5, '#2a2d33');
     slideGrad.addColorStop(1, '#15181e');
+
+    x.save();
+    x.translate(256, 210);
+    x.rotate(-0.16);          // 整体向上抬一点，枪口朝右上
+    x.translate(-256, -210);
+
+    // 滑套
     x.fillStyle = slideGrad;
-    x.fillRect(70, 92, 360, 54);
+    x.fillRect(96, 120, 330, 46);
 
     // 枪口
     x.fillStyle = '#0e1015';
-    x.fillRect(56, 106, 20, 26);
+    x.fillRect(414, 128, 22, 30);
     x.fillStyle = 'rgba(200,220,255,0.35)';
-    x.fillRect(58, 108, 4, 22);
+    x.fillRect(418, 130, 4, 26);
 
-    // 套筒防滑齿
+    // 防滑齿
     x.fillStyle = 'rgba(0,0,0,0.35)';
-    for (let i = 0; i < 5; i++) x.fillRect(340 + i * 12, 98, 4, 42);
+    for (let i = 0; i < 5; i++) x.fillRect(320 + i * 12, 124, 4, 38);
 
     // 准星 / 照门
     x.fillStyle = '#15181e';
-    x.fillRect(100, 82, 10, 12);
-    x.fillRect(390, 82, 12, 12);
+    x.fillRect(380, 110, 10, 12);
+    x.fillRect(120, 110, 12, 12);
 
-    // 机匣下沿（扳机护圈外轮廓）
+    // 扳机护圈
     x.fillStyle = slideGrad;
     x.beginPath();
-    x.moveTo(240, 146);
-    x.lineTo(310, 146);
-    x.lineTo(310, 168);
-    x.quadraticCurveTo(310, 200, 270, 200);
-    x.quadraticCurveTo(232, 200, 232, 168);
+    x.moveTo(226, 166);
+    x.lineTo(290, 166);
+    x.lineTo(290, 186);
+    x.quadraticCurveTo(290, 212, 256, 212);
+    x.quadraticCurveTo(222, 212, 222, 186);
     x.closePath();
     x.fill();
 
-    // 挖空扳机护圈内部
+    // 挖空护圈
     x.globalCompositeOperation = 'destination-out';
     x.beginPath();
-    x.moveTo(252, 162);
-    x.lineTo(296, 162);
-    x.lineTo(296, 174);
-    x.quadraticCurveTo(296, 188, 274, 188);
-    x.quadraticCurveTo(252, 188, 252, 174);
+    x.moveTo(236, 180);
+    x.lineTo(276, 180);
+    x.lineTo(276, 190);
+    x.quadraticCurveTo(276, 202, 256, 202);
+    x.quadraticCurveTo(236, 202, 236, 190);
     x.closePath();
     x.fill();
     x.globalCompositeOperation = 'source-over';
@@ -790,48 +815,48 @@ function makePistolCanvas() {
     // 扳机
     x.fillStyle = '#0e1015';
     x.beginPath();
-    x.moveTo(268, 160);
-    x.lineTo(278, 160);
-    x.lineTo(276, 184);
-    x.lineTo(266, 182);
+    x.moveTo(250, 178);
+    x.lineTo(260, 178);
+    x.lineTo(258, 200);
+    x.lineTo(248, 198);
     x.closePath();
     x.fill();
 
-    // 握把
-    const gripGrad = x.createLinearGradient(300, 160, 380, 300);
+    // 握把（在左下）
+    const gripGrad = x.createLinearGradient(120, 180, 210, 300);
     gripGrad.addColorStop(0, '#3a3f48');
     gripGrad.addColorStop(1, '#12141a');
     x.fillStyle = gripGrad;
     x.beginPath();
-    x.moveTo(305, 150);
-    x.lineTo(395, 150);
-    x.lineTo(420, 290);
-    x.lineTo(345, 295);
+    x.moveTo(180, 168);
+    x.lineTo(258, 168);
+    x.lineTo(240, 300);
+    x.lineTo(160, 296);
     x.closePath();
     x.fill();
 
-    // 握把防滑纹
+    // 防滑纹
     x.strokeStyle = 'rgba(0,0,0,0.4)';
     x.lineWidth = 2;
     for (let i = 0; i < 6; i++) {
-        const yy = 172 + i * 18;
+        const yy = 184 + i * 18;
         x.beginPath();
-        x.moveTo(320 + i * 1.5, yy);
-        x.lineTo(400 + i * 3.5, yy);
+        x.moveTo(176 - i * 1.5, yy);
+        x.lineTo(252 - i * 1.5, yy);
         x.stroke();
     }
 
     // 弹匣底
     x.fillStyle = '#0a0c10';
-    x.fillRect(344, 290, 78, 14);
+    x.fillRect(158, 292, 84, 12);
 
     // 蓝色战术描边
     x.strokeStyle = 'rgba(96,165,250,0.75)';
     x.lineWidth = 2;
-    x.strokeRect(70, 92, 360, 54);
+    x.strokeRect(96, 120, 330, 46);
     x.beginPath();
-    x.moveTo(70, 138);
-    x.lineTo(230, 138);
+    x.moveTo(96, 162);
+    x.lineTo(220, 162);
     x.stroke();
 
     // 尾部指示灯
@@ -839,21 +864,28 @@ function makePistolCanvas() {
     x.shadowColor = 'rgba(96,165,250,0.9)';
     x.shadowBlur = 8;
     x.beginPath();
-    x.arc(410, 118, 4, 0, Math.PI * 2);
+    x.arc(108, 143, 4, 0, Math.PI * 2);
     x.fill();
     x.shadowBlur = 0;
 
+    x.restore();
     return c;
 }
 
 function makePistolTexture() {
     const tex = new THREE.CanvasTexture(makePistolCanvas());
     tex.minFilter = THREE.LinearFilter;
-    tex.userData = { scale: PISTOL_SCALE };
+    tex.userData = {
+        scale: PISTOL_SCALE,
+        pos: PISTOL_POS,
+        rot: PISTOL_ROT,
+        flashAt: PISTOL_FLASH,
+        isPistol: true
+    };
     return tex;
 }
 
-/* ==================== 程序化：步枪兜底（极少用到） ==================== */
+/* ==================== 程序化步枪兜底（图片完全不可用时理论上不会用到） ==================== */
 function makeGunCanvas(type) {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 224;
@@ -918,7 +950,6 @@ function makeGunCanvas(type) {
     x.strokeStyle = 'rgba(96,165,250,0.5)';
     x.lineWidth = 2;
     x.strokeRect(16, 102, 4, 16);
-
     return c;
 }
 
@@ -935,18 +966,24 @@ function stripWatermark(img) {
     return c;
 }
 
-/* ==================== 武器 Sprite 创建 ==================== */
+/* ==================== 挂载武器 Sprite ==================== */
 function createWeaponSprite(tex) {
     if (weaponSprite) { camera.remove(weaponSprite); weaponSprite = null; }
 
     const cfg = guns[currentGun];
     const s = (tex.userData && tex.userData.scale) ? tex.userData.scale : cfg.scale;
+    const p = (tex.userData && tex.userData.pos) ? tex.userData.pos : cfg.pos;
+    const r = (tex.userData && tex.userData.rot !== undefined) ? tex.userData.rot : cfg.rot;
+
+    weaponBasePos = p.slice();
+    weaponFlashAt = (tex.userData && tex.userData.flashAt) ? tex.userData.flashAt : cfg.flashAt;
 
     weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({
         map: tex, depthTest: false, transparent: true
     }));
     weaponSprite.scale.set(s[0], s[1], 1);
-    weaponSprite.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+    weaponSprite.position.set(p[0], p[1], p[2]);
+    weaponSprite.material.rotation = r;
     weaponSprite.renderOrder = 999;
     camera.add(weaponSprite);
 }
@@ -958,13 +995,11 @@ function loadWeapon() {
     const cfg = guns[currentGun];
     const gunAtLoad = currentGun;
 
-    // 已缓存（成功或已判定失败），直接上
     if (gunTexCache[gunAtLoad]) {
         createWeaponSprite(gunTexCache[gunAtLoad]);
         return;
     }
 
-    // 已知失败：直接用小手枪
     if (gunLoadState[gunAtLoad] === 'fail') {
         const pistol = makePistolTexture();
         gunTexCache[gunAtLoad] = pistol;
@@ -972,7 +1007,6 @@ function loadWeapon() {
         return;
     }
 
-    // 首次加载：先用小手枪占位
     const pistolPlaceholder = makePistolTexture();
     createWeaponSprite(pistolPlaceholder);
 
@@ -1004,7 +1038,6 @@ function loadWeapon() {
             const cleanTex = new THREE.CanvasTexture(cleanCanvas);
             cleanTex.minFilter = THREE.LinearFilter;
 
-            // 按真实宽高比
             const img = tex.image;
             const ratio = img.width / img.height;
             const baseH = cfg.scale[1];
@@ -1149,6 +1182,8 @@ function spawn() {
 function shoot() {
     if (!isPlaying) return;
 
+    // 枪口闪光位置跟随当前武器
+    flashEl.style.background = `radial-gradient(circle at ${weaponFlashAt}, rgba(150,195,255,.30), transparent 52%)`;
     flashEl.style.opacity = 1;
     setTimeout(() => { flashEl.style.opacity = 0; }, 60);
     recoil = 1;
@@ -1182,7 +1217,6 @@ function onDown(e) {
     if (!isLocked || !isPlaying) return;
 
     if (e.button === 0) {
-        // M82 也允许腰射，不再拦截
         isFiring = true;
         lastFire = Date.now();
         shoot();
@@ -1210,10 +1244,10 @@ function onLock() {
     if (!isLocked && isPlaying) end();
 }
 
-/* ==================== 武器姿态 ==================== */
+/* ==================== 武器姿态：在基础位置上加呼吸与后坐力 ==================== */
 function applyWeaponPose() {
     if (!weaponSprite) return;
-    const p = guns[currentGun].pos;
+    const p = weaponBasePos;
     const swayX = Math.sin(swayT * 1.6) * 0.004;
     const swayY = Math.cos(swayT * 2.2) * 0.004;
     weaponSprite.position.set(

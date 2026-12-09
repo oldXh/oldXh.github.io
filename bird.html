@@ -38,10 +38,7 @@
         backdrop-filter: blur(6px);
         z-index: 1000; font-size: 12px; letter-spacing: .18em;
     }
-    .topbar a {
-        color: #dfe8ff; text-decoration: none;
-        transition: color .2s ease, text-shadow .2s ease;
-    }
+    .topbar a { color: #dfe8ff; text-decoration: none; transition: color .2s ease, text-shadow .2s ease; }
     .topbar a:hover { color: #fff; text-shadow: 0 0 12px rgba(96,165,250,.9); }
 
     #game-container { position: fixed; inset: 0; z-index: 0; }
@@ -108,10 +105,7 @@
         transition: opacity .3s ease;
     }
     .hud-item { display: flex; align-items: baseline; gap: 10px; }
-    .hud-label {
-        font-size: 10px; letter-spacing: .3em;
-        color: rgba(255,255,255,.45);
-    }
+    .hud-label { font-size: 10px; letter-spacing: .3em; color: rgba(255,255,255,.45); }
     .hud-value {
         font-size: 26px; font-weight: 600; letter-spacing: .06em;
         color: #fff; text-shadow: 0 0 18px rgba(96,165,250,.35);
@@ -155,10 +149,7 @@
         position: absolute; inset: 0; pointer-events: none;
         background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,.55) 100%);
     }
-    .corner {
-        position: absolute; width: 22px; height: 22px;
-        border: 1px solid rgba(96,165,250,.55); z-index: 3;
-    }
+    .corner { position: absolute; width: 22px; height: 22px; border: 1px solid rgba(96,165,250,.55); z-index: 3; }
     .corner.tl { top: 64px; left: 26px; border-right: 0; border-bottom: 0; }
     .corner.tr { top: 64px; right: 26px; border-left: 0; border-bottom: 0; }
     .corner.bl { bottom: 26px; left: 26px; border-right: 0; border-top: 0; }
@@ -167,8 +158,7 @@
     .ld-top {
         position: absolute; top: 64px; left: 40px; right: 40px;
         display: flex; align-items: center; gap: 12px;
-        font-size: 10px; letter-spacing: .28em; color: var(--muted);
-        z-index: 4;
+        font-size: 10px; letter-spacing: .28em; color: var(--muted); z-index: 4;
     }
     .ld-top b { color: var(--accent); font-weight: 500; }
     .ld-top .ld-dot {
@@ -178,22 +168,15 @@
     }
     @keyframes ldPulse { 50% { opacity: .25; } }
 
-    .ld-main {
-        position: relative; z-index: 4;
-        width: min(620px, 86vw);
-        transform: translateY(-3vh);
-    }
-
+    .ld-main { position: relative; z-index: 4; width: min(620px, 86vw); transform: translateY(-3vh); }
     .ld-kicker {
         display: flex; align-items: center; gap: 12px;
-        font-size: 10px; letter-spacing: .4em; color: var(--accent);
-        margin-bottom: 14px;
+        font-size: 10px; letter-spacing: .4em; color: var(--accent); margin-bottom: 14px;
     }
     .ld-kicker::after {
         content: ''; flex: 1; height: 1px;
         background: linear-gradient(90deg, rgba(96,165,250,.45), transparent);
     }
-
     .ld-title {
         font-size: clamp(38px, 6.4vw, 68px);
         font-weight: 700; letter-spacing: .08em; line-height: .95;
@@ -207,11 +190,7 @@
         animation: ldBlink 1s steps(1) infinite;
     }
     @keyframes ldBlink { 50% { opacity: 0; } }
-
-    .ld-sub {
-        font-size: 10px; letter-spacing: .3em; color: #5f6472;
-        margin-bottom: 34px;
-    }
+    .ld-sub { font-size: 10px; letter-spacing: .3em; color: #5f6472; margin-bottom: 34px; }
 
     .ld-bar { display: flex; gap: 4px; height: 9px; margin-bottom: 18px; }
     .ld-seg {
@@ -237,18 +216,13 @@
     .ld-line .ld-arrow { color: var(--accent); }
     .ld-line .ld-txt { flex: 1; }
     .ld-line b { color: var(--accent); font-weight: 500; }
-
     .ld-pct {
         font-size: 38px; font-weight: 600; line-height: 1;
         letter-spacing: .02em; color: #fff;
         font-variant-numeric: tabular-nums;
         text-shadow: 0 0 24px rgba(96,165,250,.3);
     }
-    .ld-pct i {
-        font-size: 14px; font-style: normal; color: var(--accent);
-        margin-left: 4px; letter-spacing: .1em;
-    }
-
+    .ld-pct i { font-size: 14px; font-style: normal; color: var(--accent); margin-left: 4px; letter-spacing: .1em; }
     .ld-status {
         margin-top: 18px; font-size: 10px; letter-spacing: .32em;
         color: #9aa3b2; display: flex; align-items: center; gap: 10px;
@@ -260,12 +234,10 @@
     }
     .ld-status.err { color: #f87171; }
     .ld-status.err::before { background: #f87171; box-shadow: 0 0 10px #f87171; }
-
     .ld-foot {
         position: absolute; bottom: 30px; left: 40px; right: 40px;
         display: flex; justify-content: space-between;
-        font-size: 9px; letter-spacing: .26em; color: #4a4f5a;
-        z-index: 4;
+        font-size: 9px; letter-spacing: .26em; color: #4a4f5a; z-index: 4;
     }
 
     /* ===== 菜单 ===== */
@@ -282,8 +254,7 @@
     .menu-panel {
         position: relative;
         width: min(620px, 100%);
-        max-height: 92vh;
-        overflow-y: auto;
+        max-height: 92vh; overflow-y: auto;
         background: linear-gradient(180deg, rgba(13,16,24,.98), rgba(6,8,12,.99));
         border: 1px solid rgba(96,165,250,.16);
         box-shadow: 0 40px 100px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.03);
@@ -302,7 +273,6 @@
         background: linear-gradient(90deg, transparent, var(--accent) 40%, var(--accent) 60%, transparent);
         opacity: .7;
     }
-
     .menu-kicker { font-size: 10px; letter-spacing: .4em; color: var(--accent); margin-bottom: 12px; }
     .menu-title {
         font-size: clamp(26px, 3.4vw, 36px); font-weight: 700;
@@ -313,17 +283,13 @@
         margin-top: 14px; font-size: 11px; line-height: 1.85;
         letter-spacing: .06em; color: var(--muted);
     }
-    .menu-stat {
-        margin-top: 14px; font-size: 10px; letter-spacing: .28em;
-        color: var(--muted);
-    }
+    .menu-stat { margin-top: 14px; font-size: 10px; letter-spacing: .28em; color: var(--muted); }
     .menu-stat b {
         color: var(--accent); font-weight: 600; font-size: 13px;
         margin-left: 8px; text-shadow: 0 0 14px rgba(96,165,250,.5);
     }
 
     .menu-body { padding: 24px 36px 28px; }
-
     .menu-section { margin-bottom: 24px; }
     .menu-section:last-of-type { margin-bottom: 18px; }
 
@@ -339,7 +305,6 @@
     .section-label b { color: var(--text); font-weight: 600; }
 
     .weapon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
     .weapon-card {
         position: relative;
         display: flex; flex-direction: column;
@@ -348,13 +313,10 @@
         border: 1px solid rgba(255,255,255,.07);
         cursor: pointer; text-align: left;
         color: var(--text); font-family: inherit;
-        transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
         overflow: hidden;
     }
-    .weapon-card:hover {
-        background: rgba(96,165,250,.05);
-        border-color: rgba(96,165,250,.3);
-    }
+    .weapon-card:hover { background: rgba(96,165,250,.05); border-color: rgba(96,165,250,.3); }
     .weapon-card.active {
         background: rgba(96,165,250,.08);
         border-color: rgba(96,165,250,.7);
@@ -366,29 +328,16 @@
         font-size: 13px; color: var(--accent);
         text-shadow: 0 0 10px var(--accent);
     }
-
     .w-canvas {
         width: 100%; height: auto; display: block;
         opacity: .45;
         transition: opacity .2s ease, filter .2s ease;
         filter: grayscale(.4);
     }
-    .weapon-card.active .w-canvas {
-        opacity: 1; filter: none;
-    }
-
-    .w-info {
-        display: flex; flex-direction: column; gap: 5px;
-        margin-top: 10px;
-    }
-    .w-name {
-        font-size: 15px; letter-spacing: .18em;
-        color: #fff; font-weight: 600;
-    }
-    .w-desc {
-        font-size: 10px; letter-spacing: .1em;
-        color: var(--muted);
-    }
+    .weapon-card.active .w-canvas { opacity: 1; filter: none; }
+    .w-info { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+    .w-name { font-size: 15px; letter-spacing: .18em; color: #fff; font-weight: 600; }
+    .w-desc { font-size: 10px; letter-spacing: .1em; color: var(--muted); }
 
     input[type="range"] {
         -webkit-appearance: none; appearance: none;
@@ -438,10 +387,7 @@
         box-shadow: 0 8px 28px rgba(37,99,235,.35);
         transition: box-shadow .25s ease, transform .25s ease;
     }
-    .btn:hover {
-        box-shadow: 0 10px 40px rgba(59,130,246,.6);
-        transform: translateY(-1px);
-    }
+    .btn:hover { box-shadow: 0 10px 40px rgba(59,130,246,.6); transform: translateY(-1px); }
     .btn:active { transform: translateY(0); }
     .btn::after {
         content: ''; position: absolute; inset: 0;
@@ -452,10 +398,7 @@
     .btn:hover::after { transform: translateX(100%); }
 
     .btn-main { flex: 1; text-align: left; }
-    .btn-sub {
-        font-size: 10px; letter-spacing: .2em;
-        color: rgba(255,255,255,.65); font-weight: 400;
-    }
+    .btn-sub { font-size: 10px; letter-spacing: .2em; color: rgba(255,255,255,.65); font-weight: 400; }
     .btn-arrow { font-size: 18px; }
 
     .menu-foot {
@@ -545,7 +488,7 @@
         <div class="menu-head">
             <div class="menu-kicker">// TACTICAL TRAINING SIM</div>
             <h1 class="menu-title">SHOOTING RANGE</h1>
-            <p class="menu-sub">30 秒内击中尽可能多的目标。AK47 按住连发；M82 右键开镜后射击。</p>
+            <p class="menu-sub">30 秒内击中尽可能多的目标。AK47 按住连发；M82 可直接腰射，右键开镜更稳。</p>
             <div class="menu-stat">上次成绩 <b id="lastResult">--</b></div>
         </div>
 
@@ -589,7 +532,7 @@
 </div>
 
 <script>
-/* ==================== 基础状态 ==================== */
+/* ==================== 状态 ==================== */
 let scene, camera, renderer, raycaster;
 let targets = [], isPlaying = false, score = 0, timeLeft = 30;
 let yaw = 0, pitch = 0, isScoped = false, isLocked = false, isFiring = false, lastFire = 0;
@@ -602,9 +545,18 @@ const guns = {
     m82:  { name: 'M82',  file: 'm82.png',  pos: [0.50, -0.34, -0.85], scale: [1.20, 0.50] }
 };
 
-/* 水印裁剪比例 */
+/* 小手枪兜底尺寸（canvas 512x320，比例 1.6） */
+const PISTOL_SCALE = [0.90, 0.5625];
+const PISTOL_POS = [0.50, -0.35, -0.85];
+
 const WM_W = 0.30;
 const WM_H = 0.20;
+const LOAD_TIMEOUT = 2000;
+
+/* 贴图缓存： 'ak47' / 'm82' -> THREE.Texture，且 userData.scale 记录最佳尺寸 */
+const gunTexCache = {};
+/* 加载状态： 'pending' / 'ok' / 'fail' */
+const gunLoadState = {};
 
 /* ==================== DOM ==================== */
 const loadingEl  = document.getElementById('loading');
@@ -627,7 +579,7 @@ const sensInput  = document.getElementById('sens');
 const sensShow   = document.getElementById('sensShow');
 const lastResult = document.getElementById('lastResult');
 
-/* ==================== 加载动画 ==================== */
+/* ==================== 加载页 ==================== */
 const SEG_COUNT = 32;
 for (let i = 0; i < SEG_COUNT; i++) {
     const seg = document.createElement('span');
@@ -781,7 +733,127 @@ document.querySelectorAll('.weapon-card').forEach(card => {
     });
 });
 
-/* ==================== 程序化兜底贴图（仅在图片加载失败时使用） ==================== */
+/* ==================== 程序化：小手枪 ==================== */
+function makePistolCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 320;
+    const x = c.getContext('2d');
+    x.clearRect(0, 0, 512, 320);
+    x.lineJoin = 'round';
+
+    // 滑套
+    const slideGrad = x.createLinearGradient(0, 80, 0, 160);
+    slideGrad.addColorStop(0, '#5a6070');
+    slideGrad.addColorStop(0.5, '#2a2d33');
+    slideGrad.addColorStop(1, '#15181e');
+    x.fillStyle = slideGrad;
+    x.fillRect(70, 92, 360, 54);
+
+    // 枪口
+    x.fillStyle = '#0e1015';
+    x.fillRect(56, 106, 20, 26);
+    x.fillStyle = 'rgba(200,220,255,0.35)';
+    x.fillRect(58, 108, 4, 22);
+
+    // 套筒防滑齿
+    x.fillStyle = 'rgba(0,0,0,0.35)';
+    for (let i = 0; i < 5; i++) x.fillRect(340 + i * 12, 98, 4, 42);
+
+    // 准星 / 照门
+    x.fillStyle = '#15181e';
+    x.fillRect(100, 82, 10, 12);
+    x.fillRect(390, 82, 12, 12);
+
+    // 机匣下沿（扳机护圈外轮廓）
+    x.fillStyle = slideGrad;
+    x.beginPath();
+    x.moveTo(240, 146);
+    x.lineTo(310, 146);
+    x.lineTo(310, 168);
+    x.quadraticCurveTo(310, 200, 270, 200);
+    x.quadraticCurveTo(232, 200, 232, 168);
+    x.closePath();
+    x.fill();
+
+    // 挖空扳机护圈内部
+    x.globalCompositeOperation = 'destination-out';
+    x.beginPath();
+    x.moveTo(252, 162);
+    x.lineTo(296, 162);
+    x.lineTo(296, 174);
+    x.quadraticCurveTo(296, 188, 274, 188);
+    x.quadraticCurveTo(252, 188, 252, 174);
+    x.closePath();
+    x.fill();
+    x.globalCompositeOperation = 'source-over';
+
+    // 扳机
+    x.fillStyle = '#0e1015';
+    x.beginPath();
+    x.moveTo(268, 160);
+    x.lineTo(278, 160);
+    x.lineTo(276, 184);
+    x.lineTo(266, 182);
+    x.closePath();
+    x.fill();
+
+    // 握把
+    const gripGrad = x.createLinearGradient(300, 160, 380, 300);
+    gripGrad.addColorStop(0, '#3a3f48');
+    gripGrad.addColorStop(1, '#12141a');
+    x.fillStyle = gripGrad;
+    x.beginPath();
+    x.moveTo(305, 150);
+    x.lineTo(395, 150);
+    x.lineTo(420, 290);
+    x.lineTo(345, 295);
+    x.closePath();
+    x.fill();
+
+    // 握把防滑纹
+    x.strokeStyle = 'rgba(0,0,0,0.4)';
+    x.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+        const yy = 172 + i * 18;
+        x.beginPath();
+        x.moveTo(320 + i * 1.5, yy);
+        x.lineTo(400 + i * 3.5, yy);
+        x.stroke();
+    }
+
+    // 弹匣底
+    x.fillStyle = '#0a0c10';
+    x.fillRect(344, 290, 78, 14);
+
+    // 蓝色战术描边
+    x.strokeStyle = 'rgba(96,165,250,0.75)';
+    x.lineWidth = 2;
+    x.strokeRect(70, 92, 360, 54);
+    x.beginPath();
+    x.moveTo(70, 138);
+    x.lineTo(230, 138);
+    x.stroke();
+
+    // 尾部指示灯
+    x.fillStyle = '#60a5fa';
+    x.shadowColor = 'rgba(96,165,250,0.9)';
+    x.shadowBlur = 8;
+    x.beginPath();
+    x.arc(410, 118, 4, 0, Math.PI * 2);
+    x.fill();
+    x.shadowBlur = 0;
+
+    return c;
+}
+
+function makePistolTexture() {
+    const tex = new THREE.CanvasTexture(makePistolCanvas());
+    tex.minFilter = THREE.LinearFilter;
+    tex.userData = { scale: PISTOL_SCALE };
+    return tex;
+}
+
+/* ==================== 程序化：步枪兜底（极少用到） ==================== */
 function makeGunCanvas(type) {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 224;
@@ -863,65 +935,97 @@ function stripWatermark(img) {
     return c;
 }
 
-/* ==================== 武器贴图：真实图片绝对优先 ==================== */
+/* ==================== 武器 Sprite 创建 ==================== */
+function createWeaponSprite(tex) {
+    if (weaponSprite) { camera.remove(weaponSprite); weaponSprite = null; }
+
+    const cfg = guns[currentGun];
+    const s = (tex.userData && tex.userData.scale) ? tex.userData.scale : cfg.scale;
+
+    weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: tex, depthTest: false, transparent: true
+    }));
+    weaponSprite.scale.set(s[0], s[1], 1);
+    weaponSprite.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+    weaponSprite.renderOrder = 999;
+    camera.add(weaponSprite);
+}
+
+/* ==================== 武器加载：真实图优先，失败/超时换小手枪 ==================== */
 function loadWeapon() {
     if (typeof THREE === 'undefined' || !camera) return;
-    if (weaponSprite) { camera.remove(weaponSprite); weaponSprite = null; }
 
     const cfg = guns[currentGun];
     const gunAtLoad = currentGun;
 
-    // 先用 1x1 透明占位，避免程序化贴图抢占真实图片
-    const placeholderCanvas = document.createElement('canvas');
-    placeholderCanvas.width = 1; placeholderCanvas.height = 1;
-    const placeholderTex = new THREE.CanvasTexture(placeholderCanvas);
+    // 已缓存（成功或已判定失败），直接上
+    if (gunTexCache[gunAtLoad]) {
+        createWeaponSprite(gunTexCache[gunAtLoad]);
+        return;
+    }
 
-    weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: placeholderTex, depthTest: false, transparent: true
-    }));
-    weaponSprite.scale.set(cfg.scale[0], cfg.scale[1], 1);
-    weaponSprite.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
-    weaponSprite.renderOrder = 999;
-    camera.add(weaponSprite);
+    // 已知失败：直接用小手枪
+    if (gunLoadState[gunAtLoad] === 'fail') {
+        const pistol = makePistolTexture();
+        gunTexCache[gunAtLoad] = pistol;
+        createWeaponSprite(pistol);
+        return;
+    }
 
-    // 加载你的真实图片
+    // 首次加载：先用小手枪占位
+    const pistolPlaceholder = makePistolTexture();
+    createWeaponSprite(pistolPlaceholder);
+
+    gunLoadState[gunAtLoad] = 'pending';
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin('anonymous');
+
+    let settled = false;
+
+    const fallbackToPistol = () => {
+        if (settled) return;
+        settled = true;
+        gunLoadState[gunAtLoad] = 'fail';
+        console.warn('武器图片加载失败/超时，已使用小手枪替代：', cfg.file);
+        if (!gunTexCache[gunAtLoad]) gunTexCache[gunAtLoad] = pistolPlaceholder;
+    };
+
+    const timeoutId = setTimeout(fallbackToPistol, LOAD_TIMEOUT);
+
     loader.load(
         cfg.file,
         tex => {
-            if (!weaponSprite || gunAtLoad !== currentGun) { tex.dispose(); return; }
+            if (settled) { tex.dispose(); return; }
+            settled = true;
+            clearTimeout(timeoutId);
+            gunLoadState[gunAtLoad] = 'ok';
 
-            // 去右下角水印，再用处理后的画布作为贴图
             const cleanCanvas = stripWatermark(tex.image);
             const cleanTex = new THREE.CanvasTexture(cleanCanvas);
             cleanTex.minFilter = THREE.LinearFilter;
 
-            // 按图片真实宽高比调整 Sprite 尺寸（保持设定高度，宽度按比例）
+            // 按真实宽高比
             const img = tex.image;
             const ratio = img.width / img.height;
             const baseH = cfg.scale[1];
             let w = baseH * ratio;
             let h = baseH;
-            // 太宽时改为约束宽度
             if (w > 2.2) { w = 2.2; h = w / ratio; }
+            cleanTex.userData = { scale: [w, h] };
 
-            weaponSprite.material.map = cleanTex;
-            weaponSprite.material.needsUpdate = true;
-            weaponSprite.scale.set(w, h, 1);
-            weaponSprite.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
-
+            gunTexCache[gunAtLoad] = cleanTex;
             tex.dispose();
+
+            if (currentGun === gunAtLoad && weaponSprite) {
+                weaponSprite.material.map = cleanTex;
+                weaponSprite.material.needsUpdate = true;
+                weaponSprite.scale.set(w, h, 1);
+            }
         },
         undefined,
         () => {
-            // 只有图片真的加载失败，才用程序化兜底
-            if (!weaponSprite || gunAtLoad !== currentGun) return;
-            console.warn('武器图片加载失败，使用程序化贴图：', cfg.file);
-            const canvasTex = new THREE.CanvasTexture(makeGunCanvas(currentGun));
-            canvasTex.minFilter = THREE.LinearFilter;
-            weaponSprite.material.map = canvasTex;
-            weaponSprite.material.needsUpdate = true;
+            clearTimeout(timeoutId);
+            fallbackToPistol();
         }
     );
 }
@@ -1078,7 +1182,7 @@ function onDown(e) {
     if (!isLocked || !isPlaying) return;
 
     if (e.button === 0) {
-        if (currentGun === 'm82' && !isScoped) return;
+        // M82 也允许腰射，不再拦截
         isFiring = true;
         lastFire = Date.now();
         shoot();

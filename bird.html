@@ -538,9 +538,8 @@ let weaponSprite = null, currentGun = 'ak47';
 let sensScale = 0.002, timer = null;
 let recoil = 0, swayT = 0;
 
-/* 武器基础位置 / 倾角 / 枪口闪光屏幕坐标
-   AK47 与小手枪：左下角，枪口朝右上（CF 式持枪）
-   M82：右侧 */
+/* 武器配置：
+   AK47 左下角、枪口朝右上；M82 右侧 */
 const guns = {
     ak47: {
         name: 'AK47', file: 'ak47.png',
@@ -558,22 +557,20 @@ const guns = {
     }
 };
 
-/* 小手枪兜底：Canvas 512x320（比例 1.6），和 AK47 同位置同倾角 */
+/* 小手枪兜底：和 AK47 同位置同倾角 */
 const PISTOL_SCALE = [0.95, 0.59375];
 const PISTOL_POS = [-0.58, -0.42, -0.85];
 const PISTOL_ROT = 0.06;
 const PISTOL_FLASH = '38% 66%';
 
-/* 当前武器 Sprite 的实际基础位置（可能是小手枪替代） */
 let weaponBasePos = guns.ak47.pos.slice();
 let weaponFlashAt = guns.ak47.flashAt;
 
 const WM_W = 0.30;
 const WM_H = 0.20;
-const LOAD_TIMEOUT = 6000;
 
+/* 简单贴图缓存：type -> THREE.Texture */
 const gunTexCache = {};
-const gunLoadState = {};
 
 /* ==================== DOM ==================== */
 const loadingEl  = document.getElementById('loading');
@@ -750,7 +747,7 @@ document.querySelectorAll('.weapon-card').forEach(card => {
     });
 });
 
-/* ==================== 小手枪（CF 式朝右上的枪口） ==================== */
+/* ==================== 小手枪（CF 式枪口朝右上） ==================== */
 function makePistolCanvas() {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 320;
@@ -865,81 +862,12 @@ function makePistolTexture() {
         scale: PISTOL_SCALE,
         pos: PISTOL_POS,
         rot: PISTOL_ROT,
-        flashAt: PISTOL_FLASH,
-        isPistol: true
+        flashAt: PISTOL_FLASH
     };
     return tex;
 }
 
-/* ==================== 程序化步枪兜底 ==================== */
-function makeGunCanvas(type) {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 224;
-    const x = c.getContext('2d');
-
-    const metal = x.createLinearGradient(0, 80, 0, 180);
-    metal.addColorStop(0, '#4a4f57');
-    metal.addColorStop(0.5, '#2a2d33');
-    metal.addColorStop(1, '#14161a');
-
-    const wood = x.createLinearGradient(0, 86, 0, 132);
-    wood.addColorStop(0, '#8a5a32');
-    wood.addColorStop(1, '#452910');
-
-    x.lineJoin = 'round';
-
-    if (type === 'ak47') {
-        x.fillStyle = metal;
-        x.fillRect(18, 104, 140, 12);
-        x.fillRect(62, 92, 108, 8);
-        x.fillRect(30, 86, 9, 18);
-        x.fillStyle = wood;
-        x.fillRect(150, 88, 82, 36);
-        x.fillStyle = metal;
-        x.fillRect(228, 84, 124, 44);
-        x.beginPath();
-        x.moveTo(252, 128); x.lineTo(302, 128);
-        x.quadraticCurveTo(310, 176, 280, 198);
-        x.lineTo(248, 188);
-        x.quadraticCurveTo(264, 154, 252, 128);
-        x.fill();
-        x.beginPath();
-        x.moveTo(316, 128); x.lineTo(344, 128);
-        x.lineTo(330, 182); x.lineTo(304, 174);
-        x.closePath(); x.fill();
-        x.fillStyle = wood;
-        x.beginPath();
-        x.moveTo(350, 92); x.lineTo(498, 102);
-        x.lineTo(498, 134); x.lineTo(350, 126);
-        x.closePath(); x.fill();
-    } else {
-        x.fillStyle = metal;
-        x.fillRect(20, 108, 232, 14);
-        x.fillRect(4, 96, 58, 38);
-        x.fillRect(246, 88, 152, 46);
-        x.fillRect(280, 134, 56, 46);
-        x.beginPath();
-        x.moveTo(342, 134); x.lineTo(370, 134);
-        x.lineTo(358, 186); x.lineTo(332, 178);
-        x.closePath(); x.fill();
-        x.beginPath();
-        x.moveTo(394, 92); x.lineTo(506, 100);
-        x.lineTo(506, 138); x.lineTo(394, 132);
-        x.closePath(); x.fill();
-        x.fillRect(300, 58, 112, 22);
-        x.beginPath(); x.arc(300, 69, 14, 0, Math.PI * 2); x.fill();
-        x.beginPath(); x.arc(412, 69, 14, 0, Math.PI * 2); x.fill();
-        x.fillRect(302, 78, 10, 12);
-        x.fillRect(396, 78, 10, 12);
-    }
-
-    x.strokeStyle = 'rgba(96,165,250,0.5)';
-    x.lineWidth = 2;
-    x.strokeRect(16, 102, 4, 16);
-    return c;
-}
-
-/* ==================== 去水印 ==================== */
+/* ==================== 去水印（失败就原图） ==================== */
 function stripWatermark(img) {
     const c = document.createElement('canvas');
     c.width = img.width;
@@ -974,56 +902,37 @@ function createWeaponSprite(tex) {
     camera.add(weaponSprite);
 }
 
-/* ==================== 武器加载：真实图优先，失败/超时换小手枪，允许重试 ==================== */
+/* ==================== 武器加载：成功用图，失败换小手枪 ==================== */
 function loadWeapon() {
     if (typeof THREE === 'undefined' || !camera) return;
 
     const cfg = guns[currentGun];
     const gunAtLoad = currentGun;
 
-    // 已成功缓存，直接上
+    // 已缓存
     if (gunTexCache[gunAtLoad]) {
         createWeaponSprite(gunTexCache[gunAtLoad]);
         return;
     }
 
-    // 正在加载中：先挂小手枪占位，不重复请求
-    if (gunLoadState[gunAtLoad] === 'pending') {
-        createWeaponSprite(makePistolTexture());
-        return;
-    }
+    // 先挂小手枪占位
+    createWeaponSprite(makePistolTexture());
 
-    // 首次加载（或上次失败后重试）
-    const pistolPlaceholder = makePistolTexture();
-    createWeaponSprite(pistolPlaceholder);
-
-    gunLoadState[gunAtLoad] = 'pending';
-    const loader = new THREE.TextureLoader();
-    loader.setCrossOrigin('anonymous');
-
-    let settled = false;
-
-    const fallbackToPistol = (reason) => {
-        if (settled) return;
-        settled = true;
-        // 不永久标记失败，下次切枪会重新尝试
-        delete gunLoadState[gunAtLoad];
-        console.warn('武器图片加载失败/超时，已使用小手枪替代：', cfg.file, reason || '');
-    };
-
-    const timeoutId = setTimeout(() => fallbackToPistol('timeout'), LOAD_TIMEOUT);
-
-    loader.load(
+    // 直接加载，同源不需要设置 crossOrigin
+    new THREE.TextureLoader().load(
         cfg.file,
         tex => {
-            if (settled) { tex.dispose(); return; }
-            settled = true;
-            clearTimeout(timeoutId);
-            gunLoadState[gunAtLoad] = 'ok';
+            tex.minFilter = THREE.LinearFilter;
 
-            const cleanCanvas = stripWatermark(tex.image);
-            const cleanTex = new THREE.CanvasTexture(cleanCanvas);
-            cleanTex.minFilter = THREE.LinearFilter;
+            // 尝试去水印；canvas 被污染时退回原图
+            let finalTex = tex;
+            try {
+                const clean = stripWatermark(tex.image);
+                finalTex = new THREE.CanvasTexture(clean);
+                finalTex.minFilter = THREE.LinearFilter;
+            } catch (e) {
+                finalTex = tex;
+            }
 
             const img = tex.image;
             const ratio = img.width / img.height;
@@ -1032,27 +941,27 @@ function loadWeapon() {
             let h = baseH;
             if (w > 2.2) { w = 2.2; h = w / ratio; }
 
-            // 关键：把位置、倾角、闪光点也写进 userData，
-            // 这样 createWeaponSprite 重建时 M82 会回到右侧，而不是沿用小手枪的左下角
-            cleanTex.userData = {
+            finalTex.userData = {
                 scale: [w, h],
                 pos: cfg.pos,
                 rot: cfg.rot,
                 flashAt: cfg.flashAt
             };
 
-            gunTexCache[gunAtLoad] = cleanTex;
-            tex.dispose();
+            gunTexCache[gunAtLoad] = finalTex;
 
-            // 关键：重建 Sprite，让位置 / 倾角 / 枪口闪光都回到该武器自己的配置
             if (currentGun === gunAtLoad) {
-                createWeaponSprite(cleanTex);
+                createWeaponSprite(finalTex);
             }
         },
         undefined,
         () => {
-            clearTimeout(timeoutId);
-            fallbackToPistol('error');
+            console.warn('武器图片加载失败，使用小手枪替代：', cfg.file);
+            const pistol = makePistolTexture();
+            gunTexCache[gunAtLoad] = pistol;
+            if (currentGun === gunAtLoad) {
+                createWeaponSprite(pistol);
+            }
         }
     );
 }
@@ -1176,7 +1085,6 @@ function spawn() {
 function shoot() {
     if (!isPlaying) return;
 
-    // 枪口闪光位置跟随当前武器
     flashEl.style.background = `radial-gradient(circle at ${weaponFlashAt}, rgba(150,195,255,.30), transparent 52%)`;
     flashEl.style.opacity = 1;
     setTimeout(() => { flashEl.style.opacity = 0; }, 60);

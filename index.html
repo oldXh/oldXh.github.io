@@ -2,304 +2,320 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>oldXh.github.io (目前处于内侧中……)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --bg: #050508;
+    --accent: #60a5fa;
+    --accent-deep: #2563eb;
+    --text: #eef1f6;
+    --muted: #8a8a96;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body {
-    width: 100%;
-    height: 100%;
-    background: #050508;
-    overflow: hidden;
+    width: 100%; height: 100%; background: var(--bg);
+    overflow: hidden; font-family: var(--mono); color: var(--text);
+    user-select: none; touch-action: none;
   }
+  
+  body { display: flex; align-items: center; justify-content: center; }
 
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
+  /* 舞台容器 */
   .stage {
-    position: relative;
-    width: 1440px;
-    height: 900px;
+    position: relative; width: 1440px; height: 900px;
     flex: 0 0 auto;
     background: radial-gradient(circle at 50% 50%, #111116, #050508 80%);
-    overflow: hidden;
-    color: #f2ead8;
+    overflow: hidden; color: var(--text);
+    box-shadow: 0 0 100px rgba(0,0,0,1);
   }
 
-  /* 动态星空 Canvas */
+  /* 星空 Canvas */
   #starfield {
-    position: absolute;
-    top: 0; left: 0;
+    position: absolute; top: 0; left: 0;
     width: 100%; height: 100%;
-    z-index: 0;
-    pointer-events: none;
+    z-index: 0; pointer-events: none;
   }
 
-  /* --- 太阳系容器 (纯 2D 压扁椭圆) --- */
+  /* 太阳系 */
   .solar-system {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 0; height: 0;
-    z-index: 1;
+    position: absolute; top: 50%; left: 50%;
+    width: 0; height: 0; z-index: 1;
     transform: translate(-50%, -50%) scaleY(0.4);
     transition: transform 0.1s ease-out;
+    /* 增加一点整体光晕 */
+    filter: drop-shadow(0 0 40px rgba(37,99,235,0.1));
   }
 
-  /* ================== 立体太阳 ================== */
   .sun {
-    position: absolute;
-    top: 50%; left: 50%;
+    position: absolute; top: 50%; left: 50%;
     width: 140px; height: 140px;
     transform: translate(-50%, -50%) scaleY(2.5);
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fff5cc 10%, #ffb300 35%, #ff3d00 65%, #7a0000 100%);
-    box-shadow: 
-      inset -15px -15px 30px rgba(100, 0, 0, 0.9),
-      inset 5px 5px 20px rgba(255, 255, 255, 0.5),
-      0 0 50px #ffb300,
-      0 0 150px rgba(255, 61, 0, 0.6),
-      0 0 250px rgba(255, 61, 0, 0.3);
+    box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 60px #ffb300, 0 0 150px rgba(255,61,0,0.6), 0 0 250px rgba(255,61,0,0.3);
     animation: sunPulse 4s infinite alternate;
   }
-
-  @keyframes sunPulse {
-    0% { box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 50px #ffb300, 0 0 150px rgba(255, 61, 0, 0.6), 0 0 250px rgba(255, 61, 0, 0.3); }
-    100% { box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 80px #ffda00, 0 0 200px rgba(255, 61, 0, 0.8), 0 0 350px rgba(255, 61, 0, 0.4); }
+  
+  /* 太阳周围加个可爱的小光环 */
+  .sun::after {
+    content: ''; position: absolute; inset: -10px; border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    animation: spin 20s linear infinite;
   }
 
-  /* 轨道 */
+  @keyframes sunPulse { 
+    0% { box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 60px #ffb300, 0 0 150px rgba(255,61,0,0.6), 0 0 250px rgba(255,61,0,0.3); } 
+    100% { box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 90px #ffda00, 0 0 200px rgba(255,61,0,0.8), 0 0 350px rgba(255,61,0,0.4); } 
+  }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+
   .orbit {
-    position: absolute;
-    top: 50%; left: 50%;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
+    position: absolute; top: 50%; left: 50%;
+    border: 1px dashed rgba(255,255,255,0.08);
     border-radius: 50%;
     transform: translate(-50%, -50%);
   }
 
-  /* 行星通用基础 (反向拉伸) */
   .planet {
-    position: absolute;
-    top: 50%; left: 50%;
+    position: absolute; top: 50%; left: 50%;
     border-radius: 50%;
     transform: translate(-50%, -50%) scaleY(2.5);
     box-shadow: inset -8px -8px 18px rgba(0,0,0,0.95);
   }
-
-  /* 高光层：共享的左侧受光点 */
   .planet::before {
-    content: '';
-    position: absolute;
-    top: 10%; left: 10%;
+    content: ''; position: absolute; top: 10%; left: 10%;
     width: 45%; height: 45%;
     background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 2;
+    border-radius: 50%; pointer-events: none; z-index: 2;
   }
 
-  /* ================== 极致立体的星球材质 ================== */
-  
   .mercury { width: 16px; height: 16px; background: radial-gradient(circle at 30% 30%, #b0b0b0, #3a3a3a 80%); }
   .venus { width: 24px; height: 24px; background: radial-gradient(circle at 30% 30%, #fff5cc, #d49a47 50%, #4a2600 100%); }
-  
-  /* 地球 */
-  .earth {
-    width: 28px; height: 28px;
-    background: 
-      radial-gradient(circle at 60% 40%, rgba(255,255,255,0.4) 5%, transparent 25%),
-      radial-gradient(circle at 25% 35%, #2ecc71 10%, #27ae60 20%, transparent 25%),
-      radial-gradient(circle at 75% 65%, #2ecc71 15%, #27ae60 25%, transparent 35%),
-      radial-gradient(circle at 30% 30%, #6bb9ff, #1d6eaa 60%, #021021 100%);
-    box-shadow: inset -8px -8px 18px rgba(0,0,0,0.95), 0 0 12px rgba(79, 163, 255, 0.8);
-  }
-  
+  .earth { width: 28px; height: 28px; background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.4) 5%, transparent 25%), radial-gradient(circle at 25% 35%, #2ecc71 10%, #27ae60 20%, transparent 25%), radial-gradient(circle at 75% 65%, #2ecc71 15%, #27ae60 25%, transparent 35%), radial-gradient(circle at 30% 30%, #6bb9ff, #1d6eaa 60%, #021021 100%); box-shadow: inset -8px -8px 18px rgba(0,0,0,0.95), 0 0 15px rgba(79,163,255,0.8); }
   .mars { width: 20px; height: 20px; background: radial-gradient(circle at 30% 30%, #ff9b73, #b03010 60%, #2e0500 100%); }
-  
-  .jupiter {
-    width: 70px; height: 70px;
-    background: 
-      radial-gradient(circle at 30% 30%, transparent 20%, rgba(0,0,0,0.7) 90%),
-      linear-gradient(to bottom, #d4c4a8 5%, #b89270 15%, #e8d5b5 25%, #a87755 35%, #e8d5b5 45%, #b89270 55%, #e8d5b5 65%, #a87755 75%, #d4c4a8 85%, #b89270 95%);
-    box-shadow: inset -10px -10px 25px rgba(0,0,0,0.95);
-  }
-  
-  /* 土星 (球体本身) */
-  .saturn {
-    width: 60px; height: 60px;
-    background: radial-gradient(circle at 30% 30%, #f7e4b5, #c7a366 60%, #422b05 100%);
-    box-shadow: inset -10px -10px 25px rgba(0,0,0,0.95);
-    z-index: 2; /* 确保球体在环的中间 */
-  }
-  
+  .jupiter { width: 70px; height: 70px; background: radial-gradient(circle at 30% 30%, transparent 20%, rgba(0,0,0,0.7) 90%), linear-gradient(to bottom, #d4c4a8 5%, #b89270 15%, #e8d5b5 25%, #a87755 35%, #e8d5b5 45%, #b89270 55%, #e8d5b5 65%, #a87755 75%, #d4c4a8 85%, #b89270 95%); box-shadow: inset -10px -10px 25px rgba(0,0,0,0.95); }
+  .saturn { width: 60px; height: 60px; background: radial-gradient(circle at 30% 30%, #f7e4b5, #c7a366 60%, #422b05 100%); box-shadow: inset -10px -10px 25px rgba(0,0,0,0.95); z-index: 2; }
   .uranus { width: 42px; height: 42px; background: radial-gradient(circle at 30% 30%, #c4fdfb, #3d9e9b 60%, #062321 100%); }
   .neptune { width: 40px; height: 40px; background: radial-gradient(circle at 30% 30%, #85aaff, #2b55ba 60%, #030b26 100%); }
 
-  /* --- 修正后的土星环 --- */
-  /* 后半环（被土星挡住一部分） */
   .saturn-ring {
-    position: absolute;
-    top: 50%; left: 50%;
+    position: absolute; top: 50%; left: 50%;
     width: 140px; height: 140px;
-    border: 6px solid rgba(210, 180, 140, 0.5);
-    border-radius: 50%;
+    border: 6px solid rgba(210,180,140,0.5); border-radius: 50%;
     transform: translate(-50%, -50%) rotate(-20deg) scaleY(0.15);
-    z-index: -1; 
-    box-shadow: 0 0 10px rgba(210, 180, 140, 0.2);
-    pointer-events: none;
+    z-index: -1; box-shadow: 0 0 10px rgba(210,180,140,0.2); pointer-events: none;
   }
-  
-  /* 前半环（利用伪元素遮盖在球体上方） */
   .saturn::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
+    content: ''; position: absolute; top: 50%; left: 50%;
     width: 140px; height: 140px;
-    border: 6px solid rgba(210, 180, 140, 0.9);
-    border-radius: 50%;
+    border: 6px solid rgba(210,180,140,0.9); border-radius: 50%;
     transform: translate(-50%, -50%) rotate(-20deg) scaleY(0.15);
-    z-index: 3;
-    clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-    pointer-events: none;
+    z-index: 3; clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5); pointer-events: none;
   }
 
-  /* 地球的月球 (修复拉伸) */
   .moon-orbit {
-    position: absolute;
-    top: 50%; left: 50%;
+    position: absolute; top: 50%; left: 50%;
     width: 50px; height: 50px;
-    border: 1px dashed rgba(255,255,255,0.2);
-    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.2); border-radius: 50%;
     transform: translate(-50%, -50%);
     animation: spinMoon 4s linear infinite;
     pointer-events: none;
   }
   .moon {
-    position: absolute;
-    top: 0; left: 50%;
+    position: absolute; top: 0; left: 50%;
     width: 8px; height: 8px;
-    background: radial-gradient(circle at 30% 30%, #fff, #666);
-    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, #666); border-radius: 50%;
     transform: translate(-50%, -50%) scaleY(0.4);
     box-shadow: inset -2px -2px 4px rgba(0,0,0,0.9);
   }
-  @keyframes spinMoon {
-    from { transform: translate(-50%, -50%) rotateZ(0deg); }
-    to { transform: translate(-50%, -50%) rotateZ(360deg); }
+  @keyframes spinMoon { from { transform: translate(-50%, -50%) rotateZ(0deg); } to { transform: translate(-50%, -50%) rotateZ(360deg); } }
+
+  /* ===== COD 风格 HUD 边框与网格 ===== */
+  .hud-grid {
+    position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background-image: 
+      linear-gradient(rgba(96,165,250,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96,165,250,.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 80%);
   }
 
-  /* --- 顶部导航栏 --- */
+  .corner {
+    position: absolute; width: 32px; height: 32px;
+    border: 1px solid rgba(96,165,250,.5); z-index: 10; pointer-events: none;
+  }
+  .corner.tl { top: 24px; left: 24px; border-right: 0; border-bottom: 0; }
+  .corner.tr { top: 24px; right: 24px; border-left: 0; border-bottom: 0; }
+  .corner.bl { bottom: 24px; left: 24px; border-right: 0; border-top: 0; }
+  .corner.br { bottom: 24px; right: 24px; border-left: 0; border-top: 0; }
+
+  /* ===== 顶部导航栏 ===== */
   .topbar {
-    position: absolute;
-    left: 0;
-    top: 70px; 
-    width: 100%;
-    height: 42px; 
-    background: linear-gradient(90deg, rgba(30,58,138,0.6) 0%, rgba(37,99,235,0.7) 50%, rgba(30,58,138,0.6) 100%);
-    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    backdrop-filter: blur(6px);
+    position: absolute; left: 0; top: 60px; width: 100%; height: 42px;
+    background: linear-gradient(90deg, rgba(30,58,138,0) 0%, rgba(37,99,235,0.15) 50%, rgba(30,58,138,0) 100%);
+    border-top: 1px solid rgba(96,165,250,0.1);
+    border-bottom: 1px solid rgba(96,165,250,0.1);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; backdrop-filter: blur(8px);
   }
-
+  
   .topbar a, .dropdown > span {
-    color: #ffffff;
-    text-decoration: none;
-    font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
-    font-size: 16px; 
-    letter-spacing: 0.15em;
-    display: inline-block;
-    transition: transform 0.2s ease;
-    cursor: pointer;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    color: #dfe8ff; text-decoration: none;
+    font-family: var(--mono);
+    font-size: 14px; font-weight: 600; letter-spacing: 0.15em;
+    display: inline-block; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  
+  /* 悬停时的可爱弹跳效果 */
+  .topbar a:hover, .dropdown:hover > span {
+    transform: translateY(-3px) scale(1.1);
+    color: #fff; text-shadow: 0 0 16px rgba(96,165,250,0.8);
   }
 
-  .topbar a:hover, .dropdown:hover > span { transform: scale(1.15); }
+  .topbar > a { margin: 0 30px; }
   
-  .topbar > a { margin: 0 25px; }
-  .dropdown { position: relative; display: inline-block; margin: 0 25px; }
+  .dropdown { position: relative; display: inline-block; margin: 0 30px; }
+  .dropdown::after {
+    content: ''; position: absolute; left: 0; top: 100%;
+    width: 100%; height: 15px;
+  }
   
-  .dropdown::after { content: ''; position: absolute; left: 0; top: 100%; width: 100%; height: 15px; }
   .dropdown-menu {
     position: absolute; top: 100%; left: 50%;
     transform: translateX(-50%) translateY(15px);
-    background: rgba(20, 28, 48, 0.95);
-    border: 1px solid rgba(59, 130, 246, 0.4);
-    border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(8px); list-style: none; padding: 8px 0; min-width: 140px;
+    background: rgba(13,16,24,0.95);
+    border: 1px solid rgba(96,165,250,0.3); border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    list-style: none; padding: 8px 0; min-width: 160px;
     opacity: 0; visibility: hidden;
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
     z-index: 101;
   }
-  .dropdown:hover .dropdown-menu { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-  .dropdown-menu li a { display: block; padding: 12px 24px; font-size: 15px; letter-spacing: 0.1em; text-align: center; white-space: nowrap; }
-  .dropdown-menu li a:hover { background: rgba(37, 99, 235, 0.3); transform: none; }
-
-  /* --- 中心文字 --- */
-  .at {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    pointer-events: none;
-    z-index: 10;
-  }
-
-  .title-time {
-    font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
-    font-size: 110px;
-    line-height: 1;
-    white-space: nowrap;
-    text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 50px rgba(96, 165, 250, 0.2);
-    letter-spacing: 0.05em;
-    color: #f2ead8;
-  }
-
-  .subtitle-date {
-    margin-top: 10px;
-    font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
-    font-size: 30px;
-    white-space: nowrap;
-    letter-spacing: 0.1em;
-    color: #cdbf9e;
-    text-shadow: 0 0 20px rgba(0, 0, 0, 0.9), 0 0 10px rgba(96, 165, 250, 0.3);
+  .dropdown:hover .dropdown-menu {
+    opacity: 1; visibility: visible;
+    transform: translateX(-50%) translateY(0);
   }
   
-  .zoom-tip {
-    position: absolute;
-    bottom: 30px;
-    left: 30px;
-    font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.3);
-    pointer-events: none;
-    z-index: 10;
-    letter-spacing: 0.05em;
+  .dropdown-menu li a {
+    display: block; padding: 12px 24px;
+    font-size: 13px; letter-spacing: 0.1em;
+    text-align: center; white-space: nowrap;
+  }
+  .dropdown-menu li a:hover {
+    background: rgba(96,165,250,0.15); transform: none;
+  }
+
+  /* ===== 主显示区 (时间/日期) ===== */
+  .at {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center; pointer-events: none; z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  .hud-label-top {
+    font-size: 11px; letter-spacing: 0.4em; color: var(--accent);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .hud-label-top::before, .hud-label-top::after {
+    content: ''; width: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+  }
+  .hud-label-top::after { background: linear-gradient(90deg, var(--accent), transparent); }
+
+  .title-time {
+    font-family: var(--mono);
+    font-size: 120px; font-weight: 700; line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 0 40px rgba(96,165,250,0.2);
+    letter-spacing: 0.04em; color: #fff;
+    font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 可爱小光点 */
+  .live-dot {
+    display: inline-block; width: 12px; height: 12px;
+    background: #f87171; border-radius: 50%;
+    margin-right: 20px; margin-top: 20px;
+    box-shadow: 0 0 16px #f87171;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+  .subtitle-date {
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 20px; white-space: nowrap;
+    letter-spacing: 0.15em; color: var(--muted);
+    text-shadow: 0 0 10px rgba(0,0,0,0.8);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .subtitle-date span {
+    color: var(--accent); font-size: 14px; opacity: 0.8;
+  }
+
+  /* ===== 底部状态 ===== */
+  .bottom-hud {
+    position: absolute; bottom: 32px; left: 40px; right: 40px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    z-index: 10; pointer-events: none;
+    font-size: 11px; letter-spacing: 0.2em; color: rgba(255,255,255,0.3);
+  }
+
+  .sys-status { display: flex; align-items: center; gap: 10px; }
+  .sys-status::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #34c759; box-shadow: 0 0 10px #34c759;
+  }
+
+  .zoom-tip { display: flex; align-items: center; gap: 8px; }
+  .zoom-tip b {
+    background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;
+    font-weight: normal; color: #fff; border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  @media (max-width: 900px) {
+    .title-time { font-size: 80px; }
+    .subtitle-date { font-size: 16px; }
+    .topbar { top: 40px; }
+    .topbar a, .dropdown { margin: 0 15px; }
+    .corner { width: 20px; height: 20px; }
   }
 </style>
 </head>
 <body>
   <div class="stage" id="stage">
+    <!-- 星空背景 -->
     <canvas id="starfield"></canvas>
+    
+    <!-- COD 战术网格与边框 -->
+    <div class="hud-grid"></div>
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
 
+    <!-- 太阳系 -->
     <div class="solar-system" id="solarSystem">
       <div class="sun"></div>
       <div id="planetContainer"></div>
     </div>
 
+    <!-- 顶部导航 -->
     <div class="topbar">
       <a href="aboutus.html">公告📢</a>
-      
-      <!-- 游戏下拉栏 -->
       <div class="dropdown">
         <span>游戏 ▾</span>
         <ul class="dropdown-menu">
@@ -307,8 +323,6 @@
           <li><a href="battle.html">死斗 🔫</a></li>
         </ul>
       </div>
-
-      <!-- 其他下拉栏 -->
       <div class="dropdown">
         <span>其他 ▾</span>
         <ul class="dropdown-menu">
@@ -319,20 +333,30 @@
       </div>
     </div>
 
+    <!-- 中央 HUD -->
     <div class="at">
-      <div class="title-time" id="time-display">--:--:--</div>
-      <div class="subtitle-date" id="date-display">加载中...</div>
+      <div class="hud-label-top">SYSTEM TIME</div>
+      <div class="title-time" id="time-display">
+        <div class="live-dot"></div>
+        <span>--:--:--</span>
+      </div>
+      <div class="subtitle-date">
+        <span id="date-display">加载中...</span>
+      </div>
     </div>
 
-    <div class="zoom-tip">移动鼠标探索星系 / 滚轮缩放</div>
+    <!-- 底部 HUD -->
+    <div class="bottom-hud">
+      <div class="sys-status">SYSTEM READY · SECTOR 07</div>
+      <div class="zoom-tip"><b>MOUSE</b> 探索星系 <b>SCROLL</b> 缩放</div>
+    </div>
   </div>
 
 <script>
+  // ================= 星空背景 =================
   const canvas = document.getElementById('starfield');
   const ctx = canvas.getContext('2d');
-  let width, height;
-  let stars = [];
-  let mouseX = 0, mouseY = 0;
+  let width, height, stars = [], mouseX = 0, mouseY = 0;
 
   function resizeCanvas() {
     const stage = document.getElementById('stage');
@@ -343,16 +367,13 @@
 
   function initStars() {
     stars = [];
-    const numStars = 300; 
-    for (let i = 0; i < numStars; i++) {
+    for (let i = 0; i < 300; i++) {
       stars.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
+        x: Math.random() * width, y: Math.random() * height,
         radius: Math.random() * 1.5 + 0.2,
         alpha: Math.random(),
         twinkleSpeed: Math.random() * 0.02 + 0.005,
-        vx: (Math.random() - 0.5) * 0.1,
-        vy: (Math.random() - 0.5) * 0.1,
+        vx: (Math.random() - 0.5) * 0.1, vy: (Math.random() - 0.5) * 0.1,
         depth: Math.random() * 2 + 0.5
       });
     }
@@ -369,36 +390,37 @@
     stars.forEach(star => {
       star.alpha += star.twinkleSpeed;
       if (star.alpha > 1 || star.alpha < 0.1) star.twinkleSpeed *= -1;
-      star.x += star.vx;
-      star.y += star.vy;
-      if (star.x < 0) star.x = width;
-      if (star.x > width) star.x = 0;
-      if (star.y < 0) star.y = height;
-      if (star.y > height) star.y = 0;
+      star.x += star.vx; star.y += star.vy;
+      if (star.x < 0) star.x = width; if (star.x > width) star.x = 0;
+      if (star.y < 0) star.y = height; if (star.y > height) star.y = 0;
+
       const offsetX = (mouseX - width / 2) * 0.02 * star.depth;
       const offsetY = (mouseY - height / 2) * 0.02 * star.depth;
+
       ctx.beginPath();
       ctx.arc(star.x - offsetX, star.y - offsetY, star.radius, 0, Math.PI * 2);
-      ctx.fillStyle = star.radius > 1.2 ? `rgba(200, 230, 255, ${star.alpha})` : `rgba(255, 255, 255, ${star.alpha})`;
+      // 颜色混合：较亮的星星带点淡蓝色
+      ctx.fillStyle = star.radius > 1.2 ? `rgba(200,230,255,${star.alpha})` : `rgba(255,255,255,${star.alpha})`;
       ctx.fill();
     });
     requestAnimationFrame(drawStars);
   }
 
+  // ================= 太阳系 =================
   const planetData = [
     { id: 'mercury', rx: 160, speed: 0.015 },
-    { id: 'venus',   rx: 240, speed: 0.01 },
-    { id: 'earth',   rx: 330, speed: 0.008, hasMoon: true },
-    { id: 'mars',    rx: 420, speed: 0.006 },
+    { id: 'venus', rx: 240, speed: 0.01 },
+    { id: 'earth', rx: 330, speed: 0.008, hasMoon: true },
+    { id: 'mars', rx: 420, speed: 0.006 },
     { id: 'jupiter', rx: 600, speed: 0.004 },
-    { id: 'saturn',  rx: 780, speed: 0.003, hasRing: true },
-    { id: 'uranus',  rx: 950, speed: 0.002 },
+    { id: 'saturn', rx: 780, speed: 0.003, hasRing: true },
+    { id: 'uranus', rx: 950, speed: 0.002 },
     { id: 'neptune', rx: 1120, speed: 0.0015 }
   ];
-
+  
   const container = document.getElementById('planetContainer');
-  const planets = []; 
-
+  const planets = [];
+  
   planetData.forEach(data => {
     const orbit = document.createElement('div');
     orbit.className = 'orbit';
@@ -414,7 +436,6 @@
       ring.className = 'saturn-ring';
       planet.appendChild(ring);
     }
-    
     if (data.hasMoon) {
       const moonOrbit = document.createElement('div');
       moonOrbit.className = 'moon-orbit';
@@ -425,17 +446,10 @@
     }
     
     container.appendChild(planet);
-
-    planets.push({
-      el: planet,
-      radius: data.rx,
-      speed: data.speed,
-      angle: Math.random() * Math.PI * 2 
-    });
+    planets.push({ el: planet, radius: data.rx, speed: data.speed, angle: Math.random() * Math.PI * 2 });
   });
 
-  let currentScale = 1;
-  let targetScale = 1;
+  let currentScale = 1, targetScale = 1;
   const solarSystem = document.getElementById('solarSystem');
   const stage = document.getElementById('stage');
 
@@ -447,36 +461,48 @@
   });
 
   let lastTime = performance.now();
-
   function animate(time) {
-    const delta = (time - lastTime) / 16.66; 
+    const delta = (time - lastTime) / 16.66;
     lastTime = time;
-
     currentScale += (targetScale - currentScale) * 0.05;
-    solarSystem.style.transform = `translate(-50%, -50%) scaleY(0.4) scale(${currentScale})`;
 
+    solarSystem.style.transform = `translate(-50%,-50%) scaleY(0.4) scale(${currentScale})`;
+    
     planets.forEach(p => {
       p.angle += p.speed * delta;
       const x = Math.cos(p.angle) * p.radius;
       const y = Math.sin(p.angle) * p.radius;
-      
-      p.el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) scaleY(2.5)`;
+      p.el.style.transform = `translate(-50%,-50%) translate(${x}px, ${y}px) scaleY(2.5)`;
     });
-
+    
     requestAnimationFrame(animate);
   }
 
+  // ================= 时间显示 =================
   function updateTime() {
     const now = new Date();
-    const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    document.getElementById('time-display').textContent = timeStr;
-    const dateStr = now.toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+    
+    // 时间
+    const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
+    document.querySelector('#time-display span').textContent = timeStr;
+    
+    // 日期
+    const dateStr = now.toLocaleDateString('zh-CN', { 
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' 
+    });
+    
+    // 农历
     let lunarStr = '';
     try {
-      const lunar = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric' }).format(now);
+      const lunar = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { 
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric' 
+      }).format(now);
       const match = lunar.match(/(.*?年)(.*)/);
-      lunarStr = match && match[2] ? `农历${match[2]}` : lunar;
-    } catch(e) { lunarStr = '农历获取失败'; }
+      lunarStr = match && match[2] ? `农历 ${match[2]}` : lunar;
+    } catch(e) {
+      lunarStr = '农历获取失败';
+    }
+    
     document.getElementById('date-display').textContent = `${dateStr} · ${lunarStr}`;
   }
 

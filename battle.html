@@ -22,6 +22,7 @@
         font-family: var(--mono); color: var(--text); user-select: none; touch-action: none;
     }
 
+    /* 顶部导航 */
     .topbar {
         position: fixed; top: 0; left: 0; width: 100%; height: 42px;
         display: flex; align-items: center; justify-content: center;
@@ -35,6 +36,7 @@
 
     #game-container { position: fixed; inset: 0; z-index: 0; }
 
+    /* 完美居中的准星 */
     #crosshair {
         position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 600; transition: opacity .2s ease;
     }
@@ -51,6 +53,7 @@
     #ch-l { width: 10px; height: 2px; margin: -1px 0 0 -5px; }
     #ch-r { width: 10px; height: 2px; margin: -1px 0 0 -5px; }
 
+    /* 狙击镜 */
     #scope-overlay {
         position: fixed; inset: 0; display: none; pointer-events: none; z-index: 550;
         background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
@@ -67,6 +70,7 @@
         width: 6px; height: 6px; background: #f00; border-radius: 50%; box-shadow: 0 0 8px rgba(255,0,0,.9);
     }
 
+    /* 屏幕特效 */
     #muzzle-flash {
         position: fixed; inset: 0; pointer-events: none; opacity: 0;
         background: radial-gradient(circle at 38% 68%, rgba(150,195,255,.35), transparent 50%);
@@ -100,6 +104,7 @@
     }
     #kill-popup.show { opacity: 1; transform: translate(-50%, -30px); }
 
+    /* HUD */
     #hud {
         position: fixed; inset: 0; z-index: 600; pointer-events: none; opacity: 0; transition: opacity .3s ease;
     }
@@ -132,6 +137,7 @@
     .music-btn:hover { background: rgba(96,165,250,0.15); border-color: var(--accent); }
     .music-btn.playing { color: #34c759; border-color: rgba(52,199,89,0.5); }
 
+    /* 商店界面 */
     #shop-overlay {
         position: fixed; inset: 0; z-index: 1600; background: rgba(5,5,8,0.85); backdrop-filter: blur(8px);
         display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s;
@@ -149,6 +155,7 @@
     .shop-buy:hover { background: var(--accent); color: #000; }
     .shop-buy:disabled { opacity: 0.3; cursor: not-allowed; background: transparent; color: #fff; border-color: #555; }
 
+    /* 菜单 */
     #overlay {
         position: fixed; inset: 0; z-index: 1500; display: flex; align-items: center; justify-content: center;
         background: radial-gradient(circle at 50% 45%, rgba(11,15,24,.88), rgba(4,4,6,.98) 72%); backdrop-filter: blur(8px);
@@ -269,10 +276,7 @@ let walkCycle = 0, vy = 0, jumpY = 0, onGround = true, velX = 0, velZ = 0;
 let isReloading = false, reloadTimer = 0, isShopOpen = false;
 let enemyGroup = null, obstacles = [], lastFrame = performance.now();
 
-// 新增：切枪动画与挥刀动画
-let switchAnim = 0; 
-let attackAnim = 0;
-let switchCooldown = 0;
+let switchAnim = 0, attackAnim = 0, switchCooldown = 0;
 
 const WEAPONS = {
     ak47: { name: 'AK47', file: 'ak47.png', mag: 30, maxMag: 30, reserve: 90, maxReserve: 150, fireRate: 0.1, dmg: 25, auto: true, recoil: 0.015, spread: 0.02, reloadTime: 1.5, pos: [-0.58, -0.40, -0.85], scale: [1.15, 0.52], rot: 0.06 },
@@ -281,13 +285,11 @@ const WEAPONS = {
 };
 const WEAPON_ORDER = ['ak47', 'm82', 'knife'];
 
-// 键位配置
 let keyBinds = { forward: 'w', backward: 's', left: 'a', right: 'd', jump: ' ', sprint: 'shift', crouch: 'c', reload: 'r', shop: 'b', weapon1: '1', weapon2: '2', weapon3: '3' };
 try { const saved = JSON.parse(localStorage.getItem('dm_binds2')); if(saved) keyBinds = {...keyBinds, ...saved}; } catch(e) {}
 const keyStates = {};
 let isSettingKey = null;
 
-/* ==================== DOM ==================== */
 const crossEl = document.getElementById('crosshair');
 const hudEl = document.getElementById('hud');
 const shopEl = document.getElementById('shop-overlay');
@@ -351,48 +353,28 @@ function playSound(type) {
     osc.connect(g).connect(audioCtx.destination); osc.start(t); osc.stop(t+0.2);
 }
 
-/* ==================== 匕首 2D 贴图 ==================== */
+/* ==================== 匕首 ==================== */
 function makeKnifeCanvas() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 256;
     const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.lineJoin = 'round';
-    
-    // 刀柄
     const handleGrad = x.createLinearGradient(50, 0, 180, 0);
     handleGrad.addColorStop(0, '#111'); handleGrad.addColorStop(0.5, '#333'); handleGrad.addColorStop(1, '#0a0a0a');
-    x.fillStyle = handleGrad;
-    x.beginPath(); x.moveTo(50, 110); x.lineTo(180, 100); x.lineTo(190, 140); x.lineTo(60, 150); x.closePath(); x.fill();
-    
-    // 防滑纹
+    x.fillStyle = handleGrad; x.beginPath(); x.moveTo(50, 110); x.lineTo(180, 100); x.lineTo(190, 140); x.lineTo(60, 150); x.closePath(); x.fill();
     x.strokeStyle = '#555'; x.lineWidth = 2;
     for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(70 + i * 18, 112); x.lineTo(75 + i * 18, 145); x.stroke(); }
-
-    // 护手
-    x.fillStyle = '#222';
-    x.fillRect(180, 85, 15, 70);
-
-    // 刀身
+    x.fillStyle = '#222'; x.fillRect(180, 85, 15, 70);
     const bladeGrad = x.createLinearGradient(195, 0, 450, 0);
     bladeGrad.addColorStop(0, '#2a2e35'); bladeGrad.addColorStop(1, '#0f1012');
-    x.fillStyle = bladeGrad;
-    x.beginPath(); x.moveTo(195, 95); x.lineTo(400, 95); x.quadraticCurveTo(460, 110, 480, 120); x.quadraticCurveTo(430, 150, 360, 145); x.lineTo(195, 145); x.closePath(); x.fill();
-
-    // 能量刃口发光 (CODM 动能无限风格)
-    x.shadowColor = '#60a5fa'; x.shadowBlur = 15;
-    x.strokeStyle = '#93c5fd'; x.lineWidth = 4;
-    x.beginPath(); x.moveTo(200, 143); x.lineTo(360, 143); x.quadraticCurveTo(430, 148, 480, 120); x.stroke();
-    x.shadowBlur = 0;
-
-    // 刀身导流槽
+    x.fillStyle = bladeGrad; x.beginPath(); x.moveTo(195, 95); x.lineTo(400, 95); x.quadraticCurveTo(460, 110, 480, 120); x.quadraticCurveTo(430, 150, 360, 145); x.lineTo(195, 145); x.closePath(); x.fill();
+    x.shadowColor = '#60a5fa'; x.shadowBlur = 15; x.strokeStyle = '#93c5fd'; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(200, 143); x.lineTo(360, 143); x.quadraticCurveTo(430, 148, 480, 120); x.stroke(); x.shadowBlur = 0;
     x.strokeStyle = 'rgba(96,165,250,0.6)'; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(210, 110); x.lineTo(380, 110); x.stroke();
-    x.beginPath(); x.moveTo(210, 125); x.lineTo(330, 125); x.stroke();
-
+    x.beginPath(); x.moveTo(210, 110); x.lineTo(380, 110); x.stroke(); x.beginPath(); x.moveTo(210, 125); x.lineTo(330, 125); x.stroke();
     return c;
 }
 function makeKnifeTexture() {
     const tex = new THREE.CanvasTexture(makeKnifeCanvas());
-    tex.minFilter = THREE.LinearFilter;
-    return tex;
+    tex.minFilter = THREE.LinearFilter; return tex;
 }
 
 /* ==================== 初始化 ==================== */
@@ -411,28 +393,24 @@ function init() {
     window.addEventListener('wheel', onWheel, { passive: false });
     document.getElementById('start').addEventListener('click', startGame);
 
-    switchWeapon('ak47');
     animate();
     document.getElementById('loading').classList.add('done');
     document.getElementById('overlay').classList.remove('hidden');
 }
 
 /* ==================== 切枪逻辑 ==================== */
-function switchWeapon(type) {
-    if(!WEAPONS[type] || type === weaponType || switchCooldown > 0) return;
+function switchWeapon(type, force = false) {
+    if(!WEAPONS[type] || (type === weaponType && !force)) return;
     
-    // 中断换弹
     isReloading = false; reloadTimer = 0;
-    
     weaponType = type; 
     isScoped = false; 
     document.getElementById('scope-overlay').style.display = 'none';
     crossEl.style.opacity = 1;
     targetFov = 75;
 
-    // 触发切枪动画
     switchAnim = 1;
-    switchCooldown = 0.6; // 切枪硬直
+    switchCooldown = 0.4; 
     playSound('switch');
 
     if(weaponSprite) camera.remove(weaponSprite); 
@@ -443,22 +421,28 @@ function switchWeapon(type) {
         const tex = makeKnifeTexture();
         weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
         weaponSprite.scale.set(w.scale[0], w.scale[1], 1); 
-        weaponSprite.position.set(w.pos[0], w.pos[1] - 1, w.pos[2]); // 从下方切入
+        weaponSprite.position.set(w.pos[0], w.pos[1], w.pos[2]);
         weaponSprite.material.rotation = w.rot;
         weaponSprite.renderOrder = 999; 
         camera.add(weaponSprite);
     } else {
         const loader = new THREE.TextureLoader();
         loader.load(w.file, tex => {
+            if(!tex || !tex.image) return;
             const clean = document.createElement('canvas'); clean.width = tex.image.width; clean.height = tex.image.height;
             const cx = clean.getContext('2d'); cx.drawImage(tex.image, 0, 0); cx.clearRect(clean.width*0.7, clean.height*0.8, clean.width*0.3, clean.height*0.2);
             const cTex = new THREE.CanvasTexture(clean);
+            
+            // 如果此时已经切到了其他武器，直接丢弃
+            if(weaponType !== type) return;
+            
             weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: cTex, depthTest: false, transparent: true }));
             weaponSprite.scale.set(w.scale[0], w.scale[1], 1); 
-            weaponSprite.position.set(w.pos[0], w.pos[1] - 1, w.pos[2]); // 从下方切入
+            weaponSprite.position.set(w.pos[0], w.pos[1], w.pos[2]); 
             weaponSprite.material.rotation = w.rot;
             weaponSprite.renderOrder = 999; camera.add(weaponSprite);
-        }, undefined, () => { // 兜底
+        }, undefined, () => { 
+            if(weaponType !== type) return;
             weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x555555 }));
             weaponSprite.scale.set(w.scale[0], w.scale[1], 1); weaponSprite.position.set(w.pos[0], w.pos[1], w.pos[2]); camera.add(weaponSprite);
         });
@@ -468,11 +452,14 @@ function switchWeapon(type) {
 
 function updateAmmoUI() {
     const w = WEAPONS[weaponType];
-    if(weaponType === 'knife') { document.getElementById('ammoMag').textContent = '∞'; document.getElementById('ammoRes').textContent = ''; document.querySelector('.ammo-sep').style.display = 'none'; }
-    else { document.getElementById('ammoMag').textContent = w.mag; document.getElementById('ammoRes').textContent = w.reserve; document.querySelector('.ammo-sep').style.display = 'inline'; }
+    const magEl = document.getElementById('ammoMag');
+    const resEl = document.getElementById('ammoRes');
+    const sepEl = document.querySelector('.ammo-sep');
+    if(weaponType === 'knife') { magEl.textContent = '∞'; resEl.textContent = ''; sepEl.style.display = 'none'; }
+    else { magEl.textContent = w.mag; resEl.textContent = w.reserve; sepEl.style.display = 'inline'; }
 }
 
-/* ==================== 精美模型与动画 ==================== */
+/* ==================== 敌人与地图 ==================== */
 function buildEnemy() {
     const g = new THREE.Group();
     const skinMat = new THREE.MeshLambertMaterial({ color: 0xffdcc8 });
@@ -523,7 +510,6 @@ function flashEnemy() {
     }, 60);
 }
 
-/* ==================== 地图 ==================== */
 function buildMap() {
     obstacles.forEach(o => scene.remove(o.mesh)); obstacles = [];
     const mat = new THREE.MeshLambertMaterial({ color: 0x3a4050 });
@@ -590,7 +576,12 @@ function startGame() {
     initAudio(); document.getElementById('overlay').classList.add('hidden');
     isPlaying = true; hp = 100; armor = 0; maxArmor = 0; kills = 0; money = 0;
     for(let k in WEAPONS) { WEAPONS[k].mag = WEAPONS[k].maxMag; WEAPONS[k].reserve = WEAPONS[k].maxMag*3; }
-    weaponType = 'ak47'; switchCooldown = 0; switchWeapon('ak47'); updateHUD(); updateAmmoUI();
+    
+    weaponType = 'none'; // 重置，强制初始化
+    switchCooldown = 0; 
+    switchWeapon('ak47', true); 
+    
+    updateHUD(); updateAmmoUI();
     hudEl.style.opacity = 1; crossEl.style.opacity = 1;
     buildMap(); spawnEnemy(); camera.position.set(0, EYE_HEIGHT_STAND, 20);
     renderer.domElement.requestPointerLock();
@@ -630,14 +621,10 @@ function onDown(e) {
     if(!isLocked || !isPlaying || isShopOpen) return;
     if(e.button === 0) {
         const w = WEAPONS[weaponType];
-        
-        // 切枪硬直内无法开火
         if(switchCooldown > 0) return;
 
-        // 近战攻击
         if(weaponType === 'knife') {
-            attackAnim = 1; // 触发挥刀动画
-            playSound('slash');
+            attackAnim = 1; playSound('slash');
             isFiring = true; lastFire = performance.now(); shoot(); return;
         }
 
@@ -675,7 +662,6 @@ function shoot() {
     const w = WEAPONS[weaponType];
     if(weaponType !== 'knife') { w.mag--; updateAmmoUI(); playSound('shot'); recoilPitch += w.recoil; shakeAmount = 0.05; }
     
-    // 近战判定范围小
     let baseSpread = isCrouching ? 0.002 : (Math.hypot(velX, velZ) > 0.5 ? 0.04 : 0.015);
     let rx = (Math.random() - 0.5) * (w.spread + spreadValue);
     let ry = (Math.random() - 0.5) * (w.spread + spreadValue);
@@ -688,7 +674,6 @@ function shoot() {
     
     if(hits.length > 0) {
         let hitObj = hits[0].object;
-        // 近战超过3米无效
         if(weaponType === 'knife' && hits[0].distance > 3) return;
 
         let isEnemy = false;
@@ -723,7 +708,6 @@ function animate() {
     let now = performance.now(); let dt = (now - lastFrame) / 1000; lastFrame = now;
     if(dt > 0.05) dt = 0.05;
 
-    // 更新动画状态
     if(switchCooldown > 0) switchCooldown -= dt;
     if(switchAnim > 0) switchAnim -= dt * 4;
     if(attackAnim > 0) attackAnim -= dt * 5;
@@ -738,7 +722,7 @@ function animate() {
 
         isCrouching = keyStates.crouch && onGround;
         let speed = isCrouching ? PLAYER_CROUCH_SPEED : (keyStates.sprint ? PLAYER_SPRINT : PLAYER_SPEED);
-        if(weaponType === 'knife') speed *= 1.1; // 拿刀跑得快
+        if(weaponType === 'knife') speed *= 1.1;
         
         const targetX = wish.x * speed, targetZ = wish.z * speed;
         velX += (targetX - velX) * Math.min(1, 12 * dt); velZ += (targetZ - velZ) * Math.min(1, 12 * dt);
@@ -766,15 +750,13 @@ function animate() {
             }
         }
         
-        // 准心
         let baseSpr = isCrouching ? 2 : (Math.hypot(velX, velZ) > 0.5 ? 10 : 4);
-        if(weaponType === 'knife') baseSpr = 12; // 近战准心大一点
+        if(weaponType === 'knife') baseSpr = 12;
         spreadValue = Math.min(spreadValue + 0.02, 0.1);
         let g = baseSpr + spreadValue * 150;
         chT.style.transform = `translateY(${-g}px)`; chB.style.transform = `translateY(${g}px)`;
         chL.style.transform = `translateX(${-g}px)`; chR.style.transform = `translateX(${g}px)`;
 
-        // 敌人
         if(enemyGroup) {
             const e = enemyGroup; const dist = camera.position.distanceTo(e.position);
             e.lookAt(camera.position.x, e.position.y, camera.position.z);
@@ -794,31 +776,26 @@ function animate() {
         }
     }
 
-    // 武器动画 (切枪/换弹/开火/挥刀)
     if(weaponSprite) {
         const w = WEAPONS[weaponType];
         let posX = w.pos[0], posY = w.pos[1], posZ = w.pos[2], rotZ = w.rot;
 
-        // 呼吸摇摆
         posX += Math.sin(walkCycle) * 0.01;
         posY += Math.cos(walkCycle * 2) * 0.01;
 
-        // 换弹下沉
         if(isReloading) { posY -= 0.2; rotZ -= 0.5; }
 
-        // 切枪动画：从下方拔出，带旋转
         if(switchAnim > 0) {
             const ease = Math.sin(switchAnim * Math.PI); 
-            posY -= ease * 0.5;
-            rotZ -= ease * 0.8;
+            posY -= ease * 0.4;
+            rotZ -= ease * 0.6;
         }
 
-        // 挥刀动画 (刺击+旋转)
         if(weaponType === 'knife' && attackAnim > 0) {
             const p = Math.sin(attackAnim * Math.PI);
-            posZ -= p * 0.4;   // 向前刺
-            posX -= p * 0.3;   // 向左划
-            rotZ += p * 1.5;   // 旋转
+            posZ -= p * 0.4;
+            posX -= p * 0.3;
+            rotZ += p * 1.5;
         }
 
         weaponSprite.position.set(posX, posY, posZ);

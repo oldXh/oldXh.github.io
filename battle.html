@@ -356,6 +356,345 @@ window.onload = () => {
     }
 };
 
+/* ==================== 3D 小手枪（参考 CS2 G17 轮廓，纯原创建模） ====================
+   作用：AK47 的 ak47.png 没加载出来时，用它顶上，保证手里永远有枪。
+   - 完整层级：枪身组 → 滑套（可后坐/退膛）→ 枪管 → 抛壳窗 → 弹匣 → 握把 → 扳机 → 照门准星
+   - 动画状态机：开火后坐 / 抛壳 / 最后一发退膛空仓挂机 / 待机呼吸
+   - 无换弹逻辑，纯表现层
+=================================================================================== */
+const PISTOL_POS = [-0.42, -0.32, -0.72];
+const PISTOL_FLASH = '30% 70%';
+
+function pistolMat(color, opts = {}) {
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness: opts.rough !== undefined ? opts.rough : 0.45,
+        metalness: opts.metal !== undefined ? opts.metal : 0.75,
+        flatShading: !!opts.flat
+    });
+}
+
+/* 材质库：滑套/枪管偏钢，底把偏聚合物 */
+const PM = {
+    steel:   pistolMat(0x2b2d33, { rough: 0.32, metal: 0.9 }),
+    steelDk: pistolMat(0x16181d, { rough: 0.4,  metal: 0.85 }),
+    frame:   pistolMat(0x1d1f26, { rough: 0.72, metal: 0.18 }),
+    grip:    pistolMat(0x121319, { rough: 0.85, metal: 0.08 }),
+    brass:   pistolMat(0xd9a227, { rough: 0.28, metal: 0.95 }),
+    dot:     new THREE.MeshBasicMaterial({ color: 0x8fd0ff }),
+    muzzle:  new THREE.MeshBasicMaterial({ color: 0xffd27a })
+};
+
+function box(w, h, d, mat) {
+    return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+}
+
+/* 构建整枪，返回 { root, parts } */
+function buildPistolModel() {
+    const root = new THREE.Group();
+    const parts = {};
+
+    /* ---------- 底把 / 聚合物框架（固定不动） ---------- */
+    const frame = new THREE.Group();
+    frame.name = 'frame';
+    root.add(frame);
+    parts.frame = frame;
+
+    // 底把主体
+    const body = box(0.17, 0.16, 0.52, PM.frame);
+    body.position.set(0, -0.10, 0.02);
+    frame.add(body);
+
+    // 握把（向后下倾斜，G17 的经典握把角）
+    const grip = box(0.185, 0.34, 0.21, PM.grip);
+    grip.position.set(0, -0.29, 0.20);
+    grip.rotation.x = -0.30;
+    frame.add(grip);
+    parts.grip = grip;
+
+    // 握把防滑纹
+    for (let i = 0; i < 6; i++) {
+        const ridge = box(0.188, 0.012, 0.20, PM.steelDk);
+        ridge.position.set(0, -0.16 - i * 0.042, 0.155 + i * 0.012);
+        ridge.rotation.x = -0.30;
+        frame.add(ridge);
+    }
+
+    // 扳机护圈
+    const guard = box(0.14, 0.015, 0.15, PM.frame);
+    guard.position.set(0, -0.185, -0.10);
+    frame.add(guard);
+    const gL = box(0.015, 0.075, 0.015, PM.frame); gL.position.set(-0.065, -0.155, -0.165); frame.add(gL);
+    const gR = box(0.015, 0.075, 0.015, PM.frame); gR.position.set( 0.065, -0.155, -0.165); frame.add(gR);
+
+    // 扳机
+    const trigger = box(0.028, 0.075, 0.018, PM.steelDk);
+    trigger.position.set(0, -0.155, -0.115);
+    trigger.rotation.x = 0.25;
+    frame.add(trigger);
+    parts.trigger = trigger;
+
+    // 弹匣（可拆卸感，底部喇叭口）
+    const mag = new THREE.Group();
+    const magBody = box(0.145, 0.26, 0.185, PM.grip);
+    magBody.position.set(0, -0.13, 0.205);
+    magBody.rotation.x = -0.30;
+    mag.add(magBody);
+    const magBase = box(0.165, 0.035, 0.205, PM.frame);
+    magBase.position.set(0, -0.28, 0.235);
+    magBase.rotation.x = -0.30;
+    mag.add(magBase);
+    parts.mag = mag;
+    frame.add(mag);
+
+    /* ---------- 滑套组（开火时整体后坐 / 退膛时拉开） ---------- */
+    const slide = new THREE.Group();
+    slide.name = 'slide';
+    root.add(slide);
+    parts.slide = slide;
+
+    // 滑套主体
+    const sBody = box(0.175, 0.155, 0.74, PM.steel);
+    sBody.position.set(0, 0.02, -0.14);
+    slide.add(sBody);
+
+    // 滑套前斜面（收窄，做出 G17 的楔形枪口）
+    const sNose = box(0.165, 0.125, 0.10, PM.steel);
+    sNose.position.set(0, -0.005, -0.525);
+    slide.add(sNose);
+
+    // 滑套两侧防滑齿
+    for (let i = 0; i < 14; i++) {
+        const sL = box(0.012, 0.10, 0.012, PM.steelDk);
+        sL.position.set(-0.092, 0.06, 0.16 - i * 0.038);
+        slide.add(sL);
+        const sR = box(0.012, 0.10, 0.012, PM.steelDk);
+        sR.position.set(0.092, 0.06, 0.16 - i * 0.038);
+        slide.add(sR);
+    }
+
+    // 抛壳窗（右侧开孔，用暗面表现凹陷）
+    const port = box(0.05, 0.072, 0.135, PM.steelDk);
+    port.position.set(0.088, 0.045, 0.02);
+    slide.add(port);
+    parts.ejectPort = port;
+
+    // 枪管（在滑套内，前端露出）
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.52, 16), PM.steelDk);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0, -0.005, -0.36);
+    slide.add(barrel);
+    parts.barrel = barrel;
+
+    // 枪口端面 + 膛口亮点（开火时发光）
+    const muzzleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.02, 16), PM.steel);
+    muzzleCap.rotation.x = Math.PI / 2;
+    muzzleCap.position.set(0, -0.005, -0.60);
+    slide.add(muzzleCap);
+    const muzzleGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12), PM.muzzle);
+    muzzleGlow.rotation.x = Math.PI / 2;
+    muzzleGlow.position.set(0, -0.005, -0.612);
+    muzzleGlow.visible = false;
+    slide.add(muzzleGlow);
+    parts.muzzleGlow = muzzleGlow;
+
+    // 照门 + 准星
+    const rear = box(0.10, 0.032, 0.032, PM.steelDk);
+    rear.position.set(0, 0.105, 0.20);
+    slide.add(rear);
+    const front = box(0.028, 0.038, 0.022, PM.steelDk);
+    front.position.set(0, 0.098, -0.475);
+    slide.add(front);
+    const fDot = box(0.012, 0.012, 0.012, PM.dot);
+    fDot.position.set(0, 0.098, -0.488);
+    slide.add(fDot);
+    parts.frontDot = fDot;
+
+    // 枪口火焰（生成在枪口前方，挂 slide 上跟着动）
+    const flash = new THREE.Group();
+    const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9 }));
+    f1.scale.set(1, 0.65, 1.5);
+    const f2 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff4c2, transparent: true, opacity: 0.95 }));
+    f2.scale.set(1, 1, 1.8);
+    flash.add(f1, f2);
+    flash.position.set(0, -0.005, -0.66);
+    flash.visible = false;
+    slide.add(flash);
+    parts.flash = flash;
+
+    /* ---------- 弹壳（抛壳动画用，平时隐藏） ---------- */
+    const shell = new THREE.Group();
+    const brass = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.072, 12), PM.brass);
+    brass.rotation.z = Math.PI / 2;
+    const primer = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.008, 12), PM.steelDk);
+    primer.rotation.z = Math.PI / 2;
+    primer.position.x = -0.038;
+    shell.add(brass, primer);
+    shell.visible = false;
+    root.add(shell);
+    parts.shell = shell;
+
+    /* 整体缩放/朝向：让它和 AK47 贴图枪在屏幕上占差不多的体量 */
+    root.scale.setScalar(1.0);
+    root.rotation.set(0.04, 0.10, -0.02);
+
+    return { root, parts };
+}
+
+/* 退膛演示：手枪无换弹/弹匣概念，改为连打若干发后自动做一次滑套后拉→抛壳→复进，纯表现 */
+let pistolShotCount = 0;
+function onPistolCycle() {
+    if (!isPistolWeapon()) return;
+    pistolShotCount++;
+    if (pistolShotCount >= 14) {          // 约一梭子，触发一次退膛
+        pistolShotCount = 0;
+        setTimeout(pistolSlideRelease, 260);
+    }
+}
+
+/* 手枪动画状态（纯表现，不影响任何战斗数值） */
+let pistolRig = null;
+const pistolAnim = {
+    slideBack: 0,     // 滑套后坐量 0~1
+    slideVel: 0,
+    targetBack: 0,
+    trigPull: 0,
+    shellT: 999,      // 弹壳飞行计时，>=1 表示闲置
+    shellSpin: new THREE.Vector3(),
+    shellVel: new THREE.Vector3(),
+    emptyCharging: false, // 退膛（空仓挂机释放）进行中
+    emptyHold: false,     // 空仓挂机保持（滑套锁在后方）
+    bobT: 0
+};
+
+function ensurePistolRig() {
+    if (pistolRig) return pistolRig;
+    pistolRig = buildPistolModel();
+    pistolRig.parts.shell.visible = false;
+    return pistolRig;
+}
+
+/* 触发一次开火动画：后坐 + 抛壳 */
+function pistolFireAnim() {
+    if (!pistolRig) return;
+    const A = pistolAnim;
+    A.slideVel = 5.2;            // 滑套后坐冲量
+    A.trigPull = 1;              // 扣扳机
+    A.shellT = 0;                // 开始抛壳
+    A.emptyHold = false;
+
+    // 弹壳从抛壳窗飞出，初速向右上后
+    const sh = pistolRig.parts.shell;
+    sh.visible = true;
+    sh.position.set(0.10, 0.055, 0.02);
+    A.shellVel.set(2.4 + Math.random() * 0.6, 2.6 + Math.random() * 0.5, 0.9 + Math.random() * 0.5);
+    A.shellSpin.set(
+        (Math.random() - 0.5) * 18,
+        (Math.random() - 0.5) * 18,
+        (Math.random() - 0.5) * 22
+    );
+
+    // 枪口闪光
+    pistolRig.parts.muzzleGlow.visible = true;
+    pistolRig.parts.flash.visible = true;
+    pistolRig.parts.flash.rotation.z = Math.random() * Math.PI;
+    pistolRig.parts.flash.scale.setScalar(0.85 + Math.random() * 0.35);
+}
+
+/* 退膛：拉开滑套 → 停顿 → 释放，模拟最后一发打空后挂机释放 */
+function pistolSlideRelease() {
+    const A = pistolAnim;
+    A.emptyCharging = true;
+    A.slideVel = 6.4;
+    A.emptyHold = true;
+    // 退膛也会抛出一发
+    pistolFireAnim();
+    A.shellVel.set(2.0, 3.0, 0.7);
+}
+
+/* 每帧推进手枪动画 */
+function updatePistolAnim(dt) {
+    if (!pistolRig || !weaponMesh) return;
+    const A = pistolAnim;
+    const P = pistolRig.parts;
+
+    // 滑套：弹簧阻尼回归，后坐后自动复进
+    A.slideVel += (A.targetBack - A.slideBack) * 90 * dt;
+    A.slideVel *= Math.exp(-13 * dt);
+    A.slideBack += A.slideVel * dt;
+    A.slideBack = Math.max(0, Math.min(1, A.slideBack));
+    if (A.slideBack < 0.002 && A.slideVel < 0.05) {
+        A.slideBack = 0; A.slideVel = 0;
+        if (A.emptyCharging) { A.emptyCharging = false; A.emptyHold = false; }
+    }
+    // 空仓挂机：退膛后短暂锁在后方
+    if (A.emptyHold && A.slideBack > 0.85) A.slideVel = 0;
+
+    // 应用到滑套组（向后 = +Z）
+    P.slide.position.z = A.slideBack * 0.115;
+
+    // 扳机回位
+    A.trigPull = Math.max(0, A.trigPull - dt * 7);
+    P.trigger.rotation.x = 0.25 - A.trigPull * 0.42;
+
+    // 弹壳抛物线 + 翻滚
+    if (A.shellT < 1) {
+        A.shellT += dt * 1.35;
+        const sh = P.shell;
+        A.shellVel.y -= 9.0 * dt;                 // 重力
+        sh.position.x += A.shellVel.x * dt;
+        sh.position.y += A.shellVel.y * dt;
+        sh.position.z += A.shellVel.z * dt;
+        sh.rotation.x += A.shellSpin.x * dt;
+        sh.rotation.y += A.shellSpin.y * dt;
+        sh.rotation.z += A.shellSpin.z * dt;
+        if (A.shellT >= 1 || sh.position.y < -0.4) sh.visible = false;
+    }
+
+    // 枪口闪光熄灭
+    if (P.muzzleGlow.visible) {
+        P.muzzleGlow.visible = false;
+        P.flash.visible = false;
+    }
+
+    // 待机呼吸（轻微上下浮动，让手里有"重量感"）
+    A.bobT += dt;
+    const bobY = Math.sin(A.bobT * 1.7) * 0.0035;
+    const bobX = Math.cos(A.bobT * 1.15) * 0.0025;
+    weaponMesh.position.y = PISTOL_POS[1] + bobY - A.slideBack * 0.012;
+    weaponMesh.position.x = PISTOL_POS[0] + bobX;
+    // 开火时枪口上跳（纯表现）
+    weaponMesh.rotation.x = A.slideBack * 0.22 + (A.shellT < 0.35 ? (0.35 - A.shellT) * 0.12 : 0);
+    weaponMesh.rotation.z = -0.02 - A.slideBack * 0.05;
+}
+
+/* ==================== 手枪挂接适配层（battle 版：挂在 weaponMesh 上） ==================== */
+
+/* 挂载 3D 手枪，作为 ak47.png 缺失时的兜底武器 */
+function createPistolMesh() {
+    if (isPistolWeapon()) return;
+    if (weaponMesh) { camera.remove(weaponMesh); weaponMesh = null; }
+
+    const rig = ensurePistolRig();
+    weaponMesh = rig.root;
+    weaponMesh.userData = { isPistol: true };
+    weaponMesh.position.set(PISTOL_POS[0], PISTOL_POS[1], PISTOL_POS[2]);
+    weaponMesh.renderOrder = 999;
+    camera.add(weaponMesh);
+    Object.assign(pistolAnim, { slideBack: 0, slideVel: 0, targetBack: 0, trigPull: 0, shellT: 999, emptyCharging: false, emptyHold: false, bobT: 0 });
+    if (rig.parts.shell) rig.parts.shell.visible = false;
+}
+
+/* 当前手里是不是 3D 手枪 */
+function isPistolWeapon() {
+    return !!(weaponMesh && weaponMesh.userData && weaponMesh.userData.isPistol);
+}
+
+/* loadWeapon 里的兜底入口 */
+function spawnPistol() {
+    createPistolMesh();
+}
+
 // ================= 武器系统 =================
 // 贴图缓存：ak47.png 只加载一次，保证一直是贴图样式而不是建模
 const texCache = {};
@@ -392,29 +731,25 @@ function loadWeapon(type) {
             return;
         }
 
-        // 先放一个透明占位，图片到了立刻换成贴图，避免出现建模
-        weaponMesh = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true, opacity: 0 }));
-        weaponMesh.scale.set(w.scale[0], w.scale[1], 1);
-        weaponMesh.position.set(w.pos[0], w.pos[1], w.pos[2]);
-        camera.add(weaponMesh);
+        // 先挂 3D 模型手枪兜底：手里永远有枪，ak47.png 到了再换成贴图
+        spawnPistol();
 
         new THREE.TextureLoader().load(w.file, tex => {
             tex.minFilter = THREE.LinearFilter;
             texCache[type] = tex;
             if(weaponType !== type) return;
+            // 贴图到位：撤掉手枪，换成 AK47 贴图枪
             camera.remove(weaponMesh);
             weaponMesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
             weaponMesh.scale.set(w.scale[0], w.scale[1], 1);
             weaponMesh.position.set(w.pos[0], w.pos[1], w.pos[2]);
             weaponMesh.renderOrder = 999;
             camera.add(weaponMesh);
+            gunRecoil = 0;
         }, undefined, () => {
-            // 图片缺失才兜底成灰色方块，提示资源没找到
+            // 贴图缺失：保留 3D 手枪继续玩，功能不受影响
             if(weaponType !== type) return;
-            weaponMesh.material.map = null;
-            weaponMesh.material.opacity = 1;
-            weaponMesh.material.color = new THREE.Color(0x555555);
-            console.warn('武器贴图未找到：' + w.file + '，请确认和 battle.html 在同一目录');
+            console.warn('武器贴图未找到：' + w.file + '，已使用 3D 模型手枪代替（功能不受影响）');
         });
     }
     gunRecoil = 0;
@@ -574,6 +909,9 @@ function shoot() {
     shake = 0.04;
     gunRecoil = w.kick;
     lastFireTime = performance.now();
+
+    /* 3D 手枪兜底时：触发滑套后坐 + 抛壳，连打够数自动退膛一次 */
+    if(isPistolWeapon()) { pistolFireAnim(); onPistolCycle(); }
     
     // 射线
     raycaster.setFromCamera({ x: 0, y: 0 }, camera);
@@ -728,8 +1066,10 @@ function animate() {
     const px = camera.position.x, py = camera.position.y;
     camera.position.x += sx; camera.position.y += sy;
 
-    // 枪模姿态：待机摆动 + 切枪/换弹下沉 + 每发后坐上跳回正
-    if(weaponMesh) {
+    // 3D 手枪兜底：走自己的动画（滑套/抛壳/退膛/待机呼吸），不套用贴图枪姿态
+    if(isPistolWeapon()) {
+        updatePistolAnim(dt);
+    } else if(weaponMesh) {
         const w = WEAPONS[weaponType];
         const isSprite = weaponMesh.isSprite === true;
         let targetY = w.pos[1];

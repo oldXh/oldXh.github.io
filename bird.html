@@ -1393,17 +1393,22 @@ function animate() {
 }
 
 /* ============================================================
-   启动链路 v3
-   ① loadEngine() —— 按顺序尝试本地 + 多个 CDN，哪个成功用哪个
-   ② 引擎就位 → 画一帧 "ENGINE READY" → 再 init()
-   ③ 全部源都失败 → 明确报错 + 给出本地化指引，绝不无限转圈
+   启动链路 v4  —— 修复"永远卡在 BOOTING"
+   ------------------------------------------------------------
+   v3 的死锁原因：loadEngine 里 `if (window.THREE || !err) done(null)`
+   只要任何一个源 onload（哪怕返回的是 404 页面 / 被代理拦截的 HTML），
+   第三方脚本执行完但没定义 THREE，就会走 done(null) →
+   bootSequence 里 `if (!window.THREE && err)` 因为 err 是 null 判定不成立
+   → 既不报错也不 init，永远停在 BOOTING。
+   v4 改为：必须 window.THREE 存在才算成功，否则继续试下一个源；
+   所有源失败才报错。另加 12s 总看门狗兜底，任何意外都不会静默卡住。
    ============================================================ */
 
-/* ---- ① 多源顺序加载引擎 ---- */
+/* ---- ① 多源顺序加载引擎（严格判定 THREE 是否真的存在） ---- */
 function loadEngine(list, idx, done) {
     idx = idx || 0;
     if (window.THREE) { done(null); return; }
-    if (idx >= list.length) { done(new Error('全部源均加载失败')); return; }
+    if (idx >= list.length) { done(new Error('全部 ' + list.length + ' 个引擎源均加载失败')); return; }
 
     var src = list[idx];
     var sc  = document.createElement('script');
@@ -1411,48 +1416,47 @@ function loadEngine(list, idx, done) {
     sc.async = true;
 
     var settled = false;
-    var finish = function (err) {
+    var finish = function () {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
         sc.onload = sc.onerror = null;
-        if (window.THREE || !err) { done(null); }        // 拿到了就结束
-        else { loadEngine(list, idx + 1, done); }         // 否则试下一个源
+        // 关键修复：只有 THREE 真的存在才算成功；否则继续下一个源
+        if (window.THREE && window.THREE.WebGLRenderer) { done(null); }
+        else { loadEngine(list, idx + 1, done); }
     };
 
-    // 单个源最多等 6 秒，超时换下一个
-    var timer = setTimeout(function () { finish(new Error('timeout: ' + src)); }, 6000);
-
-    sc.onload  = function () { finish(null); };
-    sc.onerror = function () { finish(new Error('error: ' + src)); };
+    // 单个源最多等 5 秒，超时/失败都换下一个源
+    var timer = setTimeout(finish, 5000);
+    sc.onload  = finish;
+    sc.onerror = finish;
     document.head.appendChild(sc);
 }
 
-/* ---- ③ 报错显示 ---- */
+/* ---- ② 报错显示 ---- */
 function bootFail(msg) {
     var statusEl = document.getElementById('loadStatus');
     var logEl    = document.getElementById('ldLog');
     var pctEl    = document.getElementById('loadPct');
-    var bar      = document.querySelector('.ld-bar-fill') || document.querySelector('[class*=loadBarInner]');
     if (pctEl) pctEl.textContent = '!!';
     if (statusEl) { statusEl.textContent = 'ENGINE LOAD FAILED'; statusEl.classList.add('err'); }
     if (logEl) {
         logEl.innerHTML = msg +
-            '<br><br>解决办法：把 three.min.js 下载到 bird.html 同目录，' +
-            '<br>它会自动优先使用本地文件（列表第 ① 项）。' +
-            '<br>另外请用 Live Server 或 http 服务打开，不要用 file:// 双击。';
+            '<br><br>排查三步：' +
+            '<br>1. 把 three.min.js（r128）放到 bird.html 同目录，会自动优先使用' +
+            '<br>2. 用 Live Server 或 http 服务打开，不要 file:// 双击' +
+            '<br>3. 按 F12 → Network 看 three.min.js 的状态码是不是 200';
         logEl.style.color = '#ff7777';
     }
-    if (bar) { bar.style.animation = 'none'; bar.style.opacity = '0.3'; }
     console.error('[BOOT]', msg);
 }
 
-/* ---- 主流程 ---- */
+/* ---- ③ 主流程 ---- */
 (function bootSequence() {
     var statusEl = document.getElementById('loadStatus');
     var logEl    = document.getElementById('ldLog');
     var pctEl    = document.getElementById('loadPct');
-    var pct = 0;
+    var pct = 0, done = false;
 
     // 进度数字缓慢爬升，纯视觉反馈（不等到 100，等引擎真正就位）
     var tick = setInterval(function () {
@@ -1461,15 +1465,19 @@ function bootFail(msg) {
         if (logEl && pct > 45) logEl.textContent = 'FETCHING ENGINE · TRYING MIRRORS';
     }, 130);
 
-    loadEngine(window.THREE_CDN_LIST || [], 0, function (err) {
+    // 总看门狗：12 秒内无论发生什么，都必须给出结果，绝不静默卡住
+    var watchdog = setTimeout(function () {
+        if (done) return;
+        done = true;
         clearInterval(tick);
+        if (window.THREE && window.THREE.WebGLRenderer) { launch(); }
+        else { bootFail('引擎加载超时（12s）· 网络或 CDN 不可达'); }
+    }, 12000);
 
-        // 兜底：即便上面判定失败，也再确认一次全局里有没有 THREE
-        if (!window.THREE && err) { bootFail(err.message); return; }
+    function launch() {
         if (pctEl) pctEl.textContent = '100';
         if (statusEl) statusEl.textContent = 'ENGINE READY · BUILDING SCENE';
         if (logEl) logEl.textContent = 'COMPILING SHADERS · BUILDING RIG';
-
         // 先把这句状态画到屏幕上，再去干建场景的重活
         requestAnimationFrame(function () {
             try {
@@ -1481,7 +1489,6 @@ function bootFail(msg) {
                 bootFail('INIT FAILED · ' + e.message);
                 return;
             }
-            // 场景建好后交给文件里已有的淡出逻辑
             if (typeof finishLoading === 'function') finishLoading();
             else {
                 var ld = document.getElementById('loading') || document.getElementById('loader');
@@ -1489,6 +1496,15 @@ function bootFail(msg) {
                           setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 480); }
             }
         });
+    }
+
+    loadEngine(window.THREE_CDN_LIST || [], 0, function (err) {
+        if (done) return;
+        clearInterval(tick);
+        if (window.THREE && window.THREE.WebGLRenderer) { done = true; clearTimeout(watchdog); launch(); return; }
+        if (err) { done = true; clearTimeout(watchdog); bootFail(err.message); return; }
+        // 理论到不了这里，真到了也让它报错而不是卡住
+        done = true; clearTimeout(watchdog); bootFail('引擎未定义 · 未知原因');
     });
 })();
 </script>

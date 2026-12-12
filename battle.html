@@ -1207,6 +1207,85 @@ const TEX = (function () {
 })();
 
 /* 创建一个精细人形，返回 { group, parts, anim } */
+/* ===== 紧凑工具：材质/纹理/几何体缓存 ===== */
+const CACHE = new Map();
+const TCACHE = new Map();
+function mat(o) {
+    const k = JSON.stringify(o);
+    if (CACHE.has(k)) return CACHE.get(k);
+    const m = new THREE.MeshStandardMaterial(o);
+    CACHE.set(k, m); return m;
+}
+// 程序化 canvas 纹理（带缓存，相同 key 只生成一次）
+function tex(key, w, h, draw, rep) {
+    if (TCACHE.has(key)) return TCACHE.get(key);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (rep) t.repeat.set(rep, rep);
+    t.anisotropy = 4;
+    TCACHE.set(key, t); return t;
+}
+// 一次性生成环境贴图（深空渐变 + 顶部暖光斑），激活胶衣高光
+function buildEnv(renderer) {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+    const x = cv.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#2a3346'); g.addColorStop(.45, '#4a5568');
+    g.addColorStop(.55, '#2a2f3a'); g.addColorStop(1, '#0d1014');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+    [[130, 46, 46], [300, 34, 40], [420, 58, 34]].forEach(([cx, cy, r]) => {
+        const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+        rg.addColorStop(0, 'rgba(255,190,120,.95)'); rg.addColorStop(1, 'rgba(255,190,120,0)');
+        x.fillStyle = rg; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+    });
+    const pm = new THREE.PMREMGenerator(renderer);
+    const t = pm.fromCubicTexture ? null : pm.fromCanvas(cv);
+    pm.dispose();
+    return t.texture;
+}
+
+/* ===== AI 感知与开火（修复：原版 aimWarn 刚赋值就判 <=0，永远打不响） ===== */
+const _aiO = new THREE.Vector3(), _aiT = new THREE.Vector3(), _aiD = new THREE.Vector3();
+let _aiRay = null;
+
+// 掩体 mesh 列表（惰性缓存，避免每帧 map）
+let _coverCache = null, _coverLen = -1;
+function COVER_MESHES() {
+    if (!obstacles) return [];
+    if (_coverLen !== obstacles.length) { _coverCache = obstacles.map(o => o.mesh); _coverLen = obstacles.length; }
+    return _coverCache;
+}
+
+function aiLOS(e, tp) {
+    _aiO.copy(e.group.position); _aiO.y += 1.45;
+    _aiT.copy(tp); _aiT.y += 1.30;
+    _aiD.copy(_aiT).sub(_aiO);
+    const d = _aiD.length();
+    if (d < 0.6) return true;
+    _aiD.normalize();
+    if (!_aiRay) _aiRay = new THREE.Raycaster();
+    _aiRay.set(_aiO, _aiD);
+    _aiRay.near = 0.25;
+    _aiRay.far = d - 0.75;            // 留余量，避免命中目标本体造成误判遮挡
+    return _aiRay.intersectObjects(COVER_MESHES(), false).length === 0;
+}
+function aiTryFire(e, tp, d) {
+    if (e.fireCD > 0 || d > 30) return;
+    if (e.aimWarn > 0) {             // 预警结束才真正开火
+        if (aiLOS(e, tp)) {
+            e.fireCD = e.stat.rate / 1000 * (0.85 + Math.random() * 0.3);
+            e.aimWarn = 0;
+            aiShoot(e, _aiT.set(tp.x, 1.45 + (Math.random() < .22 ? .35 : 0), tp.z));
+        } else e.aimWarn = 0;
+        return;
+    }
+    e.aimWarn = 0.35;                // 先抬枪，给玩家反应窗口
+    e.fireCD = 0.12;
+}
+
+
 function createHumanoid(tint) {
     const g = new THREE.Group();
     const parts = [];
@@ -1757,16 +1836,7 @@ function updateAI(dt) {
             // 开火（含抬枪预警：预警期内不子弹，只转枪口）
             e.fireCD -= dt;
             if (e.fireCD <= 0 && d < 30) {
-                e.aimWarn = 0.35;                     // 抬枪预警，玩家有反应窗口
-                e.fireCD = e.stat.rate / 1000 * (0.85 + Math.random() * 0.3);
-                // 视线遮挡检测
-                const ray = new THREE.Raycaster(
-                    g.position.clone().setY(1.45),
-                    new THREE.Vector3().subVectors(tp.clone().setY(1.45), g.position.clone().setY(1.45)).normalize(),
-                    0, d
-                );
-                const blocked = ray.intersectObjects(obstacles.map(o => o.mesh)).length > 0;
-                if (!blocked && e.aimWarn <= 0) aiShoot(e, tp.clone().setY(1.45 + (Math.random() < 0.22 ? 0.35 : 0)));
+                aiTryFire(e, tp, d);   // 修复：抬枪预警 → 视线判定 → 开火
             }
         } else {
             // 巡逻游走

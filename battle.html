@@ -1552,14 +1552,41 @@ function _addAI() {
     const human = createHumanoid(0xd94f28);   // 1v1：统一明日香 plugsuit 配色
     scene.add(human.group);
 
-    // 出生点：避开玩家出生区
+    // ---- 出生点：环形候选点，必须离玩家 ≥9m 且不卡进掩体 ----
+    const px = camera.position.x, pz = camera.position.z;
     let x = 0, z = 0, ok = false;
-    for (let i = 0; i < 24 && !ok; i++) {
-        x = (Math.random() - 0.5) * 70;
-        z = (Math.random() - 0.5) * 70;
-        ok = (Math.hypot(x, z) > 12);
+    for (let i = 0; i < 40 && !ok; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 9 + Math.random() * 22;          // 9 ~ 31 米
+        x = px + Math.cos(ang) * dist;
+        z = pz + Math.sin(ang) * dist;
+        // 边界约束
+        x = Math.max(-34, Math.min(34, x));
+        z = Math.max(-34, Math.min(34, z));
+        ok = (Math.hypot(x - px, z - pz) > 9) && !isInsideCover(x, z);
     }
     human.group.position.set(x, 0, z);
+    // 入场：从半透明淡入，避免凭空弹出
+    human.group.scale.setScalar(0.001);
+    human.group.userData.spawnT = 0;
+
+    // ---- 头顶血条（受伤后 2.2 秒显示，平时隐藏）----
+    const barW = 0.62;
+    const barBg = new THREE.Mesh(
+        new THREE.PlaneGeometry(barW, 0.055),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45, depthTest: false })
+    );
+    const barFg = new THREE.Mesh(
+        new THREE.PlaneGeometry(barW, 0.04),
+        new THREE.MeshBasicMaterial({ color: 0xff5533, transparent: true, opacity: 0.95, depthTest: false })
+    );
+    barFg.position.z = 0.002;
+    const barGrp = new THREE.Group();
+    barGrp.add(barBg); barGrp.add(barFg);
+    barGrp.position.set(0, 2.28, 0);
+    barGrp.renderOrder = 998;
+    barBg.renderOrder = 998; barFg.renderOrder = 999;
+    human.group.add(barGrp);
 
     const e = {
         group: human.group,
@@ -1568,20 +1595,37 @@ function _addAI() {
         team, lv, stat,
         hp: stat.hp, maxHp: stat.hp,
         name: AI_NAMES[(Math.random() * AI_NAMES.length) | 0],
-        fireCD: Math.random() * 0.8,
+        fireCD: Math.random() * 0.8 + 0.35,   // 出生有抬枪预警期
         think: Math.random() * 0.4,
         target: null,
-        face: new THREE.Vector3(x, 0, z - 1),
+        face: new THREE.Vector3(px, 0, pz),
         walk: Math.random() * 6.28,
         dead: false,
-        respawn: 0
+        respawn: 0,
+        // 品质相关字段
+        barGrp, barFg, barW,
+        barShow: 0,          // 血条显示剩余时间
+        aimWarn: 0,          // 抬枪预警计时
+        fallT: 0,            // 倒地动画进度
+        strafe: Math.random() < 0.5 ? 1 : -1,
+        strafeT: 0
     };
     ENEMIES.push(e);
     return e;
 }
 
+// 判断某点是否落在掩体内部（出生点避让用）
+function isInsideCover(x, z) {
+    for (const o of obstacles) {
+        const pad = 0.55;
+        if (Math.abs(x - o.x) < o.w / 2 + pad && Math.abs(z - o.z) < o.d / 2 + pad) return true;
+    }
+    return false;
+}
+
 function aiDamage(e, dmg, fromPos, headshot) {
     if (e.dead) return;
+    e.barShow = 2.2;        // 受伤后头顶血条亮起 2.2 秒
     e.hp -= dmg * (headshot ? 2.0 : 1);
     flashOne(e);
     // 击退
@@ -1593,8 +1637,9 @@ function aiDamage(e, dmg, fromPos, headshot) {
     if (e.hp <= 0) {
         e.dead = true;
         e.respawn = 4.5;
-        e.group.rotation.z = Math.PI / 2 * 0.94;   // 倒地
-        e.group.position.y = 0.02;
+        e.fallT = 0;                                // 交给主循环播 0.5s 下坠倒地
+        e.barShow = 0;
+        if (e.barGrp) e.barGrp.visible = false;
         return true;
     }
     return false;
@@ -1642,7 +1687,41 @@ function updateAI(dt) {
 
     for (const e of ENEMIES) {
         // 复活
-        if (e.dead) continue;   // 1v1：倒下的对手直接移除，由计时器刷新下一个
+        if (e.dead) {
+            // 下坠倒地动画（0.5s）
+            if (e.fallT < 1) {
+                e.fallT = Math.min(1, e.fallT + dt * 2.0);
+                const t = e.fallT;
+                e.group.rotation.z = Math.PI / 2 * 0.94 * t;
+                e.group.position.y = 0.02 * t;
+            }
+            continue;   // 1v1：倒下的对手直接移除，由计时器刷新下一个
+        }
+
+        // 抬枪预警衰减
+        if (e.aimWarn > 0) e.aimWarn -= dt;
+
+        // 入场缩放（0.45s 从 0 长到 1，避免凭空弹出）
+        if (e.group.scale.x < 1) {
+            e.group.userData.spawnT = Math.min(1, (e.group.userData.spawnT || 0) + dt * 2.2);
+            const s = Math.max(0.001, e.group.userData.spawnT);
+            e.group.scale.setScalar(s);
+        }
+
+        // 头顶血条：受伤后亮起，2.2 秒后淡出，并始终面向相机
+        if (e.barGrp) {
+            if (e.barShow > 0) {
+                e.barShow -= dt;
+                e.barGrp.visible = true;
+                const ratio = e.hp / e.maxHp;
+                e.barFg.material.color.setHex(ratio > 0.5 ? 0x55dd66 : (ratio > 0.25 ? 0xffaa33 : 0xff3322));
+                e.barFg.scale.x = Math.max(0.001, ratio);
+                e.barFg.position.x = -e.barW * (1 - e.hp / e.maxHp) / 2;
+                e.barGrp.quaternion.copy(camera.quaternion);
+            } else if (e.barGrp.visible) {
+                e.barGrp.visible = false;
+            }
+        }
 
         e.think -= dt;
         if (e.think <= 0) {
@@ -1659,15 +1738,26 @@ function updateAI(dt) {
             // 朝向目标
             const look = new THREE.Vector3(tp.x, g.position.y, tp.z);
             e.face.lerp(look, Math.min(1, dt * 7));
-            // 保持交战距离：太近后退、太远靠近
+            // 保持交战距离：太近后退、太远靠近、中段横向游走
             if (d > 16) move.subVectors(tp, g.position);
             else if (d < 6.5) move.subVectors(g.position, tp);
+            else {
+                // 中距离：侧移绕圈，避免站桩对枪
+                e.strafeT -= dt;
+                if (e.strafeT <= 0) { e.strafeT = 1.4 + Math.random() * 1.6; e.strafe *= -1; }
+                const side = new THREE.Vector3().subVectors(tp, g.position);
+                side.y = 0; side.normalize();
+                move.set(-side.z * e.strafe, 0, side.x * e.strafe);
+                // 稍微带一点靠近倾向
+                move.addScaledVector(side, 0.28);
+            }
             move.y = 0;
             if (move.lengthSq() > 0) move.normalize();
 
-            // 开火
+            // 开火（含抬枪预警：预警期内不子弹，只转枪口）
             e.fireCD -= dt;
             if (e.fireCD <= 0 && d < 30) {
+                e.aimWarn = 0.35;                     // 抬枪预警，玩家有反应窗口
                 e.fireCD = e.stat.rate / 1000 * (0.85 + Math.random() * 0.3);
                 // 视线遮挡检测
                 const ray = new THREE.Raycaster(
@@ -1676,7 +1766,7 @@ function updateAI(dt) {
                     0, d
                 );
                 const blocked = ray.intersectObjects(obstacles.map(o => o.mesh)).length > 0;
-                if (!blocked) aiShoot(e, tp.clone().setY(1.45 + (Math.random() < 0.22 ? 0.35 : 0)));
+                if (!blocked && e.aimWarn <= 0) aiShoot(e, tp.clone().setY(1.45 + (Math.random() < 0.22 ? 0.35 : 0)));
             }
         } else {
             // 巡逻游走

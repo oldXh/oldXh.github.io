@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>射</title>
-<script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js" defer></script>
 <style>
     :root {
         --bg: #050508;
@@ -12,1350 +11,729 @@
         --accent-deep: #2563eb;
         --text: #eef1f6;
         --muted: #8a8a96;
-        --line: rgba(96, 165, 250, 0.22);
-        --line-strong: rgba(96, 165, 250, 0.55);
-        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; background: var(--bg); overflow: hidden; font-family: var(--mono); color: var(--text); user-select: none; touch-action: none; }
 
-    html, body {
-        width: 100%; height: 100%;
-        background: var(--bg);
-        overflow: hidden;
-        font-family: var(--mono);
-        color: var(--text);
-        user-select: none;
-        touch-action: none;
+    /* 加载界面 */
+    #boot {
+        position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; transition: opacity .4s;
     }
-
-    /* 顶部导航栏 */
-    .topbar {
-        position: fixed; top: 0; left: 0; width: 100%; height: 42px;
-        display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(90deg, rgba(30,58,138,.55) 0%, rgba(37,99,235,.65) 50%, rgba(30,58,138,.55) 100%);
-        border-bottom: 1px solid rgba(96,165,250,.25);
-        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
-        backdrop-filter: blur(6px);
-        z-index: 3000; font-size: 12px; letter-spacing: .18em;
-    }
-    .topbar a {
-        color: #dfe8ff; text-decoration: none;
-        transition: color .2s ease, text-shadow .2s ease;
-    }
-    .topbar a:hover { color: #fff; text-shadow: 0 0 12px rgba(96,165,250,.9); }
+    #boot.hide { opacity: 0; pointer-events: none; }
+    .boot-title { font-size: 28px; font-weight: 800; letter-spacing: .35em; color: var(--accent); }
+    .boot-sub { font-size: 11px; letter-spacing: .25em; color: var(--muted); }
+    .boot-bar { width: 260px; height: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .boot-bar i { display: block; height: 100%; width: 30%; background: var(--accent); animation: slide 1.2s infinite ease-in-out; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+    .boot-err { font-size: 12px; color: #f87171; text-align: center; line-height: 1.8; display: none; }
 
     #game-container { position: fixed; inset: 0; z-index: 0; }
 
-    /* 准心（可自定义） */
-    #crosshair {
-        position: fixed; top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        width: 40px; height: 40px;
-        pointer-events: none; opacity: 0;
-        transition: opacity .2s ease;
-        z-index: 600;
-    }
-    #crosshair .ch-line {
-        position: absolute; top: 50%; left: 50%;
-        background: var(--ch-color, #60a5fa);
-        box-shadow: 0 0 6px var(--ch-color, rgba(96,165,250,.8));
-        transform-origin: center center;
-    }
-    #crosshair .ch-dot {
-        position: absolute; top: 50%; left: 50%;
-        width: 2px; height: 2px; margin: -1px 0 0 -1px;
-        border-radius: 50%;
-        background: var(--ch-color, #60a5fa);
-        box-shadow: 0 0 6px var(--ch-color, rgba(96,165,250,.8));
-    }
-
-    /* 狙击镜 */
-    #scope-overlay {
-        position: fixed; inset: 0; display: none; pointer-events: none; z-index: 550;
-        background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
-    }
-    .scope-crosshair {
-        position: absolute; top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        width: 60vmin; height: 60vmin; border-radius: 50%;
-        border: 2px solid rgba(0,0,0,.8);
-    }
-    .scope-crosshair::before, .scope-crosshair::after {
-        content: ''; position: absolute; background: rgba(255,255,255,.7);
-    }
-    .scope-crosshair::before { width: 2px; height: 100%; left: 50%; }
-    .scope-crosshair::after { height: 2px; top: 50%; width: 100%; }
-    .scope-dot {
-        position: absolute; top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        width: 6px; height: 6px; background: #f00; border-radius: 50%;
-        box-shadow: 0 0 8px rgba(255,0,0,.9);
-    }
-
-    /* 枪口闪光 */
-    #muzzle-flash {
-        position: fixed; inset: 0; pointer-events: none; opacity: 0;
-        background: radial-gradient(circle at 38% 68%, rgba(150,195,255,.30), transparent 52%);
-        transition: opacity .08s ease;
-        z-index: 500;
-    }
-
-    /* 命中提示 */
-    .hit {
-        position: fixed; top: 50%; left: 50%;
-        transform: translate(-50%, -40%);
-        color: #f87171; font-size: 22px; font-weight: 600;
-        letter-spacing: .12em;
-        opacity: 0; pointer-events: none; z-index: 650;
-        text-shadow: 0 0 14px rgba(248,113,113,.7);
-        transition: opacity .16s ease, transform .22s ease;
-    }
-    .hit.show { opacity: 1; transform: translate(-50%, -72%); }
+    /* 准星 */
+    #crosshair { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; transition: opacity .2s; }
+    .ch { position: absolute; top: 50%; left: 50%; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,.8); }
+    .dot { width: 2px; height: 2px; margin: -1px 0 0 -1px; background: #00ff00; box-shadow: 0 0 4px #00ff00; }
+    #ch-t { width: 2px; height: 10px; margin: -5px 0 0 -1px; }
+    #ch-b { width: 2px; height: 10px; margin: -5px 0 0 -1px; }
+    #ch-l { width: 10px; height: 2px; margin: -1px 0 0 -5px; }
+    #ch-r { width: 10px; height: 2px; margin: -1px 0 0 -5px; }
 
     /* HUD */
-    #hud {
-        position: fixed; top: 62px; left: 24px; right: 24px;
-        display: flex; justify-content: space-between;
-        opacity: 0; pointer-events: none; z-index: 600;
-        transition: opacity .3s ease;
-    }
-    .hud-item { display: flex; align-items: baseline; gap: 10px; }
-    .hud-label { font-size: 10px; letter-spacing: .3em; color: rgba(255,255,255,.45); }
-    .hud-value {
-        font-size: 26px; font-weight: 600; letter-spacing: .06em;
-        color: #fff; text-shadow: 0 0 18px rgba(96,165,250,.35);
-        font-variant-numeric: tabular-nums;
-    }
-    .hud-value#time.low { color: #ef4444; text-shadow: 0 0 18px rgba(239,68,68,.7); }
+    #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; transition: opacity .3s; }
+    .hud-left { position: absolute; left: 35px; bottom: 35px; display: flex; flex-direction: column; gap: 8px; }
+    .stat-group { display: flex; align-items: center; gap: 12px; }
+    .stat-label { font-size: 10px; font-weight: 700; letter-spacing: .2em; color: rgba(255,255,255,.6); width: 46px; }
+    .bar-bg { width: 210px; height: 12px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 100%; background: #34c759; transition: width .15s ease-out; }
+    .bar-fill.ap { background: #60a5fa; }
+    .stat-val { font-size: 16px; font-weight: 800; }
 
-    /* 暂停/点击继续提示 */
-    #resume {
-        position: fixed; inset: 0; z-index: 700;
-        display: none; align-items: center; justify-content: center;
-        background: rgba(5,5,8,.45); backdrop-filter: blur(2px);
-        font-size: 12px; letter-spacing: .28em; color: #dfe8ff;
-    }
-    #resume span {
-        padding: 14px 28px; border: 1px solid rgba(96,165,250,.5);
-        background: rgba(13,16,24,.9); box-shadow: 0 10px 40px rgba(0,0,0,.6);
-    }
+    .hud-top-right { position: absolute; right: 35px; top: 70px; text-align: right; }
+    .kill-label { font-size: 10px; font-weight: 700; letter-spacing: .3em; color: rgba(255,255,255,.5); }
+    .kill-num { font-size: 42px; font-weight: 900; line-height: 1; text-shadow: 0 0 20px rgba(96,165,250,.4); }
+    .money-text { font-size: 18px; font-weight: 800; color: #f0b429; }
 
-    /* 加载页 */
-    #loading {
-        position: fixed; inset: 0; z-index: 2000;
-        display: flex; align-items: center; justify-content: center;
-        background: radial-gradient(circle at 50% 42%, #0a0e16, #040406 70%);
-        transition: opacity .6s ease, visibility .6s ease;
-        overflow: hidden;
-    }
-    #loading.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .hud-right { position: absolute; right: 35px; bottom: 35px; text-align: right; }
+    .weapon-name { font-size: 12px; font-weight: 800; letter-spacing: .3em; color: var(--accent); }
+    .ammo-box { display: flex; align-items: baseline; gap: 8px; justify-content: flex-end; }
+    .ammo-mag { font-size: 48px; font-weight: 900; line-height: 1; }
+    .ammo-sep { font-size: 24px; color: rgba(255,255,255,.3); }
+    .ammo-res { font-size: 22px; font-weight: 700; color: rgba(255,255,255,.6); }
 
-    .ld-grid {
-        position: absolute; inset: 0; pointer-events: none;
-        background-image:
-            linear-gradient(rgba(96,165,250,.045) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(96,165,250,.045) 1px, transparent 1px);
-        background-size: 56px 56px;
-        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
-        mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
-    }
-    .ld-scan {
-        position: absolute; left: 0; right: 0; top: -26%; height: 26%;
-        pointer-events: none;
-        background: linear-gradient(180deg, transparent 0%, rgba(96,165,250,.05) 55%, rgba(96,165,250,.14) 100%);
-        border-bottom: 1px solid rgba(96,165,250,.35);
-        animation: ldScan 3.6s linear infinite;
-    }
-    @keyframes ldScan {
-        0%   { transform: translateY(-10vh); opacity: 0; }
-        12%  { opacity: 1; }
-        88%  { opacity: 1; }
-        100% { transform: translateY(120vh); opacity: 0; }
-    }
-    .ld-vignette {
-        position: absolute; inset: 0; pointer-events: none;
-        background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,.55) 100%);
-    }
-    .corner { position: absolute; width: 22px; height: 22px; border: 1px solid rgba(96,165,250,.55); z-index: 3; }
-    .corner.tl { top: 64px; left: 26px; border-right: 0; border-bottom: 0; }
-    .corner.tr { top: 64px; right: 26px; border-left: 0; border-bottom: 0; }
-    .corner.bl { bottom: 26px; left: 26px; border-right: 0; border-top: 0; }
-    .corner.br { bottom: 26px; right: 26px; border-left: 0; border-top: 0; }
+    /* 命中提示 */
+    #hitmarker { position: fixed; top: 50%; left: 50%; width: 24px; height: 24px; transform: translate(-50%,-50%) scale(1.4); opacity: 0; pointer-events: none; z-index: 200; transition: opacity .1s, transform .1s; }
+    #hitmarker::before, #hitmarker::after { content: ''; position: absolute; top: 50%; left: 50%; width: 14px; height: 2px; background: #fff; box-shadow: 0 0 4px rgba(255,255,255,.8); }
+    #hitmarker::before { transform: translate(-50%,-50%) rotate(45deg); }
+    #hitmarker::after  { transform: translate(-50%,-50%) rotate(-45deg); }
+    #hitmarker.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    #hitmarker.kill::before, #hitmarker.kill::after { background: #ff3344; }
 
-    .ld-top {
-        position: absolute; top: 64px; left: 40px; right: 40px;
-        display: flex; align-items: center; gap: 12px;
-        font-size: 10px; letter-spacing: .28em; color: var(--muted); z-index: 4;
-    }
-    .ld-top b { color: var(--accent); font-weight: 500; }
-    .ld-top .ld-dot {
-        width: 5px; height: 5px; border-radius: 50%;
-        background: var(--accent); box-shadow: 0 0 8px var(--accent);
-        animation: ldPulse 1.4s ease-in-out infinite;
-    }
-    @keyframes ldPulse { 50% { opacity: .25; } }
+    /* 受伤 */
+    #damage { position: fixed; inset: 0; pointer-events: none; z-index: 150; background: radial-gradient(circle, transparent 40%, rgba(220,30,30,.65) 100%); opacity: 0; transition: opacity .3s; }
+    #damage.show { opacity: 1; transition: opacity .05s; }
 
-    .ld-main { position: relative; z-index: 4; width: min(620px, 86vw); transform: translateY(-3vh); }
-    .ld-kicker {
-        display: flex; align-items: center; gap: 12px;
-        font-size: 10px; letter-spacing: .4em; color: var(--accent); margin-bottom: 14px;
-    }
-    .ld-kicker::after {
-        content: ''; flex: 1; height: 1px;
-        background: linear-gradient(90deg, rgba(96,165,250,.45), transparent);
-    }
-    .ld-title {
-        font-size: clamp(38px, 6.4vw, 68px);
-        font-weight: 700; letter-spacing: .08em; line-height: .95;
-        color: #fff; margin-bottom: 8px;
-        text-shadow: 0 0 40px rgba(96,165,250,.18);
-    }
-    .ld-title .ld-caret {
-        display: inline-block; width: .07em; height: .82em;
-        margin-left: .1em; vertical-align: -.02em;
-        background: var(--accent); box-shadow: 0 0 14px var(--accent);
-        animation: ldBlink 1s steps(1) infinite;
-    }
-    @keyframes ldBlink { 50% { opacity: 0; } }
-    .ld-sub { font-size: 10px; letter-spacing: .3em; color: #5f6472; margin-bottom: 34px; }
+    .music-btn { position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); pointer-events: auto; background: rgba(255,255,255,.03); border: 1px solid rgba(96,165,250,.3); color: var(--accent); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; }
+    .music-btn.playing { color: #34c759; border-color: #34c759; }
 
-    .ld-bar { display: flex; gap: 4px; height: 9px; margin-bottom: 18px; }
-    .ld-seg {
-        flex: 1; background: rgba(255,255,255,.07);
-        transition: background .18s ease, box-shadow .18s ease;
-    }
-    .ld-seg.on {
-        background: linear-gradient(180deg, #60a5fa, #2563eb);
-        box-shadow: 0 0 10px rgba(96,165,250,.55);
-    }
+    /* 商店 */
+    #shop { position: fixed; inset: 0; background: rgba(5,5,8,.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 3000; }
+    #shop.show { display: flex; }
+    .shop-panel { width: 460px; background: linear-gradient(180deg, rgba(13,16,24,.98), rgba(6,8,12,.99)); border: 1px solid rgba(96,165,250,.3); box-shadow: 0 20px 60px rgba(0,0,0,.8); padding: 30px; }
+    .shop-header { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 15px; margin-bottom: 20px; }
+    .shop-header h2 { letter-spacing: .2em; font-size: 20px; }
+    .shop-money { color: #f0b429; font-weight: 800; font-size: 18px; }
+    .shop-btn { width: 100%; padding: 14px; margin-top: 12px; background: rgba(37,99,235,.2); border: 1px solid var(--accent); color: var(--accent); font-weight: 700; cursor: pointer; transition: all .2s; }
+    .shop-btn:hover { background: var(--accent); color: #000; }
 
-    .ld-meta {
-        display: flex; align-items: flex-end; justify-content: space-between;
-        gap: 24px; min-height: 80px;
-    }
-    .ld-log {
-        flex: 1; height: 80px;
-        display: flex; flex-direction: column; justify-content: flex-end;
-        gap: 5px; overflow: hidden;
-        font-size: 10px; letter-spacing: .14em; color: #6b7280;
-    }
-    .ld-line { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .ld-line .ld-arrow { color: var(--accent); }
-    .ld-line .ld-txt { flex: 1; }
-    .ld-line b { color: var(--accent); font-weight: 500; }
-    .ld-pct {
-        font-size: 38px; font-weight: 600; line-height: 1;
-        letter-spacing: .02em; color: #fff;
-        font-variant-numeric: tabular-nums;
-        text-shadow: 0 0 24px rgba(96,165,250,.3);
-    }
-    .ld-pct i { font-size: 14px; font-style: normal; color: var(--accent); margin-left: 4px; letter-spacing: .1em; }
-    .ld-status {
-        margin-top: 18px; font-size: 10px; letter-spacing: .32em;
-        color: #9aa3b2; display: flex; align-items: center; gap: 10px;
-    }
-    .ld-status::before {
-        content: ''; width: 6px; height: 6px; border-radius: 50%;
-        background: var(--accent); box-shadow: 0 0 10px var(--accent);
-        animation: ldPulse 1.2s ease-in-out infinite;
-    }
-    .ld-status.err { color: #f87171; }
-    .ld-status.err::before { background: #f87171; box-shadow: 0 0 10px #f87171; }
-    .ld-foot {
-        position: absolute; bottom: 30px; left: 40px; right: 40px;
-        display: flex; justify-content: space-between;
-        font-size: 9px; letter-spacing: .26em; color: #4a4f5a; z-index: 4;
-    }
-
-    /* 菜单 */
-    #overlay {
-        position: fixed; inset: 0; z-index: 1500;
-        display: flex; align-items: center; justify-content: center;
-        background: radial-gradient(circle at 50% 45%, rgba(11,15,24,.88), rgba(4,4,6,.98) 72%);
-        backdrop-filter: blur(8px);
-        transition: opacity .45s ease, visibility .45s ease;
-        padding: 20px;
-    }
-    #overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    .menu-panel {
-        position: relative;
-        width: min(620px, 100%);
-        max-height: 92vh; overflow-y: auto;
-        background: linear-gradient(180deg, rgba(13,16,24,.98), rgba(6,8,12,.99));
-        border: 1px solid rgba(96,165,250,.16);
-        box-shadow: 0 40px 100px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.03);
-    }
-    .menu-panel::-webkit-scrollbar { width: 6px; }
-    .menu-panel::-webkit-scrollbar-thumb { background: rgba(96,165,250,.25); }
-
-    .menu-head {
-        position: relative;
-        padding: 30px 36px 24px;
-        background: linear-gradient(180deg, rgba(37,99,235,.10), transparent);
-        border-bottom: 1px solid rgba(255,255,255,.05);
-    }
-    .menu-head::before {
-        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-        background: linear-gradient(90deg, transparent, var(--accent) 40%, var(--accent) 60%, transparent);
-        opacity: .7;
-    }
-    .menu-kicker { font-size: 10px; letter-spacing: .4em; color: var(--accent); margin-bottom: 12px; }
-    .menu-title {
-        font-size: clamp(26px, 3.4vw, 36px); font-weight: 700;
-        letter-spacing: .14em; line-height: 1; color: #fff;
-        text-shadow: 0 0 30px rgba(96,165,250,.25);
-    }
-    .menu-sub {
-        margin-top: 14px; font-size: 11px; line-height: 1.85;
-        letter-spacing: .06em; color: var(--muted);
-    }
-    .menu-stat { margin-top: 14px; font-size: 10px; letter-spacing: .28em; color: var(--muted); }
-    .menu-stat b {
-        color: var(--accent); font-weight: 600; font-size: 13px;
-        margin-left: 8px; text-shadow: 0 0 14px rgba(96,165,250,.5);
-    }
-
-    .menu-body { padding: 24px 36px 28px; }
-    .menu-section { margin-bottom: 24px; }
-    .menu-section:last-of-type { margin-bottom: 18px; }
-
-    .section-label {
-        display: flex; align-items: center; gap: 12px;
-        font-size: 10px; letter-spacing: .3em;
-        color: var(--muted); margin-bottom: 12px;
-    }
-    .section-label::after {
-        content: ''; flex: 1; height: 1px;
-        background: linear-gradient(90deg, rgba(255,255,255,.1), transparent);
-    }
-    .section-label b { color: var(--text); font-weight: 600; }
-
-    .weapon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .weapon-card {
-        position: relative;
-        display: flex; flex-direction: column;
-        padding: 12px 14px 12px;
-        background: rgba(255,255,255,.02);
-        border: 1px solid rgba(255,255,255,.07);
-        cursor: pointer; text-align: left;
-        color: var(--text); font-family: inherit;
-        transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
-        overflow: hidden;
-    }
-    .weapon-card:hover { background: rgba(96,165,250,.05); border-color: rgba(96,165,250,.3); }
-    .weapon-card.active {
-        background: rgba(96,165,250,.08);
-        border-color: rgba(96,165,250,.7);
-        box-shadow: 0 0 0 1px rgba(96,165,250,.3), 0 10px 30px rgba(37,99,235,.25);
-    }
-    .weapon-card.active::after {
-        content: '✓';
-        position: absolute; top: 8px; right: 12px;
-        font-size: 13px; color: var(--accent);
-        text-shadow: 0 0 10px var(--accent);
-    }
-    .w-canvas {
-        width: 100%; height: auto; display: block;
-        opacity: .45;
-        transition: opacity .2s ease, filter .2s ease;
-        filter: grayscale(.4);
-    }
-    .weapon-card.active .w-canvas { opacity: 1; filter: none; }
-    .w-info { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
-    .w-name { font-size: 15px; letter-spacing: .18em; color: #fff; font-weight: 600; }
-    .w-desc { font-size: 10px; letter-spacing: .1em; color: var(--muted); }
-
-    input[type="range"] {
-        -webkit-appearance: none; appearance: none;
-        width: 100%; height: 6px; border-radius: 3px;
-        background: linear-gradient(90deg,
-            #60a5fa 0%,
-            #60a5fa var(--fill, 33%),
-            rgba(255,255,255,.08) var(--fill, 33%),
-            rgba(255,255,255,.08) 100%);
-        outline: none; cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        width: 20px; height: 20px; border-radius: 50%;
-        background: #fff;
-        border: 3px solid #60a5fa;
-        box-shadow: 0 0 16px rgba(96,165,250,.85);
-        cursor: pointer;
-        transition: transform .15s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
-    input[type="range"]::-moz-range-thumb {
-        width: 20px; height: 20px; border-radius: 50%;
-        background: #fff;
-        border: 3px solid #60a5fa;
-        box-shadow: 0 0 16px rgba(96,165,250,.85);
-        cursor: pointer;
-    }
-
-    .sens-value {
-        min-width: 46px; text-align: right;
-        font-size: 14px; letter-spacing: .08em;
-        color: var(--accent);
-        font-variant-numeric: tabular-nums;
-        text-shadow: 0 0 12px rgba(96,165,250,.5);
-    }
-
-    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .mini-row {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 10px; font-size: 10px; letter-spacing: .18em; color: var(--muted);
-        background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.06);
-        padding: 10px 12px;
-    }
-    .mini-row input[type="color"] {
-        -webkit-appearance: none; appearance: none;
-        width: 28px; height: 20px; padding: 0; border: none;
-        background: none; cursor: pointer;
-    }
-    .mini-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-    .mini-row input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,.2); border-radius: 2px; }
-    .mini-row input[type="checkbox"] { accent-color: #60a5fa; width: 16px; height: 16px; cursor: pointer; }
-
-    .btn {
-        position: relative; width: 100%;
-        display: flex; align-items: center; gap: 14px;
-        padding: 18px 24px;
-        background: linear-gradient(90deg, rgba(37,99,235,.95), rgba(59,130,246,.95));
-        border: none; color: #fff;
-        font-family: inherit;
-        font-size: 15px; letter-spacing: .3em; font-weight: 600;
-        cursor: pointer; overflow: hidden;
-        box-shadow: 0 8px 28px rgba(37,99,235,.35);
-        transition: box-shadow .25s ease, transform .25s ease;
-    }
-    .btn:hover { box-shadow: 0 10px 40px rgba(59,130,246,.6); transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); }
-    .btn::after {
-        content: ''; position: absolute; inset: 0;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
-        transform: translateX(-100%);
-        transition: transform .7s ease;
-    }
-    .btn:hover::after { transform: translateX(100%); }
-
-    .btn-main { flex: 1; text-align: left; }
-    .btn-sub { font-size: 10px; letter-spacing: .2em; color: rgba(255,255,255,.65); font-weight: 400; }
-    .btn-arrow { font-size: 18px; }
-
-    .menu-foot {
-        margin-top: 14px; text-align: center;
-        font-size: 10px; letter-spacing: .16em; color: #5a5a66;
-    }
-
-    @media (max-width: 520px) {
-        .menu-head { padding: 24px 20px 18px; }
-        .menu-body { padding: 18px 20px 22px; }
-        .weapon-grid, .mini-grid { grid-template-columns: 1fr; }
-        #hud { left: 16px; right: 16px; }
-        .corner.tl, .corner.tr { top: 56px; }
-        .ld-top { left: 20px; right: 20px; top: 56px; }
-        .ld-foot { left: 20px; right: 20px; }
-        .ld-pct { font-size: 30px; }
-        .ld-log { height: 64px; }
-        .ld-meta { min-height: 64px; }
-    }
+    /* 主菜单 */
+    #menu { position: fixed; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(11,15,24,.97), rgba(4,4,6,1) 72%); display: flex; align-items: center; justify-content: center; z-index: 2800; }
+    #menu.hidden { display: none; }
+    .menu-panel { width: min(680px, 94vw); background: #0d1018; border: 1px solid rgba(96,165,250,.16); box-shadow: 0 40px 120px rgba(0,0,0,.9); position: relative; }
+    .menu-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent) 40%, var(--accent) 60%, transparent); }
+    .menu-head { padding: 30px 40px 20px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .menu-head h1 { font-size: 30px; font-weight: 800; letter-spacing: .22em; margin-bottom: 10px; }
+    .menu-head p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .tabs { display: flex; gap: 20px; border-bottom: 1px solid rgba(255,255,255,.1); padding: 0 40px; }
+    .tab-btn { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600; padding: 15px 0; cursor: pointer; border-bottom: 2px solid transparent; letter-spacing: .1em; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .menu-body { padding: 26px 40px 34px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn .25s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .start-btn { width: 100%; padding: 19px; background: linear-gradient(90deg, var(--accent-deep), #3b82f6); color: #fff; border: none; font-size: 15px; font-weight: 800; letter-spacing: .2em; cursor: pointer; }
+    .start-btn:hover { filter: brightness(1.15); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 12px; }
+    input[type=range] { width: 190px; accent-color: var(--accent); }
+    .val { color: var(--accent); font-weight: 800; }
+    .key-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .key-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,.03); padding: 10px 14px; border: 1px solid rgba(255,255,255,.08); }
+    .key-label { font-size: 11px; }
+    .key-btn { background: rgba(0,0,0,.4); border: 1px solid rgba(96,165,250,.4); color: var(--accent); padding: 5px 14px; font-weight: 700; cursor: pointer; min-width: 76px; text-align: center; font-family: inherit; font-size: 11px; }
+    .key-btn.listening { background: var(--accent); color: #000; }
 </style>
 </head>
 <body>
 
-<!-- 统一导航栏 -->
-<div class="topbar"><a href="index.html">← 返回首页</a></div>
+<!-- 加载界面：立刻可见 -->
+<div id="boot">
+    <div class="boot-title">SHOOTING RANGE</div>
+    <div class="boot-sub" id="bootSub">INITIALIZING ENGINE</div>
+    <div class="boot-bar"><i></i></div>
+    <div class="boot-err" id="bootErr"></div>
+</div>
 
 <div id="game-container"></div>
 
-<div id="scope-overlay">
-    <div class="scope-crosshair"><div class="scope-dot"></div></div>
+<div id="crosshair">
+    <div class="ch dot"></div>
+    <div class="ch" id="ch-t"></div>
+    <div class="ch" id="ch-b"></div>
+    <div class="ch" id="ch-l"></div>
+    <div class="ch" id="ch-r"></div>
 </div>
-
-<div id="crosshair"></div>
-<div id="muzzle-flash"></div>
-<div class="hit" id="hit">+1</div>
 
 <div id="hud">
-    <div class="hud-item">
-        <span class="hud-label">SCORE</span>
-        <span class="hud-value" id="score">00</span>
+    <div class="hud-left">
+        <div class="stat-group"><div class="stat-label">SCORE</div><div class="bar-bg"><div class="bar-fill" id="hpFill"></div></div><div class="stat-val" id="scoreNum">0</div></div>
+        <div class="stat-group"><div class="stat-label">TIME</div><div class="bar-bg"><div class="bar-fill ap" id="timeFill"></div></div><div class="stat-val" id="timeNum">30</div></div>
     </div>
-    <div class="hud-item">
-        <span class="hud-value" id="time">30</span>
-        <span class="hud-label">SEC</span>
+    <div class="hud-top-right">
+        <div class="kill-label">HITS</div>
+        <div class="kill-num" id="hitNum">0</div>
+        <div class="money-text">ACC <span id="accNum">0%</span></div>
     </div>
+    <div class="hud-right">
+        <div class="weapon-name" id="weaponName">AK47</div>
+        <div class="ammo-box"><span class="ammo-mag" id="ammoMag">30</span><span class="ammo-sep">/</span><span class="ammo-res" id="ammoRes">∞</span></div>
+    </div>
+    <button class="music-btn" id="music-btn">🔇 BGM OFF</button>
 </div>
 
-<div id="resume"><span>点击画面继续训练</span></div>
+<div id="hitmarker"></div>
+<div id="damage"></div>
 
-<div id="loading">
-    <div class="ld-grid"></div>
-    <div class="ld-scan"></div>
-    <div class="ld-vignette"></div>
-    <span class="corner tl"></span>
-    <span class="corner tr"></span>
-    <span class="corner bl"></span>
-    <span class="corner br"></span>
-
-    <div class="ld-top">
-        <span class="ld-dot"></span>
-        <b>oldXh.github.io</b>
-        <span>//</span>
-        <span>TACTICAL RANGE</span>
-    </div>
-
-    <div class="ld-main">
-        <div class="ld-kicker">SYSTEM INITIALIZATION</div>
-        <div class="ld-title">BOOTING<span class="ld-caret"></span></div>
-        <div class="ld-sub">3D SHOOTING SIMULATION · SECTOR 07</div>
-
-        <div class="ld-bar" id="ldSegs"></div>
-
-        <div class="ld-meta">
-            <div class="ld-log" id="ldLog"></div>
-            <div class="ld-pct"><span id="loadPct">0</span><i>%</i></div>
-        </div>
-
-        <div class="ld-status" id="loadStatus">INITIALIZING ENGINE</div>
-    </div>
-
-    <div class="ld-foot">
-        <span>BUILD 2026.12</span>
-        <span>DEPLOYING ASSETS</span>
-        <span>UTC +08:00</span>
-    </div>
-</div>
-
-<div id="overlay" class="hidden">
+<!-- 主菜单 -->
+<div id="menu" class="hidden">
     <div class="menu-panel">
         <div class="menu-head">
-            <div class="menu-kicker">// TACTICAL TRAINING SIM</div>
-            <h1 class="menu-title">SHOOTING RANGE</h1>
-            <p class="menu-sub">30 秒内击中尽可能多的目标。AK47 按住连发。视角已修复：后坐力只上抬、不再下坠。</p>
-            <div class="menu-stat">上次成绩 <b id="lastResult">--</b></div>
+            <h1>SHOOTING RANGE</h1>
+            <p>30 秒极限打靶 · 命中头部得高分 · 弹药无限<br>WASD 移动 · 空格 跳跃 · C 下蹲 · R 换弹</p>
         </div>
-
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="play">开始训练</button>
+            <button class="tab-btn" data-tab="opt">操作与准心</button>
+            <button class="tab-btn" data-tab="keys">键位</button>
+        </div>
         <div class="menu-body">
-            <div class="menu-section">
-                <div class="section-label"><span>WEAPON · 武器</span></div>
-                <div class="weapon-grid">
-                    <button class="weapon-card active" data-gun="ak47">
-                        <canvas class="w-canvas" width="360" height="100"></canvas>
-                        <div class="w-info">
-                            <span class="w-name">AK47</span>
-                            <span class="w-desc">全自动 · 按住连发</span>
-                        </div>
-                    </button>
-                </div>
+            <div class="tab-content active" id="tab-play">
+                <button class="start-btn" id="startBtn">进入靶场</button>
             </div>
-
-            <div class="menu-section">
-                <div class="section-label">
-                    <span>SENSITIVITY · 灵敏度</span>
-                    <span class="sens-value" id="sensShow">2.0</span>
-                </div>
-                <input type="range" id="sens" min="0.2" max="6" step="0.1" value="2.0">
+            <div class="tab-content" id="tab-opt">
+                <div class="row"><span>鼠标灵敏度</span><input type="range" id="sensRange" min="0.2" max="6" step="0.1" value="2"><span class="val" id="sensVal">2.0</span></div>
+                <div class="row"><span>准心颜色</span><input type="color" id="chColor" value="#00ff00"></div>
+                <div class="row"><span>准心间隙</span><input type="range" id="chGap" min="0" max="20" step="1" value="6"><span class="val" id="chGapVal">6</span></div>
+                <div class="row"><span>准心长度</span><input type="range" id="chLen" min="4" max="20" step="1" value="10"><span class="val" id="chLenVal">10</span></div>
             </div>
-
-            <div class="menu-section">
-                <div class="section-label"><span>CROSSHAIR · 准心自定义</span></div>
-                <div class="mini-grid">
-                    <label class="mini-row">颜色 <input type="color" id="chColor" value="#60a5fa"></label>
-                    <label class="mini-row">中心点 <input type="checkbox" id="chDot" checked></label>
-                    <label class="mini-row">准线长度 <input type="range" id="chLen" min="4" max="14" step="1" value="9"></label>
-                    <label class="mini-row">准线厚度 <input type="range" id="chThick" min="1" max="3" step="1" value="2"></label>
-                    <label class="mini-row">准心间隙 <input type="range" id="chGap" min="0" max="10" step="1" value="4"></label>
-                </div>
+            <div class="tab-content" id="tab-keys">
+                <div class="key-grid" id="keyGrid"></div>
             </div>
-
-            <button class="btn" id="start">
-                <span class="btn-main" id="startText">DEPLOY</span>
-                <span class="btn-sub" id="startSub">开始训练</span>
-                <span class="btn-arrow">→</span>
-            </button>
-            <div class="menu-foot">点击开始后将锁定鼠标 · 按 ESC 暂停 / 退出</div>
         </div>
     </div>
 </div>
 
 <script>
-/* ==================== 状态 ==================== */
-let scene, camera, renderer, raycaster;
-let targets = [], isPlaying = false, score = 0, timeLeft = 30;
+/* ============================================================
+   1. 加载状态机 —— 不阻塞、不死等、有超时
+   ============================================================ */
+(function bootLoader() {
+    const boot = document.getElementById('boot');
+    const sub  = document.getElementById('bootSub');
+    const err  = document.getElementById('bootErr');
+    let ticks = 0;
 
-/* ---- 视角：单一数据源，杜绝累积漂移 ----
-   baseYaw / basePitch：玩家真正控制的朝向（受 clamp 约束）
-   recoilPitch / recoilYaw：后坐力偏移，每帧独立衰减回 0，绝不写回 base
-   最终相机 pitch = basePitch + recoilPitch，永远只有这一处合成 */
-let baseYaw = 0, basePitch = 0;
-let recoilPitch = 0, recoilYaw = 0;
-let recoilAccum = 0;          // 连发累积，用于压枪难度曲线
-let mouseDX = 0, mouseDY = 0; // 鼠标增量缓冲，由 animate 统一消费
-
-let isScoped = false, isLocked = false, isFiring = false, lastFire = 0;
-let weaponSprite = null, currentGun = 'ak47';
-let sensValue = 2.0, sensScale = 0.002;
-let timer = null, swayT = 0;
-
-/* 武器基础位置 / 倾角 / 枪口闪光屏幕坐标 */
-const guns = {
-    ak47: {
-        name: 'AK47', file: 'ak47.png',
-        pos: [-0.58, -0.42, -0.85],
-        scale: [1.15, 0.52],
-        rot: 0.06,
-        flashAt: '38% 66%',
-        // 后坐力参数：上抬量、水平散布、回复速度、射速
-        kickUp: 0.022, kickSide: 0.010, kickRecover: 11, rof: 100, auto: true
-    }
-};
-
-/* ==================== 3D 小手枪（参考 CS2 G17 轮廓，纯原创建模） ====================
-   作用：AK47 的 ak47.png 没加载出来时，用它顶上，保证手里永远有枪。
-   - 完整层级：枪身组 → 滑套（可后坐/退膛）→ 枪管 → 抛壳窗 → 弹匣 → 握把 → 扳机 → 照门准星
-   - 动画状态机：开火后坐 / 抛壳 / 最后一发退膛空仓挂机 / 待机呼吸
-   - 无换弹逻辑，纯表现层
-=================================================================================== */
-const PISTOL_POS = [-0.42, -0.32, -0.72];
-const PISTOL_FLASH = '30% 70%';
-
-function pistolMat(color, opts = {}) {
-    return new THREE.MeshStandardMaterial({
-        color,
-        roughness: opts.rough !== undefined ? opts.rough : 0.45,
-        metalness: opts.metal !== undefined ? opts.metal : 0.75,
-        flatShading: !!opts.flat
-    });
-}
-
-/* 材质库：滑套/枪管偏钢，底把偏聚合物 */
-const PM = {
-    steel:   pistolMat(0x2b2d33, { rough: 0.32, metal: 0.9 }),
-    steelDk: pistolMat(0x16181d, { rough: 0.4,  metal: 0.85 }),
-    frame:   pistolMat(0x1d1f26, { rough: 0.72, metal: 0.18 }),
-    grip:    pistolMat(0x121319, { rough: 0.85, metal: 0.08 }),
-    brass:   pistolMat(0xd9a227, { rough: 0.28, metal: 0.95 }),
-    dot:     new THREE.MeshBasicMaterial({ color: 0x8fd0ff }),
-    muzzle:  new THREE.MeshBasicMaterial({ color: 0xffd27a })
-};
-
-function box(w, h, d, mat) {
-    return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-}
-
-/* 构建整枪，返回 { root, parts } */
-function buildPistolModel() {
-    const root = new THREE.Group();
-    const parts = {};
-
-    /* ---------- 底把 / 聚合物框架（固定不动） ---------- */
-    const frame = new THREE.Group();
-    frame.name = 'frame';
-    root.add(frame);
-    parts.frame = frame;
-
-    // 底把主体
-    const body = box(0.17, 0.16, 0.52, PM.frame);
-    body.position.set(0, -0.10, 0.02);
-    frame.add(body);
-
-    // 握把（向后下倾斜，G17 的经典握把角）
-    const grip = box(0.185, 0.34, 0.21, PM.grip);
-    grip.position.set(0, -0.29, 0.20);
-    grip.rotation.x = -0.30;
-    frame.add(grip);
-    parts.grip = grip;
-
-    // 握把防滑纹
-    for (let i = 0; i < 6; i++) {
-        const ridge = box(0.188, 0.012, 0.20, PM.steelDk);
-        ridge.position.set(0, -0.16 - i * 0.042, 0.155 + i * 0.012);
-        ridge.rotation.x = -0.30;
-        frame.add(ridge);
-    }
-
-    // 扳机护圈
-    const guard = box(0.14, 0.015, 0.15, PM.frame);
-    guard.position.set(0, -0.185, -0.10);
-    frame.add(guard);
-    const gL = box(0.015, 0.075, 0.015, PM.frame); gL.position.set(-0.065, -0.155, -0.165); frame.add(gL);
-    const gR = box(0.015, 0.075, 0.015, PM.frame); gR.position.set( 0.065, -0.155, -0.165); frame.add(gR);
-
-    // 扳机
-    const trigger = box(0.028, 0.075, 0.018, PM.steelDk);
-    trigger.position.set(0, -0.155, -0.115);
-    trigger.rotation.x = 0.25;
-    frame.add(trigger);
-    parts.trigger = trigger;
-
-    // 弹匣（可拆卸感，底部喇叭口）
-    const mag = new THREE.Group();
-    const magBody = box(0.145, 0.26, 0.185, PM.grip);
-    magBody.position.set(0, -0.13, 0.205);
-    magBody.rotation.x = -0.30;
-    mag.add(magBody);
-    const magBase = box(0.165, 0.035, 0.205, PM.frame);
-    magBase.position.set(0, -0.28, 0.235);
-    magBase.rotation.x = -0.30;
-    mag.add(magBase);
-    parts.mag = mag;
-    frame.add(mag);
-
-    /* ---------- 滑套组（开火时整体后坐 / 退膛时拉开） ---------- */
-    const slide = new THREE.Group();
-    slide.name = 'slide';
-    root.add(slide);
-    parts.slide = slide;
-
-    // 滑套主体
-    const sBody = box(0.175, 0.155, 0.74, PM.steel);
-    sBody.position.set(0, 0.02, -0.14);
-    slide.add(sBody);
-
-    // 滑套前斜面（收窄，做出 G17 的楔形枪口）
-    const sNose = box(0.165, 0.125, 0.10, PM.steel);
-    sNose.position.set(0, -0.005, -0.525);
-    slide.add(sNose);
-
-    // 滑套两侧防滑齿
-    for (let i = 0; i < 14; i++) {
-        const sL = box(0.012, 0.10, 0.012, PM.steelDk);
-        sL.position.set(-0.092, 0.06, 0.16 - i * 0.038);
-        slide.add(sL);
-        const sR = box(0.012, 0.10, 0.012, PM.steelDk);
-        sR.position.set(0.092, 0.06, 0.16 - i * 0.038);
-        slide.add(sR);
-    }
-
-    // 抛壳窗（右侧开孔，用暗面表现凹陷）
-    const port = box(0.05, 0.072, 0.135, PM.steelDk);
-    port.position.set(0.088, 0.045, 0.02);
-    slide.add(port);
-    parts.ejectPort = port;
-
-    // 枪管（在滑套内，前端露出）
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.52, 16), PM.steelDk);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(0, -0.005, -0.36);
-    slide.add(barrel);
-    parts.barrel = barrel;
-
-    // 枪口端面 + 膛口亮点（开火时发光）
-    const muzzleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.02, 16), PM.steel);
-    muzzleCap.rotation.x = Math.PI / 2;
-    muzzleCap.position.set(0, -0.005, -0.60);
-    slide.add(muzzleCap);
-    const muzzleGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12), PM.muzzle);
-    muzzleGlow.rotation.x = Math.PI / 2;
-    muzzleGlow.position.set(0, -0.005, -0.612);
-    muzzleGlow.visible = false;
-    slide.add(muzzleGlow);
-    parts.muzzleGlow = muzzleGlow;
-
-    // 照门 + 准星
-    const rear = box(0.10, 0.032, 0.032, PM.steelDk);
-    rear.position.set(0, 0.105, 0.20);
-    slide.add(rear);
-    const front = box(0.028, 0.038, 0.022, PM.steelDk);
-    front.position.set(0, 0.098, -0.475);
-    slide.add(front);
-    const fDot = box(0.012, 0.012, 0.012, PM.dot);
-    fDot.position.set(0, 0.098, -0.488);
-    slide.add(fDot);
-    parts.frontDot = fDot;
-
-    // 枪口火焰（生成在枪口前方，挂 slide 上跟着动）
-    const flash = new THREE.Group();
-    const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9 }));
-    f1.scale.set(1, 0.65, 1.5);
-    const f2 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff4c2, transparent: true, opacity: 0.95 }));
-    f2.scale.set(1, 1, 1.8);
-    flash.add(f1, f2);
-    flash.position.set(0, -0.005, -0.66);
-    flash.visible = false;
-    slide.add(flash);
-    parts.flash = flash;
-
-    /* ---------- 弹壳（抛壳动画用，平时隐藏） ---------- */
-    const shell = new THREE.Group();
-    const brass = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.072, 12), PM.brass);
-    brass.rotation.z = Math.PI / 2;
-    const primer = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.008, 12), PM.steelDk);
-    primer.rotation.z = Math.PI / 2;
-    primer.position.x = -0.038;
-    shell.add(brass, primer);
-    shell.visible = false;
-    root.add(shell);
-    parts.shell = shell;
-
-    /* 整体缩放/朝向：让它和 AK47 贴图枪在屏幕上占差不多的体量 */
-    /* 朝向：模型按 y+ 朝前建模，但这是挂在相机下的屏幕枪（相机看向 -Z），
-       所以整体绕 X 转 -90° 让枪口指向屏幕前方，否则会“举着枪朝天顶”。 */
-    root.rotation.set(-Math.PI / 2 + 0.06, 0.10, -0.02);
-    root.scale.setScalar(1.0);
-
-    return { root, parts };
-}
-
-/* 退膛演示：手枪无换弹/弹匣概念，改为连打若干发后自动做一次滑套后拉→抛壳→复进，纯表现 */
-let pistolShotCount = 0;
-function onPistolCycle() {
-    if (!weaponSprite || !weaponSprite.userData || !weaponSprite.userData.isPistol) return;
-    pistolShotCount++;
-    if (pistolShotCount >= 14) {          // 约一梭子，触发一次退膛
-        pistolShotCount = 0;
-        setTimeout(pistolSlideRelease, 260);
-    }
-}
-
-/* 手枪动画状态（纯表现，不影响任何战斗数值） */
-let pistolRig = null;
-const pistolAnim = {
-    slideBack: 0,     // 滑套后坐量 0~1
-    slideVel: 0,
-    targetBack: 0,
-    trigPull: 0,
-    shellT: 999,      // 弹壳飞行计时，>=1 表示闲置
-    shellSpin: new THREE.Vector3(),
-    shellVel: new THREE.Vector3(),
-    emptyCharging: false, // 退膛（空仓挂机释放）进行中
-    emptyHold: false,     // 空仓挂机保持（滑套锁在后方）
-    bobT: 0
-};
-
-function ensurePistolRig() {
-    if (pistolRig) return pistolRig;
-    pistolRig = buildPistolModel();
-    pistolRig.parts.shell.visible = false;
-    return pistolRig;
-}
-
-/* 触发一次开火动画：后坐 + 抛壳 */
-function pistolFireAnim() {
-    if (!pistolRig) return;
-    const A = pistolAnim;
-    A.slideVel = 5.2;            // 滑套后坐冲量
-    A.trigPull = 1;              // 扣扳机
-    A.shellT = 0;                // 开始抛壳
-    A.emptyHold = false;
-
-    // 弹壳从抛壳窗飞出，初速向右上后
-    const sh = pistolRig.parts.shell;
-    sh.visible = true;
-    sh.position.set(0.10, 0.055, 0.02);
-    A.shellVel.set(2.4 + Math.random() * 0.6, 2.6 + Math.random() * 0.5, 0.9 + Math.random() * 0.5);
-    A.shellSpin.set(
-        (Math.random() - 0.5) * 18,
-        (Math.random() - 0.5) * 18,
-        (Math.random() - 0.5) * 22
-    );
-
-    // 枪口闪光
-    pistolRig.parts.muzzleGlow.visible = true;
-    pistolRig.parts.flash.visible = true;
-    pistolRig.parts.flash.rotation.z = Math.random() * Math.PI;
-    pistolRig.parts.flash.scale.setScalar(0.85 + Math.random() * 0.35);
-}
-
-/* 退膛：拉开滑套 → 停顿 → 释放，模拟最后一发打空后挂机释放 */
-function pistolSlideRelease() {
-    const A = pistolAnim;
-    A.emptyCharging = true;
-    A.slideVel = 6.4;
-    A.emptyHold = true;
-    // 退膛也会抛出一发
-    pistolFireAnim();
-    A.shellVel.set(2.0, 3.0, 0.7);
-}
-
-/* 每帧推进手枪动画 */
-function updatePistolAnim(dt) {
-    /* 关键修复：手枪挂在 camera 下的 weaponSprite（= rig.root），不是 weaponMesh。
-       之前写成 weaponMesh，导致本函数永远 return，手枪动画一帧都没跑过。 */
-    const host = weaponSprite;
-    if (!pistolRig || !host) return;
-    const A = pistolAnim;
-    const P = pistolRig.parts;
-
-    // 滑套：弹簧阻尼回归，后坐后自动复进
-    A.slideVel += (A.targetBack - A.slideBack) * 90 * dt;
-    A.slideVel *= Math.exp(-13 * dt);
-    A.slideBack += A.slideVel * dt;
-    A.slideBack = Math.max(0, Math.min(1, A.slideBack));
-    if (A.slideBack < 0.002 && A.slideVel < 0.05) {
-        A.slideBack = 0; A.slideVel = 0;
-        if (A.emptyCharging) { A.emptyCharging = false; A.emptyHold = false; }
-    }
-    // 空仓挂机：退膛后短暂锁在后方
-    if (A.emptyHold && A.slideBack > 0.85) A.slideVel = 0;
-
-    // 应用到滑套组（向后 = +Z）
-    P.slide.position.z = A.slideBack * 0.115;
-
-    // 扳机回位
-    A.trigPull = Math.max(0, A.trigPull - dt * 7);
-    P.trigger.rotation.x = 0.25 - A.trigPull * 0.42;
-
-    // 弹壳抛物线 + 翻滚
-    if (A.shellT < 1) {
-        A.shellT += dt * 1.35;
-        const sh = P.shell;
-        A.shellVel.y -= 9.0 * dt;                 // 重力
-        sh.position.x += A.shellVel.x * dt;
-        sh.position.y += A.shellVel.y * dt;
-        sh.position.z += A.shellVel.z * dt;
-        sh.rotation.x += A.shellSpin.x * dt;
-        sh.rotation.y += A.shellSpin.y * dt;
-        sh.rotation.z += A.shellSpin.z * dt;
-        if (A.shellT >= 1 || sh.position.y < -0.4) sh.visible = false;
-    }
-
-    // 枪口闪光熄灭
-    if (P.muzzleGlow.visible) {
-        P.muzzleGlow.visible = false;
-        P.flash.visible = false;
-    }
-
-    // 待机呼吸（轻微上下浮动，让手里有"重量感"）
-    A.bobT += dt;
-    const bobY = Math.sin(A.bobT * 1.7) * 0.0035;
-    const bobX = Math.cos(A.bobT * 1.15) * 0.0025;
-    host.position.y = PISTOL_POS[1] + bobY - A.slideBack * 0.012;
-    host.position.x = PISTOL_POS[0] + bobX;
-    // 开火时枪口上跳（在模型自身朝向前方的基础上轻微俯仰）
-    host.rotation.x = -Math.PI / 2 + 0.06 + A.slideBack * 0.22 + (A.shellT < 0.35 ? (0.35 - A.shellT) * 0.12 : 0);
-    host.rotation.z = -0.02 - A.slideBack * 0.05;
-}
-
-/* ==================== 去水印（失败就原图） ==================== */
-function stripWatermark(img) {
-    const c = document.createElement('canvas');
-    c.width = img.width;
-    c.height = img.height;
-    const x = c.getContext('2d');
-    x.drawImage(img, 0, 0);
-    const w = Math.round(img.width * WM_W);
-    const h = Math.round(img.height * WM_H);
-    x.clearRect(img.width - w, img.height - h, w, h);
-    return c;
-}
-
-/* ==================== 挂载武器 Sprite ==================== */
-function createWeaponSprite(tex) {
-    if (weaponSprite) { camera.remove(weaponSprite); weaponSprite = null; }
-
-    const cfg = guns[currentGun];
-    const s = (tex.userData && tex.userData.scale) ? tex.userData.scale : cfg.scale;
-    const p = (tex.userData && tex.userData.pos) ? tex.userData.pos : cfg.pos;
-    const r = (tex.userData && tex.userData.rot !== undefined) ? tex.userData.rot : cfg.rot;
-
-    weaponBasePos = p.slice();
-    weaponFlashAt = (tex.userData && tex.userData.flashAt) ? tex.userData.flashAt : cfg.flashAt;
-
-    weaponSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: tex, depthTest: false, transparent: true
-    }));
-    weaponSprite.scale.set(s[0], s[1], 1);
-    weaponSprite.position.set(p[0], p[1], p[2]);
-    weaponSprite.material.rotation = r;
-    weaponSprite.renderOrder = 999;
-    camera.add(weaponSprite);
-}
-
-/* ==================== 武器加载：成功用图，失败换小手枪 ==================== */
-function loadWeapon() {
-    if (typeof THREE === 'undefined' || !camera) return;
-
-    const cfg = guns[currentGun];
-    const gunAtLoad = currentGun;
-
-    /* 已经缓存过 AK47 贴图 → 直接用贴图 */
-    if (gunTexCache[gunAtLoad]) {
-        createWeaponSprite(gunTexCache[gunAtLoad]);
-        return;
-    }
-
-    /* 贴图还没到：先挂 3D 小手枪顶上，绝不空手 */
-    createPistolMesh();
-
-    new THREE.TextureLoader().load(
-        cfg.file,
-        tex => {
-            tex.minFilter = THREE.LinearFilter;
-            let finalTex = tex;
-            try {
-                const clean = stripWatermark(tex.image);
-                finalTex = new THREE.CanvasTexture(clean);
-                finalTex.minFilter = THREE.LinearFilter;
-            } catch (e) {
-                finalTex = tex;
-            }
-
-            const img = tex.image;
-            const ratio = img.width / img.height;
-            const baseH = cfg.scale[1];
-            let w = baseH * ratio;
-            let h = baseH;
-            if (w > 2.2) { w = 2.2; h = w / ratio; }
-
-            finalTex.userData = {
-                scale: [w, h],
-                pos: cfg.pos,
-                rot: cfg.rot,
-                flashAt: cfg.flashAt
-            };
-
-            gunTexCache[gunAtLoad] = finalTex;
-            pistolRig = null; // 贴图到手，释放手枪模型
-
-            if (currentGun === gunAtLoad) {
-                createWeaponSprite(finalTex);
-            }
-        },
-        undefined,
-        () => {
-            /* 贴图加载失败 → 永久保留 3D 小手枪，游戏照常可玩 */
-            console.warn('ak47.png 未找到，使用 3D 模型手枪代替（功能不受影响）');
-            if (currentGun === gunAtLoad) createPistolMesh();
+    // 每 60ms 检查一次引擎是否就位，最多等 6 秒
+    const timer = setInterval(() => {
+        ticks++;
+        if (window.THREE) {
+            clearInterval(timer);
+            sub.textContent = 'ENGINE READY · BUILDING SCENE';
+            // 让浏览器先把这句话画出来，再干重活
+            requestAnimationFrame(() => {
+                try {
+                    initGame();
+                    boot.classList.add('hide');
+                    setTimeout(() => boot.remove(), 450);
+                } catch (e) {
+                    console.error(e);
+                    sub.textContent = 'INIT FAILED';
+                    err.style.display = 'block';
+                    err.textContent = '场景初始化失败：' + e.message;
+                }
+            });
+        } else if (ticks > 100) {
+            clearInterval(timer);
+            sub.textContent = 'ENGINE NOT FOUND';
+            err.style.display = 'block';
+            err.innerHTML = 'three.js 未能加载。<br>请检查网络，或把 three.min.js 下载到同目录并改为<br>&lt;script src="./three.min.js"&gt;&lt;/script&gt;';
         }
-    );
-}
+    }, 60);
+})();
 
-/* 当前手里拿的是不是 3D 手枪 */
-function isPistolWeapon() {
-    return !!(weaponSprite && weaponSprite.userData && weaponSprite.userData.isPistol);
-}
+/* ============================================================
+   2. 全局状态
+   ============================================================ */
+let scene, camera, renderer, raycaster;
+let isPlaying = false, score = 0, hits = 0, shots = 0;
+let timeLeft = 30;
+let weaponType = 'ak47', weaponMesh = null, pistolGroup = null;
+let isLocked = false, isCrouching = false;
+let yaw = 0, pitch = 0;
+let velX = 0, velZ = 0, jumpY = 0, vy = 0, onGround = true;
+let lastFrame = performance.now(), isDragging = false;
+let isFiring = false, lastFireTime = 0;
+let gunRecoil = 0, recoilAccum = 0;
+let sens = 2.0;
 
-/* 挂载 3D 手枪（替代贴图枪） */
-function createPistolMesh() {
-    if (weaponSprite && weaponSprite.userData && weaponSprite.userData.isPistol) return;
-    if (weaponSprite) { camera.remove(weaponSprite); weaponSprite = null; }
+// 手枪动画状态
+let pistolState = { slideZ: 0, slideVel: 0, trigger: 0, muzzle: 0, cycle: 0, shells: [] };
 
-    const rig = ensurePistolRig();
-    weaponSprite = rig.root;
-    weaponSprite.userData = { isPistol: true };
-    weaponSprite.position.set(PISTOL_POS[0], PISTOL_POS[1], PISTOL_POS[2]);
-    weaponSprite.renderOrder = 999;
-    camera.add(weaponSprite);
-    weaponFlashAt = PISTOL_FLASH;
-    Object.assign(pistolAnim, { slideBack: 0, slideVel: 0, targetBack: 0, trigPull: 0, shellT: 999, emptyCharging: false, emptyHold: false });
-    if (rig.parts.shell) rig.parts.shell.visible = false;
-}
+const WEAPONS = {
+    ak47: { name:'AK47', file:'ak47.png', mag:30, maxMag:30, dmg:25, rate:100, auto:true, kick:0.055, pos:[-0.42,-0.30,-0.78], scale:[1.15,0.52] }
+};
 
-/* ==================== 初始化 ==================== */
-function init() {
-    drawAllSilhouettes();
+const keyBinds = { forward:'w', backward:'s', left:'a', right:'d', jump:' ', crouch:'c', reload:'r' };
+const keys = {};
+let settingKey = null;
 
-    if (typeof THREE === 'undefined') {
-        loadStatus.textContent = 'ENGINE LOAD FAILED · 请刷新重试';
-        loadStatus.classList.add('err');
-        clearInterval(bootTimer);
-        return;
-    }
+const texCache = {};
+const TARGETS = [];
 
+/* ============================================================
+   3. DOM 引用
+   ============================================================ */
+const menu = document.getElementById('menu');
+const hud = document.getElementById('hud');
+const crosshair = document.getElementById('crosshair');
+
+/* ============================================================
+   4. 初始化
+   ============================================================ */
+function initGame() {
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x050508, 30, 90);
+    scene.background = new THREE.Color(0x080b12);
+    scene.fog = new THREE.Fog(0x080b12, 25, 130);
 
-    camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+    camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
     camera.rotation.order = 'YXZ';
     camera.position.set(0, 1.6, 0);
     scene.add(camera);
 
-    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(innerWidth, innerHeight);
     document.getElementById('game-container').appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-    scene.add(new THREE.GridHelper(100, 100, 0x1c1c20, 0x14161c));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+    dir.position.set(12, 24, 10);
+    scene.add(dir);
+    const fill = new THREE.HemisphereLight(0x88aaff, 0x223344, 0.4);
+    scene.add(fill);
+
+    // 地面
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(220, 220),
+        new THREE.MeshLambertMaterial({ color: 0x141922 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(220, 110, 0x1e2a3e, 0x161e2c);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // 靶场围栏
+    buildRange();
 
     raycaster = new THREE.Raycaster();
 
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('mouseup', onUp);
-    document.addEventListener('pointerlockchange', onLock);
-    startBtn.addEventListener('click', start);
-    renderer.domElement.addEventListener('click', () => {
-        /* 丢失锁定后点击画面重新锁定，而不是把人踢回菜单 */
-        if (isPlaying && !isLocked) requestLock();
-    });
-    window.addEventListener('contextmenu', e => e.preventDefault());
-    window.addEventListener('resize', onResize);
+    // 立刻挂手枪（不等贴图）
+    createPistolMesh();
+    // 后台加载 AK 贴图
+    loadAKTexture();
 
-    loadWeapon();
+    bindEvents();
+    renderKeys();
+    syncCrosshairStyle();
+
+    menu.classList.remove('hidden');
     animate();
-    finishLoading();
 }
 
-function onResize() {
-    if (!camera || !renderer) return;
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-}
-
-/* ==================== 视角工具 ==================== */
-function resetView() {
-    baseYaw = 0; basePitch = 0;
-    recoilPitch = 0; recoilYaw = 0; recoilAccum = 0;
-    mouseDX = 0; mouseDY = 0;
-    camera.rotation.set(0, 0, 0);
-}
-
-/* 每帧合成视角：唯一写入 camera.rotation 的地方 */
-function applyView() {
-    const p = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, basePitch + recoilPitch));
-    camera.rotation.set(p, baseYaw + recoilYaw, 0);
-}
-
-function requestLock() {
-    if (renderer && renderer.domElement) {
-        const p = renderer.domElement.requestPointerLock({ unadjustedMovement: true });
-        if (p && p.catch) p.catch(() => { try { renderer.domElement.requestPointerLock(); } catch (e) {} });
+/* ============================================================
+   5. 靶场场景
+   ============================================================ */
+function buildRange() {
+    const wallMat = new THREE.MeshLambertMaterial({ color: 0x232c3c });
+    // 后墙
+    const back = new THREE.Mesh(new THREE.BoxGeometry(80, 12, 1), wallMat);
+    back.position.set(0, 6, -38);
+    scene.add(back);
+    // 两侧
+    [-40, 40].forEach(x => {
+        const side = new THREE.Mesh(new THREE.BoxGeometry(1, 12, 80), wallMat);
+        side.position.set(x, 6, 0);
+        scene.add(side);
+    });
+    // 顶灯
+    for (let i = -3; i <= 3; i++) {
+        const lamp = new THREE.Mesh(
+            new THREE.BoxGeometry(6, 0.2, 0.6),
+            new THREE.MeshBasicMaterial({ color: 0xaaccff })
+        );
+        lamp.position.set(i * 10, 9, -20);
+        scene.add(lamp);
     }
+    // 掩体
+    for (let i = 0; i < 8; i++) {
+        const w = 1.6 + Math.random() * 2.2;
+        const h = 1 + Math.random() * 1.4;
+        const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshLambertMaterial({ color: 0x2b3548 }));
+        const x = (Math.random() - 0.5) * 54;
+        const z = -6 - Math.random() * 26;
+        box.position.set(x, h / 2, z);
+        scene.add(box);
+    }
+    // 初始靶子
+    for (let i = 0; i < 5; i++) spawnTarget();
 }
 
-/* ==================== 游戏流程 ==================== */
-function start() {
-    if (!renderer) return;
-
-    score = 0; timeLeft = 30; isFiring = false; isScoped = false;
-    resetView();
-    chSpread = 0; syncCrosshair();
-
-    scoreEl.textContent = '00';
-    timeEl.textContent = '30';
-    timeEl.classList.remove('low');
-
-    overlayEl.classList.add('hidden');
-    resumeEl.style.display = 'none';
-    hudEl.style.opacity = 1;
-    crossEl.style.opacity = 1;
-
-    targets.forEach(t => scene.remove(t));
-    targets = [];
-    for (let i = 0; i < 3; i++) spawn();
-
-    loadWeapon();
-    isPlaying = true;
-    requestLock();
-
-    clearInterval(timer);
-    timer = setInterval(() => {
-        timeLeft--;
-        timeEl.textContent = timeLeft;
-        if (timeLeft <= 5) timeEl.classList.add('low');
-        if (timeLeft <= 0) end();
-    }, 1000);
-}
-
-function end() {
-    isPlaying = false;
-    isFiring = false;
-    isScoped = false;
-    clearInterval(timer);
-    if (document.pointerLockElement) document.exitPointerLock();
-
-    scopeEl.style.display = 'none';
-    crossEl.style.opacity = 0;
-    hudEl.style.opacity = 0;
-    resumeEl.style.display = 'none';
-    if (weaponSprite) weaponSprite.visible = true;
-
-    lastResult.textContent = score + ' 分';
-    startText.textContent = 'REDEPLOY';
-    startSub.textContent = '再来一局';
-    overlayEl.classList.remove('hidden');
-}
-
-function spawn() {
-    const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.5, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0x2e5bff })
+function spawnTarget() {
+    const g = new THREE.Group();
+    const isHead = Math.random() < 0.35;
+    const r = isHead ? 0.28 : 0.55;
+    const mat = new THREE.MeshLambertMaterial({
+        color: isHead ? 0xff5566 : 0x66aaff,
+        emissive: isHead ? 0x441111 : 0x112244
+    });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
+    g.add(ball);
+    const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 1.35, 0.035, 8, 24),
+        new THREE.MeshBasicMaterial({ color: isHead ? 0xff8899 : 0x99ccff })
     );
-    const dist = Math.random() * 10 + 10;
-    const angle = (Math.random() - 0.5) * Math.PI;
-    mesh.position.set(
-        Math.sin(angle) * dist,
-        (Math.random() - 0.5) * 5 + 1.6,
-        -Math.cos(angle) * dist
+    g.add(ring);
+
+    g.position.set(
+        (Math.random() - 0.5) * 50,
+        1.4 + Math.random() * 2.6,
+        -8 - Math.random() * 26
     );
-    scene.add(mesh);
-    targets.push(mesh);
+    g.userData = { isHead, baseY: g.position.y, phase: Math.random() * 6.28, alive: true };
+    scene.add(g);
+    TARGETS.push(g);
 }
 
+/* ============================================================
+   6. 武器：3D 手枪（G17 风格）
+   ============================================================ */
+function isPistolWeapon() { return weaponType === 'pistol'; }
+
+function createPistolMesh() {
+    if (pistolGroup) camera.remove(pistolGroup);
+    pistolGroup = new THREE.Group();
+
+    const steel = new THREE.MeshStandardMaterial({ color: 0x2b3038, metalness: 0.92, roughness: 0.3 });
+    const poly  = new THREE.MeshStandardMaterial({ color: 0x15181d, metalness: 0.18, roughness: 0.86 });
+    const dark  = new THREE.MeshStandardMaterial({ color: 0x0b0d10, metalness: 0.6, roughness: 0.5 });
+
+    // ---- 滑套组 ----
+    const slide = new THREE.Group();
+    const slideBody = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.09, 0.43), steel);
+    slide.add(slideBody);
+    // 前端楔形收窄
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.07, 0.06), steel);
+    nose.position.set(0, -0.005, -0.245);
+    slide.add(nose);
+    // 两侧防滑齿
+    for (let i = 0; i < 14; i++) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.062, 0.006), dark);
+        tooth.position.set(0, 0, 0.135 + i * 0.0135);
+        slide.add(tooth);
+    }
+    // 抛壳窗（右侧凹陷示意）
+    const port = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.042, 0.115), dark);
+    port.position.set(0.043, 0.012, -0.045);
+    slide.add(port);
+    // 照门
+    const rearSight = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.016, 0.014), dark);
+    rearSight.position.set(0, 0.053, 0.185);
+    slide.add(rearSight);
+    // 准星 + 夜光点
+    const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.018, 0.012), dark);
+    frontSight.position.set(0, 0.054, -0.205);
+    slide.add(frontSight);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.007, 8, 8), new THREE.MeshBasicMaterial({ color: 0x60a5fa }));
+    dot.position.set(0, 0.064, -0.208);
+    slide.add(dot);
+    slide.position.set(0, 0.028, 0);
+    pistolGroup.add(slide);
+    pistolState.slide = slide;
+
+    // ---- 枪管组 ----
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.155, 14), steel);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0, 0.026, -0.225);
+    pistolGroup.add(barrel);
+    const muzzleFace = new THREE.Mesh(new THREE.CircleGeometry(0.017, 14), dark);
+    muzzleFace.position.set(0, 0.026, -0.302);
+    pistolGroup.add(muzzleFace);
+    // 膛口亮点
+    const muzzleGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.022, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffcc66, transparent: true, opacity: 0 })
+    );
+    muzzleGlow.position.set(0, 0.026, -0.31);
+    pistolGroup.add(muzzleGlow);
+    pistolState.muzzleGlow = muzzleGlow;
+
+    // ---- 底把组 ----
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.038, 0.33), poly);
+    frame.position.set(0, -0.032, 0.02);
+    pistolGroup.add(frame);
+    // 扳机护圈
+    const guard = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 8, 16, Math.PI), poly);
+    guard.rotation.set(Math.PI / 2, 0, Math.PI);
+    guard.position.set(0, -0.058, -0.048);
+    pistolGroup.add(guard);
+    // 握把（后倾 17°）
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.175, 0.082), poly);
+    grip.position.set(0, -0.108, 0.118);
+    grip.rotation.x = -0.297;
+    pistolGroup.add(grip);
+    // 握把防滑纹
+    for (let i = 0; i < 6; i++) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.071, 0.009, 0.084), dark);
+        rib.position.set(0, -0.056 - i * 0.024, 0.104 + i * 0.0035);
+        rib.rotation.x = -0.297;
+        pistolGroup.add(rib);
+    }
+    // 弹匣底
+    const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.016, 0.088), dark);
+    magBase.position.set(0, -0.196, 0.146);
+    magBase.rotation.x = -0.297;
+    pistolGroup.add(magBase);
+    // 扳机
+    const trigger = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.034, 0.010), dark);
+    trigger.position.set(0, -0.046, -0.044);
+    pistolGroup.add(trigger);
+    pistolState.trigger = trigger;
+
+    // ---- 屏幕挂载姿态：整体转 -90° 让枪口朝向 -Z ----
+    pistolGroup.rotation.x = -Math.PI / 2;
+    pistolGroup.position.set(0.27, -0.29, -0.62);
+    pistolGroup.scale.setScalar(1.0);
+    pistolState.baseRotX = -Math.PI / 2;
+    pistolState.basePos = new THREE.Vector3(0.27, -0.29, -0.62);
+
+    camera.add(pistolGroup);
+    weaponType = 'pistol';
+    document.getElementById('weaponName').textContent = 'G17';
+    document.getElementById('ammoMag').textContent = '17';
+    document.getElementById('ammoRes').textContent = '∞';
+}
+
+/* ============================================================
+   7. AK 贴图加载（成功后替换手枪）
+   ============================================================ */
+function loadAKTexture() {
+    const cfg = WEAPONS.ak47;
+    const finish = (tex) => {
+        texCache.ak47 = tex;
+        if (weaponType === 'pistol') swapToAK(tex);
+    };
+    const fail = () => {
+        console.warn('ak47.png 未找到，使用 3D 模型手枪代替（功能不受影响）');
+    };
+    if (texCache.ak47) return finish(texCache.ak47);
+
+    const loader = new THREE.TextureLoader();
+    const timeout = setTimeout(fail, 3500);
+    loader.load(cfg.file,
+        tex => { clearTimeout(timeout); finish(tex); },
+        undefined,
+        () => { clearTimeout(timeout); fail(); }
+    );
+}
+
+function swapToAK(tex) {
+    if (pistolGroup) { camera.remove(pistolGroup); pistolGroup = null; }
+    if (weaponMesh) camera.remove(weaponMesh);
+
+    const cfg = WEAPONS.ak47;
+    const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+    weaponMesh = new THREE.Sprite(mat);
+    weaponMesh.scale.set(cfg.scale[0], cfg.scale[1], 1);
+    weaponMesh.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+    weaponMesh.renderOrder = 999;
+    camera.add(weaponMesh);
+
+    weaponType = 'ak47';
+    document.getElementById('weaponName').textContent = 'AK47';
+    document.getElementById('ammoMag').textContent = cfg.mag;
+    document.getElementById('ammoRes').textContent = '∞';
+}
+
+/* ============================================================
+   8. 手枪动画：开火 / 抛壳 / 退膛
+   ============================================================ */
+function pistolFireAnim() {
+    pistolState.slideVel += 2.6;          // 滑套后坐冲量
+    pistolState.trigger = 1;
+    pistolState.muzzle = 1;
+    pistolState.cycle++;
+    ejectShell();
+    // 连打 14 发演示一次退膛
+    if (pistolState.cycle % 14 === 0) pistolSlideRelease();
+}
+
+function ejectShell() {
+    if (!pistolGroup) return;
+    const shell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0075, 0.0075, 0.021, 8),
+        new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.95, roughness: 0.28 })
+    );
+    // 从抛壳窗位置生成
+    shell.position.set(0.047, 0.040, -0.030);
+    shell.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    pistolGroup.add(shell);
+    pistolState.shells.push({
+        mesh: shell,
+        vx: 0.9 + Math.random() * 0.7,
+        vy: 1.1 + Math.random() * 0.6,
+        vz: 0.25 + Math.random() * 0.35,
+        rx: (Math.random() - 0.5) * 16,
+        ry: (Math.random() - 0.5) * 16,
+        rz: (Math.random() - 0.5) * 16,
+        life: 1.4
+    });
+}
+
+function pistolSlideRelease() {
+    // 滑套拉到后方 → 停顿 → 释放复进
+    pistolState.slideVel += 5.5;
+    setTimeout(() => { pistolState.slideVel += 3.0; ejectShell(); }, 140);
+}
+
+function updatePistolAnim(dt) {
+    if (!pistolGroup) return;
+    const st = pistolState;
+
+    // 滑套弹簧阻尼
+    st.slideVel += (-st.slideZ * 320 - st.slideVel * 26) * dt;
+    st.slideZ += st.slideVel * dt;
+    if (st.slide) st.slide.position.z = st.slideZ;
+
+    // 扳机回弹
+    st.trigger = Math.max(0, st.trigger - dt * 9);
+    if (st.trigger && typeof st.trigger === 'object') {
+        st.trigger.position.z = -0.044 + st.trigger * 0.008;
+    }
+
+    // 膛口闪光
+    if (st.muzzleGlow) {
+        st.muzzle = Math.max(0, st.muzzle - dt * 14);
+        st.muzzleGlow.material.opacity = st.muzzle;
+        st.muzzleGlow.scale.setScalar(1 + st.muzzle * 0.8);
+    }
+
+    // 弹壳物理
+    for (let i = st.shells.length - 1; i >= 0; i--) {
+        const s = st.shells[i];
+        s.vy -= 9.8 * dt;
+        s.mesh.position.x += s.vx * dt;
+        s.mesh.position.y += s.vy * dt;
+        s.mesh.position.z += s.vz * dt;
+        s.mesh.rotation.x += s.rx * dt;
+        s.mesh.rotation.y += s.ry * dt;
+        s.mesh.rotation.z += s.rz * dt;
+        s.life -= dt;
+        if (s.life <= 0 || s.mesh.position.y < -0.5) {
+            pistolGroup.remove(s.mesh);
+            s.mesh.geometry.dispose();
+            s.mesh.material.dispose();
+            st.shells.splice(i, 1);
+        }
+    }
+
+    // 待机呼吸 + 枪口上跳
+    const t = performance.now() * 0.001;
+    const breathe = Math.sin(t * 1.6) * 0.004;
+    pistolGroup.position.set(
+        st.basePos.x + Math.sin(t * 0.9) * 0.003,
+        st.basePos.y + breathe + st.slideZ * 0.05,
+        st.basePos.z + st.slideZ * 0.10
+    );
+    pistolGroup.rotation.x = st.baseRotX + st.slideZ * 0.55;
+}
+
+/* ============================================================
+   9. 开火
+   ============================================================ */
 function shoot() {
     if (!isPlaying) return;
+    const w = WEAPONS.ak47;
+    shots++;
 
-    const cfg = guns[currentGun];
-    const now = performance.now();
-
-    /* 3D 手枪：触发滑套后坐 + 抛壳动画，连打够数自动退膛一次 */
-    if (weaponSprite && weaponSprite.userData && weaponSprite.userData.isPistol) {
-        pistolFireAnim();
-        onPistolCycle();
-    }
-
-    /* 枪口闪光 */
-    flashEl.style.background = `radial-gradient(circle at ${weaponFlashAt}, rgba(150,195,255,.30), transparent 52%)`;
-    flashEl.style.opacity = 1;
-    setTimeout(() => { flashEl.style.opacity = 0; }, 60);
-
-    /* ---- 后坐力：只往上抬 + 水平随机散布，写进独立变量，绝不污染 basePitch ---- */
-    // 连发累积越高，单发上抬略增益，但上限受控，松手后自动回落
-    recoilAccum = Math.min(recoilAccum + 1, 12);
-    const spreadMul = 1 + recoilAccum * 0.05;
-    recoilPitch += cfg.kickUp * spreadMul;                       // 向上 = pitch 增大（视角抬升）
-    recoilYaw   += (Math.random() - 0.5) * 2 * cfg.kickSide;    // 左右随机散布
-
-    /* 准心扩散反馈 */
-    chSpread = Math.min(chSpread + 2.2, 12);
-    syncCrosshair();
-
-    /* 命中判定：用合成后的真实相机朝向，保证"看到哪打到哪" */
-    raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-    const hits = raycaster.intersectObjects(targets);
-
-    if (hits.length > 0) {
-        score++;
-        scoreEl.textContent = String(score).padStart(2, '0');
-        hitEl.classList.add('show');
-        setTimeout(() => hitEl.classList.remove('show'), 180);
-
-        scene.remove(hits[0].object);
-        targets = targets.filter(t => t !== hits[0].object);
-        spawn();
-    }
-
-    /* 3D 手枪（G17 兜底）表现层：开火后坐 + 抛壳 + 计数触发退膛 */
     if (isPistolWeapon()) {
         pistolFireAnim();
-        onPistolCycle();
-    }
-
-    lastFire = now;
-}
-
-/* ==================== 交互 ==================== */
-function onMove(e) {
-    if (!isLocked || !isPlaying) return;
-    /* 只缓存增量，真正的应用放到 animate 里，避免事件重入导致视角被重复积分 */
-    mouseDX += e.movementX || 0;
-    mouseDY += e.movementY || 0;
-}
-
-function onDown(e) {
-    if (!isPlaying) return;
-    if (!isLocked) { requestLock(); return; }
-
-    if (e.button === 0) {
-        isFiring = true;
-        shoot();
-    }
-}
-
-function onUp(e) {
-    if (e.button === 0) {
-        isFiring = false;
-        recoilAccum = 0; // 松手立刻停止累积，视角开始回落
-    }
-    if (e.button === 2) {
-        isScoped = false;
-        scopeEl.style.display = 'none';
-        if (weaponSprite) weaponSprite.visible = true;
-        if (isPlaying) { crossEl.style.opacity = 1; syncCrosshair(); }
-    }
-}
-
-function onLock() {
-    if (!renderer) return;
-    isLocked = document.pointerLockElement === renderer.domElement;
-    if (!isLocked && isPlaying) {
-        isFiring = false;
-        recoilAccum = 0;
-        resumeEl.style.display = 'flex';   // 暂停而不是直接踢回菜单，避免误触甩飞视角
-    } else if (isLocked && isPlaying) {
-        resumeEl.style.display = 'none';
-    }
-}
-
-/* ==================== 武器姿态 ==================== */
-function applyWeaponPose(dt) {
-    if (!weaponSprite) return;
-
-    /* 3D 手枪：交给它自己的动画状态机（后坐/抛壳/退膛） */
-    if (weaponSprite.userData && weaponSprite.userData.isPistol) {
-        updatePistolAnim(dt);
-        return;
-    }
-
-    const p = weaponBasePos;
-    const swayX = Math.sin(swayT * 1.6) * 0.004;
-    const swayY = Math.cos(swayT * 2.2) * 0.004;
-
-    /* 视觉后坐：枪身后坐 + 轻微上跳，纯表现，不改视角逻辑 */
-    const kick = Math.min(recoilPitch * 2.2, 0.12);
-    weaponSprite.position.set(
-        p[0] + swayX,
-        p[1] + swayY - kick * 0.45,
-        p[2] + kick * 0.9
-    );
-    weaponSprite.material.rotation = (guns[currentGun].rot || 0) - recoilPitch * 1.6;
-}
-
-/* ==================== 渲染循环 ==================== */
-let lastT = performance.now();
-
-function animate() {
-    requestAnimationFrame(animate);
-
-    const now = performance.now();
-    const dt = Math.min((now - lastT) / 1000, 0.05);
-    lastT = now;
-
-    /* --- 消费鼠标增量（阻尼平滑，且只写 base，永不写 recoil） --- */
-    if (isLocked && isPlaying) {
-        const s = isScoped ? sensScale * 0.3 : sensScale;
-        baseYaw   -= mouseDX * s;
-        basePitch -= mouseDY * s;
-        basePitch  = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, basePitch)); // 硬夹紧
-        mouseDX = 0; mouseDY = 0;
+        gunRecoil = 0.065;
     } else {
-        mouseDX = 0; mouseDY = 0;
+        gunRecoil = w.kick;
+        if (w.mag > 0) {
+            w.mag--;
+            document.getElementById('ammoMag').textContent = w.mag;
+        }
     }
 
-    /* --- 连发 --- */
-    const cfg = guns[currentGun];
-    if (isPlaying && isFiring && cfg.auto && now - lastFire > cfg.rof) {
-        shoot();
+    // 后坐力：只累加上抬，由主循环衰减
+    recoilAccum += 0.020;
+    recoilAccum = Math.min(recoilAccum, 0.11);
+
+    raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+    const meshes = TARGETS.filter(t => t.userData.alive);
+    const hitsArr = raycaster.intersectObjects(meshes, true);
+
+    if (hitsArr.length > 0) {
+        let obj = hitsArr[0].object;
+        while (obj && !TARGETS.includes(obj)) obj = obj.parent;
+        if (obj && obj.userData.alive) {
+            obj.userData.alive = false;
+            const isHead = obj.userData.isHead;
+            hits++;
+            score += isHead ? 100 : 50;
+            showHitmarker(true);
+            scene.remove(obj);
+            TARGETS.splice(TARGETS.indexOf(obj), 1);
+            setTimeout(spawnTarget, 420);
+            updateHUD();
+        }
     }
-
-    /* --- 后坐力独立衰减回 0：停止开火必然回到原视角，不会残留下坠 --- */
-    const rec = Math.exp(-cfg.kickRecover * dt);
-    recoilPitch *= rec;
-    recoilYaw   *= rec;
-    if (Math.abs(recoilPitch) < 1e-4) recoilPitch = 0;
-    if (Math.abs(recoilYaw)   < 1e-4) recoilYaw = 0;
-
-    /* --- 准心扩散回收 --- */
-    chSpread = Math.max(0, chSpread - 12 * dt);
-    syncCrosshair();
-
-    /* --- 合成并写入相机（唯一出口） --- */
-    applyView();
-
-    swayT += dt;
-    applyWeaponPose(dt);
-
-    if (renderer) renderer.render(scene, camera);
+    updateHUD();
 }
 
-window.addEventListener('load', init);
-</script>
-</body>
-</html>
+/* ============================================================
+   10. 事件绑定
+   ============================================================ */
+function bindEvents() {
+    document.getElementById('startBtn').onclick = () => {
+        menu.classList.add('hidden');
+        hud.style.opacity = 1;
+        crosshair.style.opacity = 1;
+        isPlaying = true;
+        score = 0; hits = 0; shots = 0; timeLeft = 30;
+        updateHUD();
+        requestPointerLock();
+    };
+
+    document.body.addEventListener('click', () => {
+        if (isPlaying && !isLocked) requestPointerLock();
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+        isLocked = document.pointerLockElement === renderer.domElement;
+    });
+
+    document.addEventListener('mousedown', e => {
+        if (!isPlaying) return;
+        if (!isLocked) { requestPointerLock(); return; }
+        if (e.button === 0) {
+            isDragging = true;
+            isFiring = true;
+            shoot();
+        }
+    });
+
+    document.addEventListener('mouseup', e => {
+        if (e.button === 0) { isDragging = false; isFiring = false; }
+    });
+
+    document.addEventListener('mousemove', e => {
+        if (!isPlaying) return;
+        if (isLocked || isDragging) {
+            yaw   -= e.movementX * 0.0009 * sens;
+            pitch -= e.movementY * 0.0009 * sens;
+            pitch = Math.max(-1.5, Math.min(1.5, pitch));
+        }
+    });
+
+    window.addEventListener('keydown', e => {
+        if (settingKey) {
+            e.preventDefault();
+            keyBinds[settingKey] = e.key.toLowerCase();
+            settingKey = null;
+            renderKeys();
+            return;
+        }
+        const k = e.key.toLowerCase();
+        for (const a in keyBinds) if (keyBinds[a] === k) keys[a] = true;
+        if (k === 'escape' && isPlaying) {
+            isPlaying = false;
+            menu.classList.remove('hidden');
+            hud.style.opacity = 0;
+            crosshair.style.opacity = 0;
+            document.exitPointerLock();
+        }
+    });
+
+    window.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
+        for (const a in keyBinds) if (keyBinds[a] === k) keys[a] = false;
+    });
+
+    window.addEventListener('contextmenu', e => e.preventDefault());
+
+    window.addEventListener('

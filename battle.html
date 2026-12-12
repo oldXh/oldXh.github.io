@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>死斗</title>
-<script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- 引擎：jsDelivr 优先，失败自动回退 cdnjs -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+  if (!window.THREE) {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+  }
+</script>
 <style>
     :root {
         --bg: #050508;
@@ -404,8 +410,12 @@ function initGame() {
         camera.rotation.order = 'YXZ';
         scene.add(camera);
 
-        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         renderer.setSize(innerWidth, innerHeight);
+        // 胶衣是低粗糙度高反光材质，必须开色调映射，否则高光会糊成一片死白
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
         document.getElementById('game-container').appendChild(renderer.domElement);
 
         scene.add(new THREE.AmbientLight(0xb8c4d8, 0.55));
@@ -419,6 +429,34 @@ function initGame() {
         // 底部补光，消除死黑
         const bounce = new THREE.HemisphereLight(0x93b4d8, 0x2a2018, 0.45);
         scene.add(bounce);
+
+        // ★ 环境贴图：给胶衣提供反射内容（深空顶光 + 地平线亮带 + 地面）
+        //   没有 envMap 的话低粗糙度材质只会变成死黑，这是胶衣反光的关键
+        try {
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            pmrem.compileEquirectangularShader();
+            const cv = document.createElement('canvas');
+            cv.width = 512; cv.height = 256;
+            const ctx = cv.getContext('2d');
+            const grd = ctx.createLinearGradient(0, 0, 0, 256);
+            grd.addColorStop(0.00, '#0a1220');   // 天顶：深蓝黑
+            grd.addColorStop(0.38, '#2b4a6e');   // 上方冷光
+            grd.addColorStop(0.49, '#a8c4e0');   // 地平线亮带（反射出腰线高光）
+            grd.addColorStop(0.52, '#1a1f28');   // 地平线以下
+            grd.addColorStop(1.00, '#05070a');   // 地面
+            ctx.fillStyle = grd;
+            ctx.fillRect(0, 0, 512, 256);
+            // 顶部几块亮斑，模拟顶灯光源，在胶衣上形成条状高光
+            ctx.fillStyle = 'rgba(255,244,224,0.95)';
+            [[90, 34, 46], [250, 22, 60], [420, 38, 40]].forEach(([x, y, r]) => {
+                ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, 6.3); ctx.fill();
+            });
+            const envTex = pmrem.fromEquirectangular(new THREE.CanvasTexture(cv));
+            scene.environment = envTex.texture;
+            cv.remove();
+        } catch (e) {
+            console.warn('环境贴图生成失败，胶衣反光会偏弱', e);
+        }
 
         const floorGeo = new THREE.PlaneGeometry(200, 200);
         const floorMat = new THREE.MeshLambertMaterial({ color: 0x11141c });
@@ -865,23 +903,55 @@ function buildMap() {
 
 
 /* ==========================================================
-   人形建模 —— 明日香风格（橙红 plugsuit + 接口线 + 双马尾）
-   纯原创建模，不引用任何外部素材
+   人形建模 —— 明日香风格·紧身胶衣（Latex Plugsuit）
+   · 胶衣用低粗糙度 + 清漆层 + 曝光度提升，出湿亮反光
+   · 躯干/四肢用 LatheGeometry 车削出真实身材曲线（胸-腰-胯-腿）
+   · 纯原创建模，不引用任何外部素材
    ========================================================== */
+
+// 车削轮廓辅助：把 [半径, 高度] 点列转成平滑闭合的旋转体
+function lathe(pts, seg) {
+    const v = pts.map(p => new THREE.Vector2(Math.max(p[0], 0.004), p[1]));
+    const g = new THREE.LatheGeometry(v, seg || 18);
+    g.computeVertexNormals();
+    return g;
+}
+
 const MAT = {
-    // 橙色战斗服主体
-    suit:  () => new THREE.MeshStandardMaterial({ color: 0xd94f28, roughness: 0.62, metalness: 0.14 }),
-    // 深绿/墨色拼接（明日香经典配色）
-    suitB: () => new THREE.MeshStandardMaterial({ color: 0x1d3a35, roughness: 0.7, metalness: 0.1 }),
-    // 白色装甲件（胸甲、护膝、护肩）
-    armor: () => new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.38, metalness: 0.22 }),
-    skin:  () => new THREE.MeshStandardMaterial({ color: 0xf3d3bb, roughness: 0.82, metalness: 0.03 }),
-    hair:  () => new THREE.MeshStandardMaterial({ color: 0xe0b34a, roughness: 0.55, metalness: 0.12 }),
-    eye:   () => new THREE.MeshStandardMaterial({ color: 0x3aa8d8, roughness: 0.18, metalness: 0.4, emissive: 0x0d3546 }),
-    glass: () => new THREE.MeshStandardMaterial({ color: 0x111820, roughness: 0.08, metalness: 0.9 }),
-    plug:  () => new THREE.MeshStandardMaterial({ color: 0x2fd8c8, roughness: 0.3, metalness: 0.5, emissive: 0x0d5a52 }),
-    gun:   () => new THREE.MeshStandardMaterial({ color: 0x23272e, roughness: 0.45, metalness: 0.85 }),
-    boot:  () => new THREE.MeshStandardMaterial({ color: 0x171a1f, roughness: 0.75, metalness: 0.15 })
+    // ★ 胶衣主体：乳胶质感 —— 粗糙度极低、带清漆层、金属度微抬以强化高光
+    suit: () => {
+        const m = new THREE.MeshStandardMaterial({
+            color: 0xc23a1c, roughness: 0.14, metalness: 0.22
+        });
+        m.envMapIntensity = 1.6;
+        return m;
+    },
+    // ★ 胶衣拼接色（墨绿）：同一套乳胶参数，只换色
+    suitB: () => {
+        const m = new THREE.MeshStandardMaterial({
+            color: 0x14332e, roughness: 0.16, metalness: 0.20
+        });
+        m.envMapIntensity = 1.6;
+        return m;
+    },
+    // ★ 亮面胶衣饰条 / 护腰硬胶件：更亮，接近漆皮
+    gloss: () => {
+        const m = new THREE.MeshStandardMaterial({
+            color: 0x1b1f26, roughness: 0.07, metalness: 0.34
+        });
+        m.envMapIntensity = 2.0;
+        return m;
+    },
+    // 少量硬质装甲（护肩、胸甲边、膝甲）——哑光白，和胶衣形成反差
+    armor: () => new THREE.MeshStandardMaterial({ color: 0xe6e3da, roughness: 0.42, metalness: 0.2 }),
+    // 皮肤：只露脸和手，比胶衣哑，反差更明显
+    skin:  () => new THREE.MeshStandardMaterial({ color: 0xf3d3bb, roughness: 0.78, metalness: 0.03 }),
+    hair:  () => new THREE.MeshStandardMaterial({ color: 0xe0b34a, roughness: 0.5, metalness: 0.16 }),
+    eye:   () => new THREE.MeshStandardMaterial({ color: 0x3aa8d8, roughness: 0.14, metalness: 0.45, emissive: 0x0d3546 }),
+    glass: () => new THREE.MeshStandardMaterial({ color: 0x111820, roughness: 0.05, metalness: 0.95 }),
+    plug:  () => new THREE.MeshStandardMaterial({ color: 0x2fd8c8, roughness: 0.22, metalness: 0.55, emissive: 0x0d5a52 }),
+    gun:   () => new THREE.MeshStandardMaterial({ color: 0x23272e, roughness: 0.42, metalness: 0.88 }),
+    boot:  () => new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.28, metalness: 0.35 })  // 靴子也是漆皮
 };
 
 /* 创建一个精细人形，返回 { group, parts, anim } */
@@ -896,79 +966,148 @@ function createHumanoid(tint) {
         return mesh;
     };
 
-    // ---- 骨盆（原点在脚底，骨盆高 0.92） ----
-    const pelvis = add(new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.20, 0.19), MAT.suit()), 'pelvis');
-    pelvis.position.y = 0.92;
-    // 髋侧装甲
+    /* ---------- 躯干：一整条从胯到颈的胶衣连体，车削出曲线 ----------
+       轮廓 [半径, 高度]：胯宽 → 收腰 → 胸廓外扩 → 锁骨收窄 → 颈 */
+    const torsoCurve = [
+        [0.005, 0.00], [0.150, 0.01], [0.158, 0.05], [0.152, 0.12],  // 胯/臀
+        [0.138, 0.20], [0.124, 0.28], [0.118, 0.34],                  // 收腰
+        [0.126, 0.40], [0.142, 0.47], [0.152, 0.53], [0.154, 0.57],   // 胸廓外扩
+        [0.146, 0.62], [0.128, 0.66], [0.104, 0.69], [0.070, 0.715],  // 锁骨收窄
+        [0.048, 0.73], [0.046, 0.775], [0.005, 0.78]
+    ];
+    const torso = add(new THREE.Mesh(lathe(torsoCurve, 22), MAT.suit()), 'torso');
+    torso.position.y = 0.86;          // 底部贴胯，顶部到颈根（约 1.64）
+
+    // 胸部隆起（胶衣会紧贴并强调胸型，用两个压扁球体贴在胸廓前侧）
     [-1, 1].forEach(s => {
-        const hip = add(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.16, 0.20), MAT.armor()), 'pelvis');
-        hip.position.set(s * 0.155, 0.92, 0);
+        const bust = add(new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), MAT.suit()), 'torso');
+        bust.position.set(s * 0.062, 1.385, 0.088);
+        bust.scale.set(1.0, 0.86, 0.72);
     });
 
-    // ---- 躯干（腰 → 胸，略收腰） ----
-    const torso = add(new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.46, 14), MAT.suit()), 'torso');
-    torso.position.y = 1.24;
-    // 胸甲
-    const chest = add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.19), MAT.armor()), 'torso');
-    chest.position.set(0, 1.33, 0.015);
-    // 墨绿拼接腰封
-    const belt = add(new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.16, 0.09, 14), MAT.suitB()), 'torso');
-    belt.position.y = 1.04;
-    // 接口线（plug suit 胸口接口）
-    const plug = add(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.012, 12), MAT.plug()), 'torso');
-    plug.rotation.x = Math.PI / 2;
-    plug.position.set(0, 1.36, 0.105);
-    const plugRing = add(new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.007, 8, 16), MAT.armor()), 'torso');
-    plugRing.position.set(0, 1.36, 0.102);
+    // 腹肌 / 人中线压纹（胶衣下的结构起伏，细长暗条）
+    const absLine = add(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.20, 0.006), MAT.suitB()), 'torso');
+    absLine.position.set(0, 1.17, 0.146);
+    [-1, 1].forEach(s => {                       // 两侧腹斜肌暗示
+        const ob = add(new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.16, 0.008), MAT.suitB()), 'torso');
+        ob.position.set(s * 0.048, 1.17, 0.138);
+        ob.rotation.z = s * 0.12;
+    });
 
-    // ---- 颈部 + 头 ----
-    const neck = add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 10), MAT.skin()), 'head');
-    neck.position.y = 1.51;
+    // 墨绿胶衣腰封（高亮拼接带）
+    const belt = add(new THREE.Mesh(lathe([
+        [0.005, 0], [0.152, 0.01], [0.160, 0.04], [0.160, 0.09],
+        [0.150, 0.12], [0.005, 0.13]
+    ], 22), MAT.suitB()), 'torso');
+    belt.position.y = 1.03;
+
+    // 亮漆护腰硬件（腰封正中，反差高光）
+    const beltPlate = add(new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.062, 0.185), MAT.gloss()), 'torso');
+    beltPlate.position.set(0, 1.03, 0);
+    beltPlate.scale.set(1, 1, 0.98);
+
+    // 胸口胶衣拼色块（明日香橙红主体 + 墨绿侧拼）
+    [-1, 1].forEach(s => {
+        const panel = add(new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.15, 0.012), MAT.suitB()), 'torso');
+        panel.position.set(s * 0.098, 1.36, 0.104);
+        panel.rotation.z = s * 0.06;
+    });
+
+    // 接口线（plugsuit 胸口接口，发光青色插头 + 白色环）
+    const plug = add(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.014, 14), MAT.plug()), 'torso');
+    plug.rotation.x = Math.PI / 2;
+    plug.position.set(0, 1.375, 0.146);
+    const plugRing = add(new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.008, 10, 20), MAT.armor()), 'torso');
+    plugRing.position.set(0, 1.375, 0.142);
+    // 接口引出的两根线缆（贴着胶衣垂到腰封）
+    [-1, 1].forEach(s => {
+        const cord = add(new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.006, 0.26, 8), MAT.gloss()), 'torso');
+        cord.position.set(s * 0.052, 1.24, 0.132);
+        cord.rotation.set(0.18, 0, s * 0.10);
+    });
+
+    // 髋侧胶衣过渡件（连体服到腿的分界）
+    [-1, 1].forEach(s => {
+        const hipC = add(new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), MAT.suit()), 'pelvis');
+        hipC.position.set(s * 0.098, 0.94, 0);
+        hipC.scale.set(0.9, 0.85, 1.0);
+    });
+
+    /* ---------- 颈部 + 头 ---------- */
+    const neck = add(new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.085, 12), MAT.skin()), 'head');
+    neck.position.y = 1.675;
+
     const headGrp = new THREE.Group();
-    headGrp.position.y = 1.60;
+    headGrp.position.y = 1.735;
     g.add(headGrp);
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 16), MAT.skin());
+
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.108, 20, 18), MAT.skin());
     skull.scale.set(0.92, 1.06, 0.96);
     headGrp.add(skull); parts.push(skull); skull.userData.part = 'head';
+
     // 下颌收窄
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.07, 0.12), MAT.skin());
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.128, 0.072, 0.118), MAT.skin());
     jaw.position.set(0, -0.075, 0.012);
     headGrp.add(jaw); parts.push(jaw); jaw.userData.part = 'head';
+
+    // 鼻梁 / 下巴细节
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.042, 8), MAT.skin());
+    nose.position.set(0, -0.012, 0.104);
+    nose.rotation.x = Math.PI / 2.4;
+    headGrp.add(nose); parts.push(nose); nose.userData.part = 'head';
+
     // 眼睛
     [-1, 1].forEach(s => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), MAT.eye());
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 12, 10), MAT.eye());
         eye.position.set(s * 0.043, 0.012, 0.096);
         eye.scale.set(1.25, 0.85, 0.6);
         headGrp.add(eye); parts.push(eye); eye.userData.part = 'head';
+        // 眼线 / 睫毛
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.010, 0.006), MAT.hair());
+        lid.position.set(s * 0.043, 0.030, 0.099);
+        lid.rotation.z = s * 0.16;
+        headGrp.add(lid); parts.push(lid); lid.userData.part = 'head';
     });
-    // 护目镜镜片
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.042, 0.012), MAT.glass());
+
+    // 护目镜镜片（高反光）
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.044, 0.012), MAT.glass());
     visor.position.set(0, 0.036, 0.094);
     visor.rotation.x = -0.12;
     headGrp.add(visor); parts.push(visor); visor.userData.part = 'head';
-    // 刘海
-    const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.062, 0.105), MAT.hair());
-    bangs.position.set(0, 0.085, 0.012);
-    bangs.rotation.x = 0.16;
-    headGrp.add(bangs); parts.push(bangs); bangs.userData.part = 'head';
+
+    // 刘海（分三簇，比整块更像头发）
+    [-1, 0, 1].forEach(s => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.066, 0.10), MAT.hair());
+        b.position.set(s * 0.044, 0.086, 0.014 + Math.abs(s) * 0.004);
+        b.rotation.set(0.16, s * 0.2, s * 0.08);
+        headGrp.add(b); parts.push(b); b.userData.part = 'head';
+    });
+
     // 后脑头发
-    const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.112, 16, 14), MAT.hair());
+    const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 16), MAT.hair());
     hairBack.position.set(0, 0.012, -0.022);
     hairBack.scale.set(0.98, 1.0, 0.94);
     headGrp.add(hairBack); parts.push(hairBack); hairBack.userData.part = 'head';
+
     // 双马尾（分三段弯曲，随跑步摆动）
     const tails = [];
     [-1, 1].forEach(s => {
         const root = new THREE.Group();
         root.position.set(s * 0.098, 0.055, -0.052);
         headGrp.add(root);
+        // 发根发圈
+        const tie = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.008, 8, 14), MAT.gloss());
+        tie.position.set(0, 0.004, 0);
+        tie.rotation.x = Math.PI / 2;
+        root.add(tie); parts.push(tie); tie.userData.part = 'head';
+
         let parent = root;
         for (let i = 0; i < 3; i++) {
             const seg = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.036 - i * 0.007, 0.028 - i * 0.006, 0.11, 10),
+                new THREE.CylinderGeometry(0.038 - i * 0.007, 0.030 - i * 0.006, 0.115, 12),
                 MAT.hair()
             );
-            seg.position.set(s * 0.012, -0.052, -0.028);
+            seg.position.set(s * 0.012, -0.056, -0.028);
             seg.rotation.set(0.55 + i * 0.22, 0, s * -0.14);
             parent.add(seg);
             parts.push(seg); seg.userData.part = 'head';
@@ -977,86 +1116,145 @@ function createHumanoid(tint) {
         }
     });
 
-    // ---- 手臂（肩 → 上臂 → 肘 → 前臂） ----
+    /* ---------- 手臂：肩 → 上臂 → 肘 → 前臂 → 手 ----------
+       胶衣紧贴，所以上臂/前臂车削出肌肉起伏 */
+    const armCurve = (r1, r2, bulge) => [
+        [0.005, 0], [r1, 0.02], [r1 * 1.02, 0.10],
+        [bulge, 0.16], [r2 * 1.05, 0.23], [r2, 0.29], [0.005, 0.30]
+    ];
+
     const arms = {};
     [-1, 1].forEach(s => {
         const side = s < 0 ? 'L' : 'R';
         const shoulder = new THREE.Group();
-        shoulder.position.set(s * 0.185, 1.40, 0);
+        shoulder.position.set(s * 0.168, 1.50, 0);
         g.add(shoulder);
-        // 护肩
-        const pad = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), MAT.armor());
-        pad.scale.set(1.0, 0.75, 1.0);
+
+        // 硬质护肩（哑光白，唯一的大块硬甲）
+        const pad = new THREE.Mesh(new THREE.SphereGeometry(0.070, 14, 12), MAT.armor());
+        pad.scale.set(1.0, 0.72, 1.05);
         shoulder.add(pad); parts.push(pad); pad.userData.part = 'torso';
-        // 上臂
-        const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.045, 0.27, 12), MAT.suit());
-        upper.position.y = -0.155;
+
+        // 上臂（胶衣 + 三角肌隆起）
+        const upper = new THREE.Mesh(lathe(armCurve(0.050, 0.042, 0.058), 16), MAT.suit());
+        upper.position.y = -0.03;
         shoulder.add(upper); parts.push(upper); upper.userData.part = 'arm';
-        // 肘部墨绿环
-        const elbowRing = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.045, 12), MAT.suitB());
-        elbowRing.position.y = -0.30;
+
+        // 肘部墨绿胶衣环 + 亮漆压边
+        const elbowRing = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.048, 14), MAT.suitB());
+        elbowRing.position.y = -0.325;
         shoulder.add(elbowRing); parts.push(elbowRing); elbowRing.userData.part = 'arm';
+        const elbowTrim = new THREE.Mesh(new THREE.TorusGeometry(0.047, 0.005, 8, 16), MAT.gloss());
+        elbowTrim.position.y = -0.325;
+        elbowTrim.rotation.x = Math.PI / 2;
+        shoulder.add(elbowTrim); parts.push(elbowTrim); elbowTrim.userData.part = 'arm';
+
         // 前臂
         const fore = new THREE.Group();
-        fore.position.y = -0.30;
+        fore.position.y = -0.35;
         shoulder.add(fore);
-        const foreMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.036, 0.25, 12), MAT.suit());
-        foreMesh.position.y = -0.125;
+        const foreMesh = new THREE.Mesh(lathe([
+            [0.005, 0], [0.044, 0.02], [0.046, 0.08],
+            [0.040, 0.16], [0.034, 0.24], [0.005, 0.255]
+        ], 16), MAT.suit());
+        foreMesh.position.y = -0.005;
         fore.add(foreMesh); parts.push(foreMesh); foreMesh.userData.part = 'arm';
-        // 手
-        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.085, 0.042), MAT.skin());
-        hand.position.y = -0.265;
-        fore.add(hand); parts.push(hand); hand.userData.part = 'arm';
-        arms[side] = { shoulder, fore, hand };
+
+        // 手（皮肤 + 简单的手指暗示）
+        const handGrp = new THREE.Group();
+        handGrp.position.y = -0.265;
+        fore.add(handGrp);
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.082, 0.040), MAT.skin());
+        handGrp.add(palm); parts.push(palm); palm.userData.part = 'arm';
+        for (let f = 0; f < 4; f++) {
+            const finger = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.046, 0.011), MAT.skin());
+            finger.position.set(-0.019 + f * 0.0126, -0.062, 0.002);
+            finger.rotation.x = 0.12;
+            handGrp.add(finger); parts.push(finger); finger.userData.part = 'arm';
+        }
+        const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.038, 0.012), MAT.skin());
+        thumb.position.set(s * -0.032, -0.030, 0.016);
+        thumb.rotation.z = s * 0.5;
+        handGrp.add(thumb); parts.push(thumb); thumb.userData.part = 'arm';
+
+        arms[side] = { shoulder, fore, hand: handGrp };
     });
 
-    // ---- 腿（大腿 → 膝 → 小腿 → 靴） ----
+    /* ---------- 腿：大腿 → 膝 → 小腿 → 漆皮靴 ----------
+       胶衣腿型：大腿饱满 → 膝收 → 小腿腿肚鼓 → 踝收紧 */
+    const legCurve = [
+        [0.005, 0], [0.074, 0.02], [0.078, 0.10], [0.074, 0.20],
+        [0.066, 0.30], [0.058, 0.385], [0.005, 0.40]
+    ];
+    const shinCurve = [
+        [0.005, 0], [0.052, 0.03], [0.062, 0.13],   // 腿肚鼓起
+        [0.054, 0.24], [0.042, 0.355], [0.005, 0.37]
+    ];
+
     const legs = {};
     [-1, 1].forEach(s => {
         const side = s < 0 ? 'L' : 'R';
         const hip = new THREE.Group();
-        hip.position.set(s * 0.082, 0.90, 0);
+        hip.position.set(s * 0.086, 0.90, 0);
         g.add(hip);
-        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.058, 0.40, 12), MAT.suit());
-        thigh.position.y = -0.20;
+
+        // 大腿
+        const thigh = new THREE.Mesh(lathe(legCurve, 18), MAT.suit());
+        thigh.position.y = -0.02;
         hip.add(thigh); parts.push(thigh); thigh.userData.part = 'leg';
-        // 膝甲
-        const knee = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.095, 0.115), MAT.armor());
+
+        // 墨绿大腿侧拼条
+        const thighStripe = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.30, 0.014), MAT.suitB());
+        thighStripe.position.set(s * 0.072, -0.20, 0.012);
+        hip.add(thighStripe); parts.push(thighStripe); thighStripe.userData.part = 'leg';
+
+        // 膝甲（少量硬甲，哑光白）
+        const knee = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.090, 0.112), MAT.armor());
         knee.position.set(0, -0.425, 0.012);
         hip.add(knee); parts.push(knee); knee.userData.part = 'leg';
+
         const shin = new THREE.Group();
         shin.position.y = -0.42;
         hip.add(shin);
-        const shinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.045, 0.38, 12), MAT.suit());
-        shinMesh.position.y = -0.19;
+
+        // 小腿（胶衣，腿肚曲线）
+        const shinMesh = new THREE.Mesh(lathe(shinCurve, 18), MAT.suit());
         shin.add(shinMesh); parts.push(shinMesh); shinMesh.userData.part = 'leg';
-        // 墨绿小腿拼接
-        const shinB = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.056, 0.10, 12), MAT.suitB());
-        shinB.position.y = -0.055;
+
+        // 墨绿小腿上段拼接
+        const shinB = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.054, 0.095, 16), MAT.suitB());
+        shinB.position.y = -0.052;
         shin.add(shinB); parts.push(shinB); shinB.userData.part = 'leg';
-        // 靴
-        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.115, 0.135), MAT.boot());
-        boot.position.set(0, -0.425, 0.016);
+
+        // 漆皮战术靴
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.112, 0.132), MAT.boot());
+        boot.position.set(0, -0.428, 0.016);
         shin.add(boot); parts.push(boot); boot.userData.part = 'leg';
-        const toe = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.055, 0.072), MAT.boot());
-        toe.position.set(0, -0.472, 0.088);
+        const toe = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.052, 0.074), MAT.boot());
+        toe.position.set(0, -0.476, 0.090);
         shin.add(toe); parts.push(toe); toe.userData.part = 'leg';
+        // 靴口亮漆压边
+        const bootTrim = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.006, 8, 16), MAT.gloss());
+        bootTrim.position.set(0, -0.372, 0.012);
+        bootTrim.rotation.x = Math.PI / 2;
+        shin.add(bootTrim); parts.push(bootTrim); bootTrim.userData.part = 'leg';
+
         legs[side] = { hip, shin };
     });
 
-    // ---- 手持武器 ----
+    /* ---------- 手持武器 ---------- */
     const weapon = new THREE.Group();
     const wBody = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.075, 0.30), MAT.gun());
     weapon.add(wBody); parts.push(wBody); wBody.userData.part = 'gun';
     const wMag = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.10, 0.055), MAT.gun());
     wMag.position.set(0, -0.072, 0.055);
     weapon.add(wMag); parts.push(wMag); wMag.userData.part = 'gun';
-    const wBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.14, 10), MAT.gun());
+    const wBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.14, 12), MAT.gun());
     wBarrel.rotation.x = Math.PI / 2;
     wBarrel.position.set(0, 0.008, -0.20);
     weapon.add(wBarrel); parts.push(wBarrel); wBarrel.userData.part = 'gun';
     const wGlow = new THREE.Mesh(
-        new THREE.SphereGeometry(0.019, 8, 8),
+        new THREE.SphereGeometry(0.019, 10, 10),
         new THREE.MeshBasicMaterial({ color: 0xffb055, transparent: true, opacity: 0 })
     );
     wGlow.position.set(0, 0.008, -0.275);
@@ -1065,13 +1263,13 @@ function createHumanoid(tint) {
     weapon.position.set(0, -0.24, -0.10);
     weapon.rotation.set(-0.08, 0, 0);
 
-    // 队伍配色标识（肩侧发光条，方便辨认敌我）
+    // 肩侧识别条（1v1 其实只有一人，保留作为胶衣上的发光标记）
     [-1, 1].forEach(s => {
         const tag = new THREE.Mesh(
-            new THREE.BoxGeometry(0.012, 0.055, 0.022),
+            new THREE.BoxGeometry(0.010, 0.062, 0.020),
             new THREE.MeshBasicMaterial({ color: tint })
         );
-        tag.position.set(s * 0.152, 1.44, 0.055);
+        tag.position.set(s * 0.156, 1.44, 0.058);
         g.add(tag); parts.push(tag); tag.userData.part = 'torso';
     });
 

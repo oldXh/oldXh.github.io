@@ -47,21 +47,28 @@
 
     #game-container { position: fixed; inset: 0; z-index: 0; }
 
-    /* 准心 */
+    /* 准心（可自定义） */
     #crosshair {
         position: fixed; top: 50%; left: 50%;
         transform: translate(-50%, -50%);
-        width: 24px; height: 24px;
+        width: 40px; height: 40px;
         pointer-events: none; opacity: 0;
         transition: opacity .2s ease;
         z-index: 600;
     }
-    #crosshair::before, #crosshair::after {
-        content: ''; position: absolute; background: var(--accent);
-        box-shadow: 0 0 6px rgba(96,165,250,.8);
+    #crosshair .ch-line {
+        position: absolute; top: 50%; left: 50%;
+        background: var(--ch-color, #60a5fa);
+        box-shadow: 0 0 6px var(--ch-color, rgba(96,165,250,.8));
+        transform-origin: center center;
     }
-    #crosshair::before { top: 11px; left: 0; width: 24px; height: 2px; }
-    #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
+    #crosshair .ch-dot {
+        position: absolute; top: 50%; left: 50%;
+        width: 2px; height: 2px; margin: -1px 0 0 -1px;
+        border-radius: 50%;
+        background: var(--ch-color, #60a5fa);
+        box-shadow: 0 0 6px var(--ch-color, rgba(96,165,250,.8));
+    }
 
     /* 狙击镜 */
     #scope-overlay {
@@ -121,6 +128,18 @@
         font-variant-numeric: tabular-nums;
     }
     .hud-value#time.low { color: #ef4444; text-shadow: 0 0 18px rgba(239,68,68,.7); }
+
+    /* 暂停/点击继续提示 */
+    #resume {
+        position: fixed; inset: 0; z-index: 700;
+        display: none; align-items: center; justify-content: center;
+        background: rgba(5,5,8,.45); backdrop-filter: blur(2px);
+        font-size: 12px; letter-spacing: .28em; color: #dfe8ff;
+    }
+    #resume span {
+        padding: 14px 28px; border: 1px solid rgba(96,165,250,.5);
+        background: rgba(13,16,24,.9); box-shadow: 0 10px 40px rgba(0,0,0,.6);
+    }
 
     /* 加载页 */
     #loading {
@@ -384,6 +403,22 @@
         text-shadow: 0 0 12px rgba(96,165,250,.5);
     }
 
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mini-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; font-size: 10px; letter-spacing: .18em; color: var(--muted);
+        background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.06);
+        padding: 10px 12px;
+    }
+    .mini-row input[type="color"] {
+        -webkit-appearance: none; appearance: none;
+        width: 28px; height: 20px; padding: 0; border: none;
+        background: none; cursor: pointer;
+    }
+    .mini-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .mini-row input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,.2); border-radius: 2px; }
+    .mini-row input[type="checkbox"] { accent-color: #60a5fa; width: 16px; height: 16px; cursor: pointer; }
+
     .btn {
         position: relative; width: 100%;
         display: flex; align-items: center; gap: 14px;
@@ -418,7 +453,7 @@
     @media (max-width: 520px) {
         .menu-head { padding: 24px 20px 18px; }
         .menu-body { padding: 18px 20px 22px; }
-        .weapon-grid { grid-template-columns: 1fr; }
+        .weapon-grid, .mini-grid { grid-template-columns: 1fr; }
         #hud { left: 16px; right: 16px; }
         .corner.tl, .corner.tr { top: 56px; }
         .ld-top { left: 20px; right: 20px; top: 56px; }
@@ -454,6 +489,8 @@
         <span class="hud-label">SEC</span>
     </div>
 </div>
+
+<div id="resume"><span>点击画面继续训练</span></div>
 
 <div id="loading">
     <div class="ld-grid"></div>
@@ -498,7 +535,7 @@
         <div class="menu-head">
             <div class="menu-kicker">// TACTICAL TRAINING SIM</div>
             <h1 class="menu-title">SHOOTING RANGE</h1>
-            <p class="menu-sub">30 秒内击中尽可能多的目标。AK47 按住连发；M82 可直接腰射，右键开镜更稳。</p>
+            <p class="menu-sub">30 秒内击中尽可能多的目标。AK47 按住连发；M82 可直接腰射，右键开镜更稳。视角已修复：后坐力只上抬、不再下坠。</p>
             <div class="menu-stat">上次成绩 <b id="lastResult">--</b></div>
         </div>
 
@@ -528,7 +565,18 @@
                     <span>SENSITIVITY · 灵敏度</span>
                     <span class="sens-value" id="sensShow">2.0</span>
                 </div>
-                <input type="range" id="sens" min="0.5" max="5" step="0.1" value="2.0">
+                <input type="range" id="sens" min="0.2" max="6" step="0.1" value="2.0">
+            </div>
+
+            <div class="menu-section">
+                <div class="section-label"><span>CROSSHAIR · 准心自定义</span></div>
+                <div class="mini-grid">
+                    <label class="mini-row">颜色 <input type="color" id="chColor" value="#60a5fa"></label>
+                    <label class="mini-row">中心点 <input type="checkbox" id="chDot" checked></label>
+                    <label class="mini-row">准线长度 <input type="range" id="chLen" min="4" max="14" step="1" value="9"></label>
+                    <label class="mini-row">准线厚度 <input type="range" id="chThick" min="1" max="3" step="1" value="2"></label>
+                    <label class="mini-row">准心间隙 <input type="range" id="chGap" min="0" max="10" step="1" value="4"></label>
+                </div>
             </div>
 
             <button class="btn" id="start">
@@ -536,7 +584,7 @@
                 <span class="btn-sub" id="startSub">开始训练</span>
                 <span class="btn-arrow">→</span>
             </button>
-            <div class="menu-foot">点击开始后将锁定鼠标 · 按 ESC 退出</div>
+            <div class="menu-foot">点击开始后将锁定鼠标 · 按 ESC 暂停 / 退出</div>
         </div>
     </div>
 </div>
@@ -545,32 +593,42 @@
 /* ==================== 状态 ==================== */
 let scene, camera, renderer, raycaster;
 let targets = [], isPlaying = false, score = 0, timeLeft = 30;
-let yaw = 0, pitch = 0, isScoped = false, isLocked = false, isFiring = false, lastFire = 0;
-let weaponSprite = null, currentGun = 'ak47';
-let sensScale = 0.002, timer = null;
-let recoil = 0, swayT = 0;
 
-/* 武器基础位置 / 倾角 / 枪口闪光屏幕坐标
-   AK47 与小手枪：左下角，枪口朝右上（CF 式持枪）
-   M82：右侧 */
+/* ---- 视角：单一数据源，杜绝累积漂移 ----
+   baseYaw / basePitch：玩家真正控制的朝向（受 clamp 约束）
+   recoilPitch / recoilYaw：后坐力偏移，每帧独立衰减回 0，绝不写回 base
+   最终相机 pitch = basePitch + recoilPitch，永远只有这一处合成 */
+let baseYaw = 0, basePitch = 0;
+let recoilPitch = 0, recoilYaw = 0;
+let recoilAccum = 0;          // 连发累积，用于压枪难度曲线
+let mouseDX = 0, mouseDY = 0; // 鼠标增量缓冲，由 animate 统一消费
+
+let isScoped = false, isLocked = false, isFiring = false, lastFire = 0;
+let weaponSprite = null, currentGun = 'ak47';
+let sensValue = 2.0, sensScale = 0.002;
+let timer = null, swayT = 0;
+
+/* 武器基础位置 / 倾角 / 枪口闪光屏幕坐标 */
 const guns = {
     ak47: {
         name: 'AK47', file: 'ak47.png',
         pos: [-0.58, -0.42, -0.85],
         scale: [1.15, 0.52],
         rot: 0.06,
-        flashAt: '38% 66%'
+        flashAt: '38% 66%',
+        // 后坐力参数：上抬量、水平散布、回复速度、射速
+        kickUp: 0.022, kickSide: 0.010, kickRecover: 11, rof: 100, auto: true
     },
     m82: {
         name: 'M82', file: 'm82.png',
         pos: [0.50, -0.36, -0.85],
         scale: [1.20, 0.50],
         rot: -0.03,
-        flashAt: '62% 66%'
+        flashAt: '62% 66%',
+        kickUp: 0.075, kickSide: 0.020, kickRecover: 7, rof: 900, auto: false
     }
 };
 
-/* 小手枪兜底：和 AK47 同位置同倾角 */
 const PISTOL_SCALE = [0.95, 0.59375];
 const PISTOL_POS = [-0.58, -0.42, -0.85];
 const PISTOL_ROT = 0.06;
@@ -581,29 +639,31 @@ let weaponFlashAt = guns.ak47.flashAt;
 
 const WM_W = 0.30;
 const WM_H = 0.20;
+const PITCH_LIMIT = 1.5;   // 上下视角硬限制，防止视角被顶到天/拉到裆
 
 const gunTexCache = {};
 
 /* ==================== DOM ==================== */
 const loadingEl  = document.getElementById('loading');
-const loadPct    = document.getElementById('loadPct');
-const loadStatus = document.getElementById('loadStatus');
-const ldSegs     = document.getElementById('ldSegs');
-const ldLog      = document.getElementById('ldLog');
-const overlayEl  = document.getElementById('overlay');
-const scoreEl    = document.getElementById('score');
-const timeEl     = document.getElementById('time');
-const hitEl      = document.getElementById('hit');
-const crossEl    = document.getElementById('crosshair');
-const hudEl      = document.getElementById('hud');
-const scopeEl    = document.getElementById('scope-overlay');
-const flashEl    = document.getElementById('muzzle-flash');
-const startBtn   = document.getElementById('start');
-const startText  = document.getElementById('startText');
-const startSub   = document.getElementById('startSub');
-const sensInput  = document.getElementById('sens');
-const sensShow   = document.getElementById('sensShow');
-const lastResult = document.getElementById('lastResult');
+const loadPct     = document.getElementById('loadPct');
+const loadStatus  = document.getElementById('loadStatus');
+const ldSegs      = document.getElementById('ldSegs');
+const ldLog       = document.getElementById('ldLog');
+const overlayEl   = document.getElementById('overlay');
+const scoreEl     = document.getElementById('score');
+const timeEl      = document.getElementById('time');
+const hitEl       = document.getElementById('hit');
+const crossEl     = document.getElementById('crosshair');
+const hudEl       = document.getElementById('hud');
+const scopeEl     = document.getElementById('scope-overlay');
+const flashEl     = document.getElementById('muzzle-flash');
+const resumeEl    = document.getElementById('resume');
+const startBtn    = document.getElementById('start');
+const startText   = document.getElementById('startText');
+const startSub    = document.getElementById('startSub');
+const sensInput   = document.getElementById('sens');
+const sensShow    = document.getElementById('sensShow');
+const lastResult  = document.getElementById('lastResult');
 
 /* ==================== 加载页 ==================== */
 const SEG_COUNT = 32;
@@ -683,6 +743,7 @@ function finishLoading() {
 /* ==================== 灵敏度 ==================== */
 function syncSensUI() {
     const v = parseFloat(sensInput.value);
+    sensValue = v;
     sensScale = v * 0.001;
     sensShow.textContent = v.toFixed(1);
 
@@ -693,6 +754,62 @@ function syncSensUI() {
 }
 sensInput.addEventListener('input', syncSensUI);
 syncSensUI();
+
+/* ==================== 准心自定义 ==================== */
+const chColor = document.getElementById('chColor');
+const chDot   = document.getElementById('chDot');
+const chLen   = document.getElementById('chLen');
+const chThick = document.getElementById('chThick');
+const chGap   = document.getElementById('chGap');
+
+/* 构建准心 DOM（四条线 + 中心点） */
+(function buildCrosshair() {
+    crossEl.innerHTML =
+        '<span class="ch-line" id="ch-up"></span>' +
+        '<span class="ch-line" id="ch-dn"></span>' +
+        '<span class="ch-line" id="ch-lf"></span>' +
+        '<span class="ch-line" id="ch-rt"></span>' +
+        '<span class="ch-dot" id="ch-dot"></span>';
+})();
+
+let chSpread = 0; // 开火/移动时的动态扩散
+
+function syncCrosshair() {
+    const len = parseFloat(chLen.value);
+    const th  = parseFloat(chThick.value);
+    const gap = parseFloat(chGap.value) + chSpread;
+    const off = gap + len / 2;
+
+    crossEl.style.setProperty('--ch-color', chColor.value);
+    document.getElementById('ch-dot').style.display = chDot.checked ? 'block' : 'none';
+
+    const up = document.getElementById('ch-up');
+    const dn = document.getElementById('ch-dn');
+    const lf = document.getElementById('ch-lf');
+    const rt = document.getElementById('ch-rt');
+
+    up.style.width = th + 'px'; up.style.height = len + 'px';
+    up.style.transform = `translate(-50%, -100%) translateY(${-off + len/2}px)`;
+    up.style.left = '50%'; up.style.top = '50%';
+
+    dn.style.width = th + 'px'; dn.style.height = len + 'px';
+    dn.style.transform = `translate(-50%, 0) translateY(${off - len/2}px)`;
+    dn.style.left = '50%'; dn.style.top = '50%';
+
+    lf.style.width = len + 'px'; lf.style.height = th + 'px';
+    lf.style.transform = `translate(-100%, -50%) translateX(${-off + len/2}px)`;
+    lf.style.left = '50%'; lf.style.top = '50%';
+
+    rt.style.width = len + 'px'; rt.style.height = th + 'px';
+    rt.style.transform = `translate(0, -50%) translateX(${off - len/2}px)`;
+    rt.style.left = '50%'; rt.style.top = '50%';
+}
+
+[chColor, chDot, chLen, chThick, chGap].forEach(el => {
+    el.addEventListener('input', syncCrosshair);
+    el.addEventListener('change', syncCrosshair);
+});
+syncCrosshair();
 
 /* ==================== 武器卡片剪影 ==================== */
 function drawGunSilhouette(canvas, type) {
@@ -1007,6 +1124,10 @@ function init() {
     document.addEventListener('mouseup', onUp);
     document.addEventListener('pointerlockchange', onLock);
     startBtn.addEventListener('click', start);
+    renderer.domElement.addEventListener('click', () => {
+        /* 丢失锁定后点击画面重新锁定，而不是把人踢回菜单 */
+        if (isPlaying && !isLocked) requestLock();
+    });
     window.addEventListener('contextmenu', e => e.preventDefault());
     window.addEventListener('resize', onResize);
 
@@ -1022,19 +1143,41 @@ function onResize() {
     renderer.setSize(innerWidth, innerHeight);
 }
 
+/* ==================== 视角工具 ==================== */
+function resetView() {
+    baseYaw = 0; basePitch = 0;
+    recoilPitch = 0; recoilYaw = 0; recoilAccum = 0;
+    mouseDX = 0; mouseDY = 0;
+    camera.rotation.set(0, 0, 0);
+}
+
+/* 每帧合成视角：唯一写入 camera.rotation 的地方 */
+function applyView() {
+    const p = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, basePitch + recoilPitch));
+    camera.rotation.set(p, baseYaw + recoilYaw, 0);
+}
+
+function requestLock() {
+    if (renderer && renderer.domElement) {
+        const p = renderer.domElement.requestPointerLock({ unadjustedMovement: true });
+        if (p && p.catch) p.catch(() => { try { renderer.domElement.requestPointerLock(); } catch (e) {} });
+    }
+}
+
 /* ==================== 游戏流程 ==================== */
 function start() {
     if (!renderer) return;
 
     score = 0; timeLeft = 30; isFiring = false; isScoped = false;
-    recoil = 0; yaw = 0; pitch = 0;
-    camera.rotation.set(0, 0, 0);
+    resetView();
+    chSpread = 0; syncCrosshair();
 
     scoreEl.textContent = '00';
     timeEl.textContent = '30';
     timeEl.classList.remove('low');
 
     overlayEl.classList.add('hidden');
+    resumeEl.style.display = 'none';
     hudEl.style.opacity = 1;
     crossEl.style.opacity = 1;
 
@@ -1044,7 +1187,7 @@ function start() {
 
     loadWeapon();
     isPlaying = true;
-    renderer.domElement.requestPointerLock();
+    requestLock();
 
     clearInterval(timer);
     timer = setInterval(() => {
@@ -1065,6 +1208,7 @@ function end() {
     scopeEl.style.display = 'none';
     crossEl.style.opacity = 0;
     hudEl.style.opacity = 0;
+    resumeEl.style.display = 'none';
     if (weaponSprite) weaponSprite.visible = true;
 
     lastResult.textContent = score + ' 分';
@@ -1092,11 +1236,26 @@ function spawn() {
 function shoot() {
     if (!isPlaying) return;
 
+    const cfg = guns[currentGun];
+    const now = performance.now();
+
+    /* 枪口闪光 */
     flashEl.style.background = `radial-gradient(circle at ${weaponFlashAt}, rgba(150,195,255,.30), transparent 52%)`;
     flashEl.style.opacity = 1;
     setTimeout(() => { flashEl.style.opacity = 0; }, 60);
-    recoil = 1;
 
+    /* ---- 后坐力：只往上抬 + 水平随机散布，写进独立变量，绝不污染 basePitch ---- */
+    // 连发累积越高，单发上抬略增益，但上限受控，松手后自动回落
+    recoilAccum = Math.min(recoilAccum + 1, 12);
+    const spreadMul = 1 + recoilAccum * 0.05;
+    recoilPitch += cfg.kickUp * spreadMul;                       // 向上 = pitch 增大（视角抬升）
+    recoilYaw   += (Math.random() - 0.5) * 2 * cfg.kickSide;    // 左右随机散布
+
+    /* 准心扩散反馈 */
+    chSpread = Math.min(chSpread + 2.2, 12);
+    syncCrosshair();
+
+    /* 命中判定：用合成后的真实相机朝向，保证"看到哪打到哪" */
     raycaster.setFromCamera({ x: 0, y: 0 }, camera);
     const hits = raycaster.intersectObjects(targets);
 
@@ -1110,24 +1269,24 @@ function shoot() {
         targets = targets.filter(t => t !== hits[0].object);
         spawn();
     }
+
+    lastFire = now;
 }
 
 /* ==================== 交互 ==================== */
 function onMove(e) {
     if (!isLocked || !isPlaying) return;
-    const s = isScoped ? sensScale * 0.3 : sensScale;
-    yaw -= e.movementX * s;
-    pitch -= e.movementY * s;
-    pitch = Math.max(-1.5, Math.min(1.5, pitch));
-    camera.rotation.set(pitch, yaw, 0);
+    /* 只缓存增量，真正的应用放到 animate 里，避免事件重入导致视角被重复积分 */
+    mouseDX += e.movementX || 0;
+    mouseDY += e.movementY || 0;
 }
 
 function onDown(e) {
-    if (!isLocked || !isPlaying) return;
+    if (!isPlaying) return;
+    if (!isLocked) { requestLock(); return; }
 
     if (e.button === 0) {
         isFiring = true;
-        lastFire = Date.now();
         shoot();
     } else if (e.button === 2 && currentGun === 'm82') {
         isScoped = true;
@@ -1138,47 +1297,90 @@ function onDown(e) {
 }
 
 function onUp(e) {
-    if (e.button === 0) isFiring = false;
+    if (e.button === 0) {
+        isFiring = false;
+        recoilAccum = 0; // 松手立刻停止累积，视角开始回落
+    }
     if (e.button === 2) {
         isScoped = false;
         scopeEl.style.display = 'none';
         if (weaponSprite) weaponSprite.visible = true;
-        if (isPlaying) crossEl.style.opacity = 1;
+        if (isPlaying) { crossEl.style.opacity = 1; syncCrosshair(); }
     }
 }
 
 function onLock() {
     if (!renderer) return;
     isLocked = document.pointerLockElement === renderer.domElement;
-    if (!isLocked && isPlaying) end();
+    if (!isLocked && isPlaying) {
+        isFiring = false;
+        recoilAccum = 0;
+        resumeEl.style.display = 'flex';   // 暂停而不是直接踢回菜单，避免误触甩飞视角
+    } else if (isLocked && isPlaying) {
+        resumeEl.style.display = 'none';
+    }
 }
 
 /* ==================== 武器姿态 ==================== */
-function applyWeaponPose() {
+function applyWeaponPose(dt) {
     if (!weaponSprite) return;
     const p = weaponBasePos;
     const swayX = Math.sin(swayT * 1.6) * 0.004;
     const swayY = Math.cos(swayT * 2.2) * 0.004;
+
+    /* 视觉后坐：枪身后坐 + 轻微上跳，纯表现，不改视角逻辑 */
+    const kick = Math.min(recoilPitch * 2.2, 0.12);
     weaponSprite.position.set(
         p[0] + swayX,
-        p[1] + swayY - recoil * 0.05,
-        p[2] + recoil * 0.04
+        p[1] + swayY - kick * 0.45,
+        p[2] + kick * 0.9
     );
+    weaponSprite.material.rotation = (guns[currentGun].rot || 0) - recoilPitch * 1.6;
 }
 
 /* ==================== 渲染循环 ==================== */
+let lastT = performance.now();
+
 function animate() {
     requestAnimationFrame(animate);
 
-    const now = Date.now();
-    if (isPlaying && isFiring && currentGun === 'ak47' && now - lastFire > 100) {
-        shoot();
-        lastFire = now;
+    const now = performance.now();
+    const dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+
+    /* --- 消费鼠标增量（阻尼平滑，且只写 base，永不写 recoil） --- */
+    if (isLocked && isPlaying) {
+        const s = isScoped ? sensScale * 0.3 : sensScale;
+        baseYaw   -= mouseDX * s;
+        basePitch -= mouseDY * s;
+        basePitch  = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, basePitch)); // 硬夹紧
+        mouseDX = 0; mouseDY = 0;
+    } else {
+        mouseDX = 0; mouseDY = 0;
     }
 
-    recoil = Math.max(0, recoil - 0.09);
-    swayT += 0.016;
-    applyWeaponPose();
+    /* --- 连发 --- */
+    const cfg = guns[currentGun];
+    if (isPlaying && isFiring && cfg.auto && now - lastFire > cfg.rof) {
+        shoot();
+    }
+
+    /* --- 后坐力独立衰减回 0：停止开火必然回到原视角，不会残留下坠 --- */
+    const rec = Math.exp(-cfg.kickRecover * dt);
+    recoilPitch *= rec;
+    recoilYaw   *= rec;
+    if (Math.abs(recoilPitch) < 1e-4) recoilPitch = 0;
+    if (Math.abs(recoilYaw)   < 1e-4) recoilYaw = 0;
+
+    /* --- 准心扩散回收 --- */
+    chSpread = Math.max(0, chSpread - 12 * dt);
+    syncCrosshair();
+
+    /* --- 合成并写入相机（唯一出口） --- */
+    applyView();
+
+    swayT += dt;
+    applyWeaponPose(dt);
 
     if (renderer) renderer.render(scene, camera);
 }

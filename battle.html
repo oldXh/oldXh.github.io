@@ -6,54 +6,165 @@
 <title>死斗</title>
 <script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
+    :root {
+        --bg: #050508;
+        --accent: #60a5fa;
+        --accent-deep: #2563eb;
+        --text: #eef1f6;
+        --muted: #8a8a96;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #050508; color: #fff; font-family: monospace; overflow: hidden; user-select: none; }
-    
-    .topbar { position: fixed; top: 0; width: 100%; height: 42px; background: rgba(37,99,235,0.6); border-bottom: 1px solid #60a5fa; display: flex; align-items: center; justify-content: center; z-index: 1000; font-size: 13px; letter-spacing: 2px; }
-    .topbar a { color: #fff; text-decoration: none; }
+    html, body { width: 100%; height: 100%; background: var(--bg); overflow: hidden; font-family: var(--mono); color: var(--text); user-select: none; touch-action: none; }
 
-    #game-container { position: absolute; inset: 0; z-index: 0; }
+    /* 顶部导航 */
+    .topbar {
+        position: fixed; top: 0; left: 0; width: 100%; height: 42px;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(90deg, rgba(30,58,138,.55) 0%, rgba(37,99,235,.65) 50%, rgba(30,58,138,.55) 100%);
+        border-bottom: 1px solid rgba(96,165,250,.25);
+        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+        backdrop-filter: blur(6px); z-index: 2000; font-size: 12px; letter-spacing: .18em;
+    }
+    .topbar a { color: #dfe8ff; text-decoration: none; transition: color .2s ease; }
+    .topbar a:hover { color: #fff; text-shadow: 0 0 12px rgba(96,165,250,.9); }
 
-    #crosshair { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; transition: opacity 0.3s; }
-    .ch { position: absolute; top: 50%; left: 50%; background: #fff; box-shadow: 0 0 4px #000; transition: transform 0.05s ease-out; }
-    .dot { width: 2px; height: 2px; margin: -1px 0 0 -1px; background: #34c759; box-shadow: 0 0 4px #34c759; }
+    #game-container { position: fixed; inset: 0; z-index: 0; }
+
+    /* 准星 */
+    #crosshair { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; transition: opacity 0.2s; }
+    .ch { position: absolute; top: 50%; left: 50%; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,0.8); transition: transform 0.05s ease-out; }
+    .dot { width: 2px; height: 2px; margin: -1px 0 0 -1px; background: #00ff00; box-shadow: 0 0 4px #00ff00; }
     #ch-t { width: 2px; height: 10px; margin: -5px 0 0 -1px; }
     #ch-b { width: 2px; height: 10px; margin: -5px 0 0 -1px; }
     #ch-l { width: 10px; height: 2px; margin: -1px 0 0 -5px; }
     #ch-r { width: 10px; height: 2px; margin: -1px 0 0 -5px; }
 
-    #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; font-size: 14px; font-family: monospace; transition: opacity 0.3s; }
-    .hud-left { position: absolute; left: 25px; bottom: 25px; }
-    .hud-right { position: absolute; right: 25px; bottom: 25px; text-align: right; }
-    .hud-top { position: absolute; right: 25px; top: 65px; text-align: right; }
-    .bar { width: 180px; height: 10px; background: rgba(0,0,0,0.6); margin: 6px 0; border: 1px solid rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
-    .fill { height: 100%; width: 100%; background: #34c759; transition: width 0.15s; }
-    .fill.ap { background: #60a5fa; }
+    /* HUD 重构：战术排版 */
+    #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; font-family: var(--mono); transition: opacity 0.3s; }
     
-    #hitmarker { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 24px; opacity: 0; transition: opacity 0.1s; z-index: 200; text-shadow: 0 0 5px #f00; }
-    #hitmarker.show { opacity: 1; color: #f00; }
+    .hud-left { position: absolute; left: 35px; bottom: 35px; display: flex; flex-direction: column; gap: 8px; }
+    .stat-group { display: flex; align-items: center; gap: 12px; }
+    .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.6); width: 30px; }
+    .bar-bg { width: 220px; height: 12px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15); border-radius: 2px; position: relative; overflow: hidden; }
+    .bar-fill { height: 100%; width: 100%; background: #34c759; transition: width 0.15s ease-out, background 0.2s; }
+    .bar-fill.ap { background: #60a5fa; }
+    .stat-val { font-size: 16px; font-weight: 800; color: #fff; text-shadow: 0 0 8px rgba(255,255,255,0.3); }
 
-    #damage { position: fixed; inset: 0; background: radial-gradient(circle, transparent 40%, rgba(220,30,30,0.6) 100%); opacity: 0; pointer-events: none; z-index: 150; transition: opacity 0.2s; }
-    #damage.show { opacity: 1; }
+    .hud-top-right { position: absolute; right: 35px; top: 70px; text-align: right; display: flex; flex-direction: column; gap: 6px; }
+    .kill-label { font-size: 10px; font-weight: 700; letter-spacing: 0.3em; color: rgba(255,255,255,0.5); }
+    .kill-num { font-size: 42px; font-weight: 900; line-height: 1; text-shadow: 0 0 20px rgba(96,165,250,0.4); }
+    .money-text { font-size: 18px; font-weight: 800; color: #f0b429; text-shadow: 0 0 10px rgba(240,180,41,0.4); letter-spacing: 0.05em; }
 
-    .music-btn { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); pointer-events: auto; background: rgba(0,0,0,0.5); border: 1px solid #60a5fa; color: #60a5fa; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-family: monospace; transition: all 0.2s; }
-    .music-btn:hover { background: rgba(96,165,250,0.2); }
+    .hud-right { position: absolute; right: 35px; bottom: 35px; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .weapon-name { font-size: 12px; font-weight: 800; letter-spacing: 0.3em; color: var(--accent); }
+    .ammo-box { display: flex; align-items: baseline; gap: 8px; }
+    .ammo-mag { font-size: 48px; font-weight: 900; line-height: 1; text-shadow: 0 0 15px rgba(255,255,255,0.2); }
+    .ammo-sep { font-size: 24px; color: rgba(255,255,255,0.3); font-weight: 400; }
+    .ammo-res { font-size: 22px; font-weight: 700; color: rgba(255,255,255,0.6); }
 
-    #shop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 2000; }
+    /* 命中提示 (Hitmarker) */
+    #hitmarker {
+        position: fixed; top: 50%; left: 50%; width: 24px; height: 24px;
+        transform: translate(-50%, -50%) scale(1.4); opacity: 0; pointer-events: none; z-index: 200;
+        transition: opacity 0.1s, transform 0.1s;
+    }
+    #hitmarker::before, #hitmarker::after {
+        content: ''; position: absolute; top: 50%; left: 50%; width: 14px; height: 2px; background: #fff;
+        box-shadow: 0 0 4px rgba(255,255,255,0.8);
+    }
+    #hitmarker::before { transform: translate(-50%, -50%) rotate(45deg); }
+    #hitmarker::after  { transform: translate(-50%, -50%) rotate(-45deg); }
+    #hitmarker.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #hitmarker.kill::before, #hitmarker.kill::after { background: #ff3344; box-shadow: 0 0 8px rgba(255,51,68,0.9); }
+
+    /* 枪口火焰特效 */
+    #muzzle-flash {
+        position: fixed; inset: 0; pointer-events: none; opacity: 0;
+        background: radial-gradient(circle at 38% 68%, rgba(150,195,255,.35), transparent 40%);
+        transition: opacity 0.05s; z-index: 50;
+    }
+
+    /* 受伤红晕 */
+    #damage {
+        position: fixed; inset: 0; pointer-events: none; z-index: 150;
+        background: radial-gradient(circle, transparent 40%, rgba(220,30,30,0.65) 100%);
+        opacity: 0; transition: opacity 0.3s;
+    }
+    #damage.show { opacity: 1; transition: opacity 0.05s; }
+
+    .music-btn {
+        position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%);
+        pointer-events: auto; background: rgba(255,255,255,0.03); border: 1px solid rgba(96,165,250,0.3);
+        color: var(--accent); padding: 8px 16px; border-radius: 4px; cursor: pointer;
+        font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+        transition: all 0.2s;
+    }
+    .music-btn:hover { background: rgba(96,165,250,0.15); border-color: var(--accent); }
+    .music-btn.playing { color: #34c759; border-color: #34c759; }
+
+    /* 商店面板 */
+    #shop {
+        position: fixed; inset: 0; background: rgba(5,5,8,0.85); backdrop-filter: blur(8px);
+        display: none; align-items: center; justify-content: center; z-index: 2000;
+    }
     #shop.show { display: flex; }
-    .shop-panel { width: 400px; background: #0d1018; border: 1px solid #60a5fa; padding: 25px; border-radius: 4px; }
-    .shop-btn { width: 100%; padding: 12px; margin-top: 12px; background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: bold; border-radius: 2px; }
-    .shop-btn:disabled { background: #333; color: #888; cursor: not-allowed; }
+    .shop-panel {
+        width: 480px; background: linear-gradient(180deg, rgba(13,16,24,.98), rgba(6,8,12,.99));
+        border: 1px solid rgba(96,165,250,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.8); padding: 30px;
+    }
+    .shop-header { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 20px; }
+    .shop-header h2 { letter-spacing: 0.2em; font-size: 20px; }
+    .shop-money { color: #f0b429; font-weight: 800; font-size: 18px; }
+    .shop-btn {
+        width: 100%; padding: 14px; margin-top: 12px; background: rgba(37,99,235,0.2);
+        border: 1px solid var(--accent); color: var(--accent); font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .shop-btn:hover { background: var(--accent); color: #000; }
+    .shop-btn:disabled { background: rgba(255,255,255,0.05); color: #666; border-color: #333; cursor: not-allowed; }
 
-    #menu { position: fixed; inset: 0; background: #050508; display: flex; align-items: center; justify-content: center; z-index: 1500; }
+    /* 主菜单面板 (COD风格) */
+    #menu {
+        position: fixed; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(11,15,24,.95), rgba(4,4,6,1) 72%);
+        display: flex; align-items: center; justify-content: center; z-index: 1500;
+    }
     #menu.hidden { display: none; }
-    .menu-panel { width: 600px; background: #0d1018; border: 1px solid #60a5fa; padding: 30px; border-radius: 4px; }
-    .start-btn { width: 100%; padding: 15px; background: #2563eb; color: #fff; border: none; font-size: 16px; cursor: pointer; margin-top: 20px; font-weight: bold; border-radius: 2px; }
+    .menu-panel {
+        width: min(700px, 95vw); background: #0d1018; border: 1px solid rgba(96,165,250,0.16);
+        box-shadow: 0 40px 100px rgba(0,0,0,.85); position: relative;
+    }
+    .menu-panel::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent) 40%, var(--accent) 60%, transparent);
+    }
+    .menu-head { padding: 30px 40px 20px; background: linear-gradient(180deg, rgba(37,99,235,.1), transparent); border-bottom: 1px solid rgba(255,255,255,.05); }
+    .menu-head h1 { font-size: 32px; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .menu-head p { color: var(--muted); font-size: 12px; line-height: 1.8; letter-spacing: 0.05em; }
     
-    .key-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
-    .key-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 10px; }
-    .key-btn { background: rgba(0,0,0,0.5); border: 1px solid #60a5fa; color: #60a5fa; cursor: pointer; padding: 4px 12px; border-radius: 2px; font-weight: bold; }
-    .key-btn.listening { background: #60a5fa; color: #000; }
+    .tabs { display: flex; gap: 20px; border-bottom: 1px solid rgba(255,255,255,.1); padding: 0 40px; }
+    .tab-btn { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 600; padding: 15px 0; cursor: pointer; border-bottom: 2px solid transparent; letter-spacing: 0.1em; transition: all 0.2s; }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    
+    .menu-body { padding: 30px 40px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .start-btn { width: 100%; padding: 20px; background: linear-gradient(90deg, var(--accent-deep), #3b82f6); color: #fff; border: none; font-size: 16px; font-weight: 800; letter-spacing: 0.2em; cursor: pointer; transition: all 0.2s; margin-top: 10px; }
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.4); }
+
+    /* 键位网格 */
+    .key-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .key-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 12px 16px; border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; }
+    .key-label { font-size: 12px; color: var(--text); font-weight: 600; letter-spacing: 0.1em; }
+    .key-btn { background: rgba(0,0,0,0.4); border: 1px solid rgba(96,165,250,0.4); color: var(--accent); padding: 6px 16px; border-radius: 4px; font-weight: 700; cursor: pointer; min-width: 80px; text-align: center; transition: all 0.2s; }
+    .key-btn:hover { background: rgba(96,165,250,0.1); }
+    .key-btn.listening { background: var(--accent); color: #000; border-color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    #errMsg { color: #f87171; font-size: 14px; font-weight: bold; margin-top: 15px; text-align: center; display: none; }
 </style>
 </head>
 <body>
@@ -71,43 +182,75 @@
 
 <div id="hud">
     <div class="hud-left">
-        <div style="color:#34c759; font-weight:bold;">HP</div><div class="bar"><div class="fill" id="hpFill"></div></div>
-        <div style="color:#60a5fa; font-weight:bold;">ARMOR</div><div class="bar"><div class="fill ap" id="apFill"></div></div>
+        <div class="stat-group">
+            <div class="stat-label">HP</div>
+            <div class="bar-bg"><div class="bar-fill" id="hpFill"></div></div>
+            <div class="stat-val" id="hpNum">100</div>
+        </div>
+        <div class="stat-group">
+            <div class="stat-label">ARMOR</div>
+            <div class="bar-bg"><div class="bar-fill ap" id="apFill"></div></div>
+            <div class="stat-val" id="apNum">0</div>
+        </div>
     </div>
-    <div class="hud-top">
-        <div style="color:#f0b429; font-size:20px; font-weight:bold;">$ <span id="moneyNum">0</span></div>
-        <div style="font-size:32px; font-weight:bold; margin-top:5px; text-shadow:0 0 10px #60a5fa;">KILLS: <span id="killNum">0</span></div>
+    
+    <div class="hud-top-right">
+        <div class="kill-label">KILLS</div>
+        <div class="kill-num" id="killNum">0</div>
+        <div class="money-text">$ <span id="moneyNum">0</span></div>
     </div>
+    
     <div class="hud-right">
-        <div style="color:#60a5fa; font-size:16px; font-weight:bold; letter-spacing:2px;" id="weaponName">AK47</div>
-        <div style="font-size:32px; font-weight:bold; margin-top:5px;"><b id="ammoMag">30</b> <span style="color:#888;">/</span> <span style="font-size:20px; color:#aaa;" id="ammoRes">90</span></div>
+        <div class="weapon-name" id="weaponName">AK47</div>
+        <div class="ammo-box">
+            <span class="ammo-mag" id="ammoMag">30</span>
+            <span class="ammo-sep">/</span>
+            <span class="ammo-res" id="ammoRes">90</span>
+        </div>
     </div>
+    
     <button class="music-btn" id="music-btn">🔇 BGM OFF</button>
 </div>
 
-<div id="hitmarker">×</div>
+<div id="hitmarker"></div>
 <div id="damage"></div>
+<div id="muzzle-flash"></div>
 
+<!-- 游戏内商店 -->
 <div id="shop">
     <div class="shop-panel">
-        <h2 style="letter-spacing:2px; margin-bottom:10px;">战术补给</h2>
-        <p style="color:#888; font-size:12px;">按 B 关闭商店返回战场</p>
-        <div style="margin-top:20px;">
-            <button class="shop-btn" id="buy-armor">购买护甲 ($100)</button>
-            <button class="shop-btn" id="buy-ammo">购买备弹 ($50)</button>
+        <div class="shop-header">
+            <h2>战术补给</h2>
+            <div class="shop-money">$ <span id="shopMoney">0</span></div>
         </div>
+        <p style="color:#888; font-size:12px; margin-bottom:15px;">按 B 键关闭商店返回战场</p>
+        <button class="shop-btn" id="buy-armor">购买护甲 (100点)</button>
+        <button class="shop-btn" id="buy-ammo">购买备弹 (50点)</button>
     </div>
 </div>
 
+<!-- 主菜单 -->
 <div id="menu">
     <div class="menu-panel">
-        <h1 style="letter-spacing:4px; margin-bottom:10px;">DEATHMATCH</h1>
-        <p style="color:#aaa; line-height:1.8;">WASD 移动 · 空格 跳跃 · C 下蹲 · 1/2/3 切枪 · R 换弹 · B 商店</p>
+        <div class="menu-head">
+            <h1>DEATHMATCH</h1>
+            <p>自定义战术竞技 · 消灭敌人赚取积分并购买补给<br>WASD 移动 · 空格 跳跃 · C 下蹲 · B 商店</p>
+        </div>
         
-        <div class="key-grid" id="keyGrid"></div>
-        
-        <button class="start-btn" id="startBtn">进入战场</button>
-        <div id="errMsg" style="color:#f87171; margin-top:10px; display:none; font-weight:bold;"></div>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="play">部署行动</button>
+            <button class="tab-btn" data-tab="keys">操作设置</button>
+        </div>
+
+        <div class="menu-body">
+            <div class="tab-content active" id="tab-play">
+                <button class="start-btn" id="startBtn">进入战场</button>
+            </div>
+            <div class="tab-content" id="tab-keys">
+                <div class="key-grid" id="keyGrid"></div>
+            </div>
+        </div>
+        <div id="errMsg"></div>
     </div>
 </div>
 
@@ -120,10 +263,11 @@ let isLocked = false, isCrouching = false, isReloading = false, reloadTimer = 0;
 let yaw = 0, pitch = 0, recoil = 0, shake = 0;
 let velX = 0, velZ = 0, jumpY = 0, vy = 0, onGround = true;
 let switchCD = 0, isShopOpen = false, lastFrame = performance.now();
-let enemyFlashTimer = null;
+let enemyFlashTimer = null, isDragging = false;
 
-// 鼠标拖拽兜底
-let isDragging = false;
+// 连发相关变量
+let isFiring = false;
+let lastFireTime = 0;
 
 const WEAPONS = {
     ak47: { name:'AK47', file:'ak47.png', mag:30, maxMag:30, res:90, dmg:25, rate:100, auto:true, spread:0.02, pos:[-0.4,-0.3,-0.6], scale:[1.2,0.5] },
@@ -142,22 +286,31 @@ const errMsg = document.getElementById('errMsg');
 // ================= 音乐 =================
 const bgm = new Audio('Nevada(Slowed+Reverb)(1).mp3'); bgm.loop = true; bgm.volume = 0.3;
 document.getElementById('music-btn').onclick = (e) => {
-    if(bgm.paused) { bgm.play().catch(()=>{}); e.target.textContent = '🔊 BGM ON'; e.target.style.color = '#34c759'; e.target.style.borderColor = '#34c759'; }
-    else { bgm.pause(); e.target.textContent = '🔇 BGM OFF'; e.target.style.color = '#60a5fa'; e.target.style.borderColor = '#60a5fa'; }
+    if(bgm.paused) { bgm.play().catch(()=>{}); e.target.textContent = '🔊 BGM ON'; e.target.classList.add('playing'); }
+    else { bgm.pause(); e.target.textContent = '🔇 BGM OFF'; e.target.classList.remove('playing'); }
 };
 
-// ================= 键位 UI =================
+// ================= 选项卡与键位 =================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active'); document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+});
+
 function renderKeys() {
     const grid = document.getElementById('keyGrid'); grid.innerHTML = '';
     const names = { forward:'前进', backward:'后退', left:'向左', right:'向右', jump:'跳跃', crouch:'下蹲', reload:'换弹', shop:'商店' };
     for(let k of ['forward','backward','left','right','jump','crouch','reload','shop']) {
-        grid.innerHTML += `<div class="key-row"><span>${names[k]}</span><button class="key-btn" onclick="bindKey('${k}',this)">${keyBinds[k] === ' ' ? 'SPACE' : keyBinds[k].toUpperCase()}</button></div>`;
+        grid.innerHTML += `<div class="key-row"><span class="key-label">${names[k]}</span><button class="key-btn" onclick="bindKey('${k}',this)">${keyBinds[k] === ' ' ? 'SPACE' : keyBinds[k].toUpperCase()}</button></div>`;
     }
 }
 renderKeys();
+
 window.bindKey = (action, btn) => {
     if(settingKey) return;
-    settingKey = action; btn.textContent = '...'; btn.classList.add('listening');
+    settingKey = action; btn.textContent = '监听中...'; btn.classList.add('listening');
 };
 window.addEventListener('keydown', e => {
     if(!settingKey) return;
@@ -304,11 +457,7 @@ function flashEnemy() {
 // ================= 事件与输入 =================
 function requestPointerLock() {
     if (renderer && renderer.domElement) {
-        try {
-            if (renderer.domElement.requestPointerLock) {
-                renderer.domElement.requestPointerLock();
-            }
-        } catch (e) {}
+        try { renderer.domElement.requestPointerLock(); } catch (e) {}
     }
 }
 
@@ -318,11 +467,10 @@ function setupEvents() {
         isPlaying = true; hp = 100; armor = 0; kills = 0; money = 0; 
         updateHUD(); buildMap(); spawnEnemy(); 
         camera.position.set(0, 1.6, 0);
-        // 延迟请求，绕过浏览器拦截
         setTimeout(requestPointerLock, 100);
     };
     
-    // 如果锁不上，点击画面也尝试锁定
+    // 鼠标锁定兜底
     document.body.addEventListener('click', () => {
         if (isPlaying && !isLocked && !isShopOpen) requestPointerLock();
     });
@@ -330,34 +478,34 @@ function setupEvents() {
     document.addEventListener('pointerlockchange', () => {
         isLocked = document.pointerLockElement === renderer.domElement;
         if(!isLocked && isPlaying && !isShopOpen) { 
-            isPlaying = false; 
-            menu.classList.remove('hidden'); 
+            isPlaying = false; menu.classList.remove('hidden'); 
         }
     });
 
+    // 处理按住开火
     document.addEventListener('mousedown', e => {
         if(!isPlaying || isShopOpen) return;
-        if(!isLocked) requestPointerLock(); // 兜底
+        if(!isLocked) requestPointerLock();
         
         if(e.button === 0) {
             isDragging = true;
-            shoot();
+            isFiring = true;
+            shoot(); // 立即打出第一发
         }
     });
 
     document.addEventListener('mouseup', e => {
-        if(e.button === 0) isDragging = false;
+        if(e.button === 0) {
+            isDragging = false;
+            isFiring = false;
+        }
     });
 
     document.addEventListener('mousemove', e => {
         if(!isPlaying || isShopOpen) return;
         
-        // 锁定成功，或者按住左键拖拽（兜底方案）
-        if (isLocked) {
-            yaw -= e.movementX * 0.002; 
-            pitch -= e.movementY * 0.002;
-            pitch = Math.max(-1.5, Math.min(1.5, pitch));
-        } else if (isDragging) {
+        // 锁定成功或按住左键拖拽时转动视角
+        if (isLocked || isDragging) {
             yaw -= e.movementX * 0.002; 
             pitch -= e.movementY * 0.002;
             pitch = Math.max(-1.5, Math.min(1.5, pitch));
@@ -377,11 +525,14 @@ function setupEvents() {
             if(k === keyBinds.shop) toggleShop();
         }
     });
+    
     window.addEventListener('keyup', e => {
         const k = e.key.toLowerCase();
         for(let a in keyBinds) if(keyBinds[a] === k) keys[a] = false;
     });
+    
     window.addEventListener('contextmenu', e => e.preventDefault());
+    
     window.addEventListener('resize', () => {
         camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
         renderer.setSize(innerWidth, innerHeight);
@@ -394,10 +545,22 @@ function shoot() {
     const w = WEAPONS[weaponType];
     if(weaponType !== 'knife' && w.mag <= 0) return;
 
-    if(weaponType !== 'knife') { w.mag--; updateAmmoUI(); }
-    recoil = 0.03;
-    shake = 0.05;
+    if(weaponType !== 'knife') { 
+        w.mag--; 
+        updateAmmoUI(); 
+    }
     
+    // 视觉反馈
+    recoil = 0.03;
+    shake = 0.04;
+    lastFireTime = performance.now();
+    
+    // 枪口火焰
+    const flash = document.getElementById('muzzle-flash');
+    flash.style.opacity = 1;
+    setTimeout(() => flash.style.opacity = 0, 50);
+    
+    // 射线
     raycaster.setFromCamera({ x: 0, y: 0 }, camera);
     const targets = obstacles.map(o => o.mesh);
     if(enemyGroup) targets.push(...enemyGroup.children);
@@ -417,10 +580,12 @@ function shoot() {
             flashEnemy();
             enemyGroup.userData.hp -= w.dmg;
             
+            // 击退效果
             const pushDir = new THREE.Vector3().subVectors(enemyGroup.position, camera.position).normalize();
-            enemyGroup.position.addScaledVector(pushDir, 0.1);
+            enemyGroup.position.addScaledVector(pushDir, 0.08);
             
-            showHit();
+            showHitmarker(enemyGroup.userData.hp <= 0);
+            
             if(enemyGroup.userData.hp <= 0) {
                 kills++; money += 10; updateHUD();
                 scene.remove(enemyGroup); enemyGroup = null; 
@@ -439,21 +604,31 @@ function startReload() {
 // ================= 辅助与 UI =================
 function toggleShop() {
     isShopOpen = !isShopOpen;
-    if(isShopOpen) { document.exitPointerLock(); shopUI.classList.add('show'); }
+    if(isShopOpen) { document.exitPointerLock(); shopUI.classList.add('show'); document.getElementById('shopMoney').textContent = money; }
     else { shopUI.classList.remove('show'); requestPointerLock(); }
 }
-document.getElementById('buy-armor').onclick = () => { if(money >= 100) { money -= 100; armor = 100; updateHUD(); } };
-document.getElementById('buy-ammo').onclick = () => { if(money >= 50) { money -= 50; WEAPONS[weaponType].res += 50; updateAmmoUI(); updateHUD(); } };
+document.getElementById('buy-armor').onclick = () => { if(money >= 100) { money -= 100; armor = 100; updateHUD(); document.getElementById('shopMoney').textContent = money; } };
+document.getElementById('buy-ammo').onclick = () => { if(money >= 50) { money -= 50; WEAPONS[weaponType].res += 50; updateAmmoUI(); updateHUD(); document.getElementById('shopMoney').textContent = money; } };
 
 function updateHUD() {
     document.getElementById('hpFill').style.width = hp + '%';
     document.getElementById('apFill').style.width = armor + '%';
+    document.getElementById('hpNum').textContent = hp;
+    document.getElementById('apNum').textContent = armor;
     document.getElementById('moneyNum').textContent = money;
     document.getElementById('killNum').textContent = kills;
 }
-function showHit() {
+
+function showHitmarker(isKill) {
     const hm = document.getElementById('hitmarker');
-    hm.classList.add('show'); setTimeout(() => hm.classList.remove('show'), 80);
+    hm.className = 'show' + (isKill ? ' kill' : '');
+    setTimeout(() => hm.className = '', 100);
+}
+
+function showDamage() {
+    const dmg = document.getElementById('damage');
+    dmg.classList.add('show');
+    setTimeout(() => dmg.classList.remove('show'), 200);
 }
 
 // ================= 主循环 =================
@@ -465,6 +640,14 @@ function animate() {
     if(switchCD > 0) switchCD -= dt;
     
     if(isPlaying && !isShopOpen) {
+        // 连发逻辑
+        if(isFiring && WEAPONS[weaponType].auto && !isReloading) {
+            if(performance.now() - lastFireTime >= WEAPONS[weaponType].rate) {
+                shoot();
+            }
+        }
+
+        // 移动
         const fwd = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion); fwd.y=0; fwd.normalize();
         const right = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion); right.y=0; right.normalize();
         const move = new THREE.Vector3();
@@ -502,12 +685,14 @@ function animate() {
             }
         }
 
+        // 准星扩散
         const spread = isCrouching ? 2 : (Math.hypot(velX, velZ) > 1.5 ? 18 : 6);
         document.getElementById('ch-t').style.transform = `translateY(${-spread}px)`;
         document.getElementById('ch-b').style.transform = `translateY(${spread}px)`;
         document.getElementById('ch-l').style.transform = `translateX(${-spread}px)`;
         document.getElementById('ch-r').style.transform = `translateX(${spread}px)`;
 
+        // 敌人追踪
         if(enemyGroup) {
             enemyGroup.lookAt(camera.position.x, enemyGroup.position.y, camera.position.z);
             const dist = camera.position.distanceTo(enemyGroup.position);
@@ -518,6 +703,7 @@ function animate() {
         }
     }
 
+    // 相机动态
     camera.rotation.set(pitch + recoil, yaw, 0);
     recoil *= Math.pow(0.001, dt);
     shake *= Math.pow(0.0001, dt);
@@ -527,10 +713,11 @@ function animate() {
     const px = camera.position.x, py = camera.position.y;
     camera.position.x += sx; camera.position.y += sy;
 
+    // 武器姿态
     if(weaponMesh) {
         const w = WEAPONS[weaponType];
         let targetY = w.pos[1];
-        if(switchCD > 0) targetY -= 0.3;
+        if(switchCD > 0) targetY -= 0.3; 
         if(isReloading) targetY -= 0.15;
         weaponMesh.position.lerp(new THREE.Vector3(w.pos[0], targetY, w.pos[2]), 15 * dt);
         if(weaponMesh.rotation) weaponMesh.rotation.z = recoil * 5;

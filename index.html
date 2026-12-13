@@ -358,7 +358,7 @@
       <div class="dropdown">
         <span>其他 ▾</span>
         <ul class="dropdown-menu">
-          <li><a href="download.html">下载📥</a></li>
+          <!-- 删除了下载功能 -->
           <li><a href="weather.html">天气预报 ☁️</a></li>
           <li><a href="eq.html">解方程+计算器 🧮</a></li>
         </ul>
@@ -393,10 +393,9 @@
 
 <script>
   // ================= 背景音乐逻辑 =================
-  // 注意：此处文件名包含了括号和加号，请确保与 GitHub 仓库中的实际文件名完全一致
   const bgm = new Audio('Nevada(Slowed+Reverb)(1).mp3');
   bgm.loop = true;
-  bgm.volume = 0.4; // 默认音量 40%，防止一开始太吵
+  bgm.volume = 0.4;
 
   const musicBtn = document.getElementById('music-toggle');
   const musicIcon = document.getElementById('music-icon');
@@ -464,7 +463,6 @@
 
       ctx.beginPath();
       ctx.arc(star.x - offsetX, star.y - offsetY, star.radius, 0, Math.PI * 2);
-      // 颜色混合：较亮的星星带点淡蓝色
       ctx.fillStyle = star.radius > 1.2 ? `rgba(200,230,255,${star.alpha})` : `rgba(255,255,255,${star.alpha})`;
       ctx.fill();
     });

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>射</title>
-<!-- ★ 引擎加载：本地优先，失败再依次尝试多个 CDN。 -->
+<!-- 引擎动态加载 -->
 <script>
   window.THREE_CDN_LIST = [
     './three.min.js',
@@ -33,7 +33,6 @@
         font-family: var(--mono); color: var(--text); user-select: none; touch-action: none;
     }
 
-    /* 顶部导航栏 */
     .topbar {
         position: fixed; top: 0; left: 0; width: 100%; height: 42px;
         display: flex; align-items: center; justify-content: center;
@@ -42,28 +41,22 @@
         box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
         backdrop-filter: blur(6px); z-index: 3000; font-size: 12px; letter-spacing: .18em;
     }
-    .topbar a { color: #dfe8ff; text-decoration: none; transition: color .2s ease, text-shadow .2s ease; }
+    .topbar a { color: #dfe8ff; text-decoration: none; transition: color .2s ease; }
     .topbar a:hover { color: #fff; text-shadow: 0 0 12px rgba(96,165,250,.9); }
 
     #game-container { position: fixed; inset: 0; z-index: 0; }
 
-    /* 准心（可自定义） */
     #crosshair {
         position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        width: 40px; height: 40px; pointer-events: none; opacity: 0;
+        width: 24px; height: 24px; pointer-events: none; opacity: 0;
         transition: opacity .2s ease; z-index: 600;
     }
-    #crosshair .ch-line {
-        position: absolute; top: 50%; left: 50%;
-        background: var(--ch-color, #60a5fa); box-shadow: 0 0 6px var(--ch-color, rgba(96,165,250,.8));
-        transform-origin: center center;
+    #crosshair::before, #crosshair::after {
+        content: ''; position: absolute; background: var(--accent); box-shadow: 0 0 6px rgba(96,165,250,.8);
     }
-    #crosshair .ch-dot {
-        position: absolute; top: 50%; left: 50%; width: 2px; height: 2px; margin: -1px 0 0 -1px;
-        border-radius: 50%; background: var(--ch-color, #60a5fa); box-shadow: 0 0 6px var(--ch-color, rgba(96,165,250,.8));
-    }
+    #crosshair::before { top: 11px; left: 0; width: 24px; height: 2px; }
+    #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
 
-    /* 狙击镜 */
     #scope-overlay {
         position: fixed; inset: 0; display: none; pointer-events: none; z-index: 550;
         background: radial-gradient(circle at center, rgba(0,0,0,0) 30vmin, rgba(0,0,0,1) 30.5vmin);
@@ -80,14 +73,12 @@
         width: 6px; height: 6px; background: #f00; border-radius: 50%; box-shadow: 0 0 8px rgba(255,0,0,.9);
     }
 
-    /* 枪口闪光 */
     #muzzle-flash {
         position: fixed; inset: 0; pointer-events: none; opacity: 0;
         background: radial-gradient(circle at 38% 68%, rgba(150,195,255,.30), transparent 52%);
         transition: opacity .08s ease; z-index: 500;
     }
 
-    /* 命中提示 */
     .hit {
         position: fixed; top: 50%; left: 50%; transform: translate(-50%, -40%);
         color: #f87171; font-size: 22px; font-weight: 600; letter-spacing: .12em;
@@ -96,7 +87,6 @@
     }
     .hit.show { opacity: 1; transform: translate(-50%, -72%); }
 
-    /* HUD */
     #hud {
         position: fixed; top: 62px; left: 24px; right: 24px;
         display: flex; justify-content: space-between;
@@ -109,12 +99,6 @@
         text-shadow: 0 0 18px rgba(96,165,250,.35); font-variant-numeric: tabular-nums;
     }
     .hud-value#time.low { color: #ef4444; text-shadow: 0 0 18px rgba(239,68,68,.7); }
-
-    #resume {
-        position: fixed; inset: 0; z-index: 700; display: none; align-items: center; justify-content: center;
-        background: rgba(5,5,8,.45); backdrop-filter: blur(2px); font-size: 12px; letter-spacing: .28em; color: #dfe8ff;
-    }
-    #resume span { padding: 14px 28px; border: 1px solid rgba(96,165,250,.5); background: rgba(13,16,24,.9); }
 
     /* 加载页 */
     #loading {
@@ -210,7 +194,6 @@
     .w-info { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
     .w-name { font-size: 15px; letter-spacing: .18em; color: #fff; font-weight: 600; }
     .w-desc { font-size: 10px; letter-spacing: .1em; color: var(--muted); }
-
     input[type="range"] {
         -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px;
         background: linear-gradient(90deg, #60a5fa 0%, #60a5fa var(--fill, 33%), rgba(255,255,255,.08) var(--fill, 33%), rgba(255,255,255,.08) 100%);
@@ -218,8 +201,7 @@
     }
     input[type="range"]::-webkit-slider-thumb {
         -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
-        background: #fff; border: 3px solid #60a5fa; box-shadow: 0 0 16px rgba(96,165,250,.85);
-        cursor: pointer; transition: transform .15s ease;
+        background: #fff; border: 3px solid #60a5fa; box-shadow: 0 0 16px rgba(96,165,250,.85); cursor: pointer; transition: transform .15s ease;
     }
     input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
     input[type="range"]::-moz-range-thumb {
@@ -232,7 +214,6 @@
     .mini-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     .mini-row input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,.2); border-radius: 2px; }
     .mini-row input[type="checkbox"] { accent-color: #60a5fa; width: 16px; height: 16px; cursor: pointer; }
-
     .btn {
         position: relative; width: 100%; display: flex; align-items: center; gap: 14px; padding: 18px 24px;
         background: linear-gradient(90deg, rgba(37,99,235,.95), rgba(59,130,246,.95));
@@ -247,7 +228,6 @@
     .btn-sub { font-size: 10px; letter-spacing: .2em; color: rgba(255,255,255,.65); font-weight: 400; }
     .btn-arrow { font-size: 18px; }
     .menu-foot { margin-top: 14px; text-align: center; font-size: 10px; letter-spacing: .16em; color: #5a5a66; }
-
     @media (max-width: 520px) {
         .menu-head { padding: 24px 20px 18px; }
         .menu-body { padding: 18px 20px 22px; }
@@ -266,7 +246,6 @@
 
 <div class="topbar"><a href="index.html">← 返回首页</a></div>
 <div id="game-container"></div>
-
 <div id="scope-overlay"><div class="scope-crosshair"><div class="scope-dot"></div></div></div>
 <div id="crosshair"></div>
 <div id="muzzle-flash"></div>
@@ -283,21 +262,13 @@
     </div>
 </div>
 
-<div id="resume"><span>点击画面继续训练</span></div>
-
 <div id="loading">
     <div class="ld-grid"></div>
     <div class="ld-scan"></div>
     <div class="ld-vignette"></div>
-    <span class="corner tl"></span>
-    <span class="corner tr"></span>
-    <span class="corner bl"></span>
-    <span class="corner br"></span>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="ld-top">
-        <span class="ld-dot"></span>
-        <b>oldXh.github.io</b>
-        <span>//</span>
-        <span>TACTICAL RANGE</span>
+        <span class="ld-dot"></span><b>oldXh.github.io</b><span>//</span><span>TACTICAL RANGE</span>
     </div>
     <div class="ld-main">
         <div class="ld-kicker">SYSTEM INITIALIZATION</div>
@@ -311,9 +282,7 @@
         <div class="ld-status" id="loadStatus">INITIALIZING ENGINE</div>
     </div>
     <div class="ld-foot">
-        <span>BUILD 2026.12</span>
-        <span>DEPLOYING ASSETS</span>
-        <span>UTC +08:00</span>
+        <span>BUILD 2026.12</span><span>DEPLOYING ASSETS</span><span>UTC +08:00</span>
     </div>
 </div>
 
@@ -395,7 +364,7 @@ const PISTOL_POS = [-0.42, -0.32, -0.72];
 const PISTOL_FLASH = '30% 70%';
 const pistolAnim = {
     slideBack: 0, slideVel: 0, targetBack: 0, trigPull: 0, shellT: 999,
-    shellSpin: { x: 0, y: 0, z: 0 }, shellVel: { x: 0, y: 0, z: 0 }, // 改为普通对象
+    shellSpin: { x: 0, y: 0, z: 0 }, shellVel: { x: 0, y: 0, z: 0 },
     emptyCharging: false, emptyHold: false, bobT: 0
 };
 
@@ -583,7 +552,6 @@ function createPistolMesh() {
     if (rig.parts.shell) rig.parts.shell.visible = false;
 }
 
-/* 将模型构建与材质全部延迟到函数内部执行，避免顶层报错 */
 function ensurePistolRig() {
     if (pistolRig) return pistolRig;
     
@@ -610,21 +578,16 @@ function ensurePistolRig() {
 
     const frame = new THREE.Group();
     frame.name = 'frame'; root.add(frame); parts.frame = frame;
-
     const body = box(0.17, 0.16, 0.52, PM.frame); body.position.set(0, -0.10, 0.02); frame.add(body);
     const grip = box(0.185, 0.34, 0.21, PM.grip); grip.position.set(0, -0.29, 0.20); grip.rotation.x = -0.30; frame.add(grip); parts.grip = grip;
-
     for (let i = 0; i < 6; i++) {
         const ridge = box(0.188, 0.012, 0.20, PM.steelDk);
         ridge.position.set(0, -0.16 - i * 0.042, 0.155 + i * 0.012); ridge.rotation.x = -0.30; frame.add(ridge);
     }
-
     const guard = box(0.14, 0.015, 0.15, PM.frame); guard.position.set(0, -0.185, -0.10); frame.add(guard);
     const gL = box(0.015, 0.075, 0.015, PM.frame); gL.position.set(-0.065, -0.155, -0.165); frame.add(gL);
     const gR = box(0.015, 0.075, 0.015, PM.frame); gR.position.set( 0.065, -0.155, -0.165); frame.add(gR);
-
     const trigger = box(0.028, 0.075, 0.018, PM.steelDk); trigger.position.set(0, -0.155, -0.115); trigger.rotation.x = 0.25; frame.add(trigger); parts.trigger = trigger;
-
     const mag = new THREE.Group();
     const magBody = box(0.145, 0.26, 0.185, PM.grip); magBody.position.set(0, -0.13, 0.205); magBody.rotation.x = -0.30; mag.add(magBody);
     const magBase = box(0.165, 0.035, 0.205, PM.frame); magBase.position.set(0, -0.28, 0.235); magBase.rotation.x = -0.30; mag.add(magBase);
@@ -633,18 +596,14 @@ function ensurePistolRig() {
     const slide = new THREE.Group(); slide.name = 'slide'; root.add(slide); parts.slide = slide;
     const sBody = box(0.175, 0.155, 0.74, PM.steel); sBody.position.set(0, 0.02, -0.14); slide.add(sBody);
     const sNose = box(0.165, 0.125, 0.10, PM.steel); sNose.position.set(0, -0.005, -0.525); slide.add(sNose);
-
     for (let i = 0; i < 14; i++) {
         const sL = box(0.012, 0.10, 0.012, PM.steelDk); sL.position.set(-0.092, 0.06, 0.16 - i * 0.038); slide.add(sL);
         const sR = box(0.012, 0.10, 0.012, PM.steelDk); sR.position.set(0.092, 0.06, 0.16 - i * 0.038); slide.add(sR);
     }
-
     const port = box(0.05, 0.072, 0.135, PM.steelDk); port.position.set(0.088, 0.045, 0.02); slide.add(port); parts.ejectPort = port;
     const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.52, 16), PM.steelDk); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, -0.005, -0.36); slide.add(barrel); parts.barrel = barrel;
     const muzzleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.02, 16), PM.steel); muzzleCap.rotation.x = Math.PI / 2; muzzleCap.position.set(0, -0.005, -0.60); slide.add(muzzleCap);
-    
     const muzzleGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12), PM.muzzle); muzzleGlow.rotation.x = Math.PI / 2; muzzleGlow.position.set(0, -0.005, -0.612); muzzleGlow.visible = false; slide.add(muzzleGlow); parts.muzzleGlow = muzzleGlow;
-
     const rear = box(0.10, 0.032, 0.032, PM.steelDk); rear.position.set(0, 0.105, 0.20); slide.add(rear);
     const front = box(0.028, 0.038, 0.022, PM.steelDk); front.position.set(0, 0.098, -0.475); slide.add(front);
     const fDot = box(0.012, 0.012, 0.012, PM.dot); fDot.position.set(0, 0.098, -0.488); slide.add(fDot); parts.frontDot = fDot;
@@ -775,11 +734,16 @@ function init() {
     finishLoading();
 }
 
+// 修复：加载完成后一定要把菜单显示出来
 function finishLoading() {
     const ld = document.getElementById('loading');
     if (ld) {
         ld.classList.add('done');
         setTimeout(() => { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 700);
+    }
+    // 关键修复：移除 menu 的 hidden 类
+    if (overlayEl) {
+        overlayEl.classList.remove('hidden');
     }
 }
 
@@ -965,7 +929,7 @@ function bootFail(msg) {
     var statusEl = document.getElementById('loadStatus'), logEl = document.getElementById('ldLog'), pctEl = document.getElementById('loadPct');
     if (pctEl) pctEl.textContent = '!!';
     if (statusEl) { statusEl.textContent = 'ENGINE LOAD FAILED'; statusEl.classList.add('err'); }
-    if (logEl) { logEl.innerHTML = msg + '<br><br>排查三步：<br>1. 把 three.min.js（r128）放到同目录<br>2. 用 Live Server 或 http 服务打开，不要 file:// 双击<br>3. 按 F12 看 Network 的状态码'; logEl.style.color = '#ff7777'; }
+    if (logEl) { logEl.innerHTML = msg + '<br><br>排查三步：<br>1. 把 three.min.js（r128）放到同目录<br>2. 用 Live Server 或 http 服务打开<br>3. 按 F12 看 Network 状态码'; logEl.style.color = '#ff7777'; }
     console.error('[BOOT]', msg);
 }
 

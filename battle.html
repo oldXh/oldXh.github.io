@@ -266,8 +266,9 @@ const BOMB_SITE_A = new THREE.Vector3(30, 0, -20);
 const BOMB_SITE_B = new THREE.Vector3(-30, 0, -20);
 
 // ================= 武器与键位 =================
+// 修复：将武器基础位置设到左下角，与 bird.html 保持一致
 const WEAPONS = {
-    rifle: { name:'战术步枪', mag:30, maxMag:30, res:90, dmg:25, rate:100, auto:true, pos:[0.4,-0.35,-0.7], scale:[1,1,1] }
+    rifle: { name:'战术步枪', mag:30, maxMag:30, res:90, dmg:25, rate:100, auto:true, pos:[-0.45, -0.38, -0.7], scale:[1,1,1] }
 };
 
 let keyBinds = { forward:'w', backward:'s', left:'a', right:'d', jump:' ', sprint:'shift', crouch:'c', reload:'r', use:'e' };
@@ -383,8 +384,9 @@ function createRifleModel() {
     const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.08), darkMat); grip.position.set(0, -0.12, 0.25); grip.rotation.x = 0.4; g.add(grip);
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.2), accentMat); rail.position.set(0, 0.08, -0.1); g.add(rail);
 
-    g.position.set(0.4, -0.35, -0.6);
-    g.rotation.set(0, -0.1, 0);
+    // 修复：调整模型初始位置和旋转，使其位于左下角，枪口朝右上倾斜
+    g.position.set(-0.45, -0.38, -0.7);
+    g.rotation.set(0.02, 0.15, 0);
     return g;
 }
 
@@ -509,7 +511,7 @@ function spawnAI(team, x, z) {
         fireCD: Math.random() * 1.5,
         walk: Math.random() * 10,
         parts: human.parts,
-        targetPos: new THREE.Vector3(x, 0, z) // 寻路目标点
+        targetPos: new THREE.Vector3(x, 0, z)
     };
     ENEMIES.push(e);
     return e;
@@ -526,7 +528,7 @@ function startRound() {
     roundTime = 115; roundState = 'playing';
     bombPlanted = false; bombTime = 40; currentDefuse = 0;
     hp = 100;
-    camera.position.set(0, 1.6, -35); // CT 家出生
+    camera.position.set(0, 1.6, -35);
     yaw = 0; pitch = 0;
 
     buildDust2();
@@ -544,13 +546,13 @@ function startRound() {
         if(i === hasBomb) ai.hasBomb = true;
     }
 
-    // 决定 T 的主攻方向 (A 或 B)
+    // 决定 T 的主攻方向
     const targetSite = Math.random() < 0.5 ? BOMB_SITE_A : BOMB_SITE_B;
     ENEMIES.filter(e => e.team === TEAM_T).forEach(e => {
         e.targetPos.copy(targetSite).add(new THREE.Vector3((Math.random()-0.5)*10, 0, (Math.random()-0.5)*10));
     });
 
-    // 决定 CT 的防守布阵 (随机分人去 A/B)
+    // 决定 CT 的防守布阵
     let ctIndex = 0;
     ENEMIES.filter(e => e.team === TEAM_CT).forEach(e => {
         if (ctIndex % 2 === 0) e.targetPos.copy(BOMB_SITE_A).add(new THREE.Vector3((Math.random()-0.5)*5, 0, (Math.random()-0.5)*5));
@@ -632,7 +634,6 @@ function shoot() {
                 const isHeadshot = (hits[0].object === targetAI.parts[1]);
                 targetAI.hp -= isHeadshot ? 80 : 25;
                 
-                // 闪白
                 targetAI.parts.forEach(p => p.material.emissive && p.material.emissive.setHex(0xffffff));
                 setTimeout(() => targetAI.parts.forEach(p => p.material.emissive && p.material.emissive.setHex(0x000000)), 50);
 
@@ -644,7 +645,6 @@ function shoot() {
                     targetAI.group.position.y = 0.2;
                     addKillfeed("你", targetAI.name);
                     
-                    // 如果带包的人死了，掉包
                     if (targetAI.hasBomb && !bombPlanted) {
                         spawnBomb(targetAI.group.position);
                     }
@@ -687,7 +687,6 @@ function updateAI(dt) {
         let nearestTarget = null;
         let minDist = 999;
 
-        // 索敌逻辑：只看得到对阵营
         const enemyTeam = e.team === TEAM_CT ? TEAM_T : TEAM_CT;
         
         if (e.team === TEAM_T && hp > 0) {
@@ -700,15 +699,12 @@ function updateAI(dt) {
             if (d < minDist) { minDist = d; nearestTarget = { pos: x.group.position, isPlayer: false, ai: x }; }
         });
 
-        // 寻路与行为
         let moveDir = new THREE.Vector3();
         
         if (nearestTarget && minDist < 30) {
-            // 看到敌人：交战
             moveDir.subVectors(nearestTarget.pos, e.group.position).normalize();
             e.group.rotation.y = Math.atan2(moveDir.x, moveDir.z);
             
-            // 交战移动：保持距离
             if (minDist < 8) moveDir.negate(); 
             else if (minDist < 15) moveDir.set(0,0,0); 
 
@@ -718,19 +714,16 @@ function updateAI(dt) {
                 const from = e.group.position.clone(); from.y = 1.2;
                 const to = nearestTarget.pos.clone(); to.y = 1.2;
                 const shootDir = new THREE.Vector3().subVectors(to, from).normalize();
-                // 简单散布
                 shootDir.x += (Math.random()-0.5)*0.15;
                 shootDir.y += (Math.random()-0.5)*0.15;
                 BULLETS.push({ pos: from, dir: shootDir, life: 2, team: e.team, dmg: 15 });
             }
         } else {
-            // 没看到敌人：向目标点移动 (包点 / 防守点)
             moveDir.subVectors(e.targetPos, e.group.position);
             if (moveDir.length() > 2) {
                 moveDir.normalize();
                 e.group.rotation.y = Math.atan2(moveDir.x, moveDir.z);
                 
-                // 下包逻辑：如果到达包点且有包
                 if (e.hasBomb && !bombPlanted) {
                     const distToSiteA = e.group.position.distanceTo(BOMB_SITE_A);
                     const distToSiteB = e.group.position.distanceTo(BOMB_SITE_B);
@@ -742,11 +735,10 @@ function updateAI(dt) {
                     }
                 }
             } else {
-                moveDir.set(0,0,0); // 到达目标，原地待命
+                moveDir.set(0,0,0);
             }
         }
 
-        // 简单的防穿墙移动
         const nx = e.group.position.x + moveDir.x * 3 * dt;
         const nz = e.group.position.z + moveDir.z * 3 * dt;
         let collided = false;
@@ -755,7 +747,6 @@ function updateAI(dt) {
         }
         if(!collided) { e.group.position.x = nx; e.group.position.z = nz; e.walk += dt * 8; }
         
-        // 动画
         const sw = Math.sin(e.walk) * 0.5;
         e.anim.legL.rotation.x = sw;
         e.anim.legR.rotation.x = -sw;
@@ -770,7 +761,6 @@ function plantBomb(pos) {
     document.getElementById('bombTimer').style.display = 'block';
     document.getElementById('bombTimer').textContent = `C4: ${bombTime}`;
     
-    // T 阵营 AI 改变目标：保护炸弹
     ENEMIES.filter(e => e.team === TEAM_T && !e.dead).forEach(e => {
         e.targetPos.copy(pos);
     });
@@ -793,7 +783,6 @@ function updateBullets(dt) {
                 hit = true;
                 if(hp <= 0) { 
                     hp = 0; updateHUD(); checkRoundEnd();
-                    // 玩家死亡后变成观战视角，这里简单处理为停在原地
                 }
             }
         }
@@ -843,7 +832,6 @@ function updateInteraction(dt) {
             promptText.textContent = '正在拆除...';
 
             if (currentDefuse >= defuseTime) {
-                // 拆包成功
                 prompt.style.display = 'none';
                 endRound("CT 胜利 - C4 已拆除", true);
             }
@@ -938,7 +926,6 @@ function animate() {
             bombTime -= dt;
             document.getElementById('bombTimer').textContent = `C4: ${Math.max(0, Math.ceil(bombTime))}`;
             if (bombMesh) {
-                // 炸弹红灯闪烁
                 bombMesh.material.emissiveIntensity = (Math.sin(now * 0.01) > 0) ? 2.0 : 0.1;
             }
             if (bombTime <= 0) {
@@ -999,12 +986,13 @@ function animate() {
             shoot(); lastFireTime = now;
         }
 
-        // 枪械后坐力动画
+        // 武器后坐力动画 (位置已同步为左下角)
         if(weaponGroup) {
-            let targetY = -0.35;
+            let targetY = -0.38; // 修复：初始 Y 轴位置
             if(isReloading) targetY -= 0.15;
             if(gunRecoil > 0) { gunRecoil -= dt * 2; targetY -= gunRecoil * 0.5; }
-            weaponGroup.position.lerp(new THREE.Vector3(0.4, targetY, -0.7), 15 * dt);
+            // 修复：lerp 目标点同步为左下角坐标
+            weaponGroup.position.lerp(new THREE.Vector3(-0.45, targetY, -0.7), 15 * dt);
         }
 
         updateAI(dt);

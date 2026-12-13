@@ -6,7 +6,6 @@
 <title>死斗</title>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
-  // 兜底加载 three.js
   if (!window.THREE) {
     document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
   }
@@ -24,7 +23,6 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; background: var(--bg); overflow: hidden; font-family: var(--mono); color: var(--text); user-select: none; touch-action: none; }
 
-    /* 顶部导航 */
     .topbar {
         position: fixed; top: 0; left: 0; width: 100%; height: 42px;
         display: flex; align-items: center; justify-content: center;
@@ -38,7 +36,7 @@
 
     #game-container { position: fixed; inset: 0; z-index: 0; }
 
-    /* 绝对居中的准星（无扩散） */
+    /* 绝对居中的准星 */
     #crosshair { 
         position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
         width: 24px; height: 24px; pointer-events: none; opacity: 0; z-index: 100; transition: opacity 0.2s; 
@@ -48,6 +46,18 @@
     #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
     .ch-dot { position: absolute; top: 50%; left: 50%; width: 2px; height: 2px; margin: -1px 0 0 -1px; background: #fff; border-radius: 50%; }
 
+    /* 交互提示 */
+    #interact-prompt {
+        position: fixed; top: 60%; left: 50%; transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.7); border: 1px solid #60a5fa; color: #fff;
+        padding: 10px 20px; border-radius: 4px; font-size: 16px; display: none;
+        z-index: 150; pointer-events: none; text-align: center;
+    }
+    #interact-progress {
+        width: 100%; height: 4px; background: rgba(255,255,255,0.2); margin-top: 8px; display: none;
+    }
+    #interact-bar { height: 100%; width: 0%; background: #60a5fa; transition: width 0.1s; }
+
     /* HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; font-family: var(--mono); transition: opacity 0.3s; }
     .hud-left { position: absolute; left: 35px; bottom: 35px; display: flex; flex-direction: column; gap: 8px; }
@@ -55,19 +65,17 @@
     .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.6); width: 30px; }
     .bar-bg { width: 220px; height: 12px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15); border-radius: 2px; position: relative; overflow: hidden; }
     .bar-fill { height: 100%; width: 100%; background: #34c759; transition: width 0.15s ease-out, background 0.2s; }
-    .bar-fill.ap { background: #60a5fa; }
     .stat-val { font-size: 16px; font-weight: 800; color: #fff; }
 
-    .hud-top { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); display: flex; gap: 30px; align-items: center; background: rgba(0,0,0,0.5); padding: 8px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
+    .hud-top { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .score-row { display: flex; gap: 30px; align-items: center; background: rgba(0,0,0,0.6); padding: 8px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
     .team-score { font-size: 28px; font-weight: 900; }
     .team-score.p1 { color: #60a5fa; }
     .team-score.p2 { color: #ef4444; }
     .team-sep { font-size: 16px; color: rgba(255,255,255,0.3); }
+    .timer { font-size: 22px; font-weight: bold; color: #fff; }
+    .bomb-timer { font-size: 20px; font-weight: 900; color: #ef4444; display: none; text-shadow: 0 0 10px red;}
 
-    .hud-top-right { position: absolute; right: 35px; top: 70px; text-align: right; display: flex; flex-direction: column; gap: 6px; }
-    .kill-label { font-size: 10px; font-weight: 700; letter-spacing: 0.3em; color: rgba(255,255,255,0.5); }
-    .kill-num { font-size: 42px; font-weight: 900; line-height: 1; text-shadow: 0 0 20px rgba(96,165,250,0.4); }
-    
     .hud-right { position: absolute; right: 35px; bottom: 35px; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .weapon-name { font-size: 12px; font-weight: 800; letter-spacing: 0.3em; color: var(--accent); }
     .ammo-box { display: flex; align-items: baseline; gap: 8px; }
@@ -75,23 +83,23 @@
     .ammo-sep { font-size: 24px; color: rgba(255,255,255,0.3); }
     .ammo-res { font-size: 22px; font-weight: 700; color: rgba(255,255,255,0.6); }
 
-    /* 击杀提示 */
-    #killfeed { position: fixed; top: 80px; right: 35px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; z-index: 100; pointer-events: none; }
+    #killfeed { position: fixed; top: 100px; right: 35px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; z-index: 100; pointer-events: none; }
     .kill-msg { background: rgba(0,0,0,0.6); padding: 4px 10px; font-size: 12px; border-left: 3px solid #60a5fa; animation: slideIn 0.3s; }
-    .kill-msg.friendly { border-left-color: #34c759; }
-    .kill-msg.enemy { border-left-color: #ef4444; }
+    .kill-msg.ct { border-left-color: #60a5fa; }
+    .kill-msg.t { border-left-color: #ef4444; }
     @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-    /* 命中反馈 */
     #hitmarker { position: fixed; top: 50%; left: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%) scale(1.4); opacity: 0; pointer-events: none; z-index: 200; transition: opacity 0.1s, transform 0.1s; }
     #hitmarker::before, #hitmarker::after { content: ''; position: absolute; top: 50%; left: 50%; width: 14px; height: 2px; background: #fff; box-shadow: 0 0 4px rgba(255,255,255,0.8); }
     #hitmarker::before { transform: translate(-50%, -50%) rotate(45deg); }
     #hitmarker::after  { transform: translate(-50%, -50%) rotate(-45deg); }
     #hitmarker.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    #hitmarker.kill::before, #hitmarker.kill::after { background: #ff3344; box-shadow: 0 0 8px rgba(255,51,68,0.9); }
+    #hitmarker.kill::before, #hitmarker.kill::after { background: #ff3344; }
 
     #damage { position: fixed; inset: 0; pointer-events: none; z-index: 150; background: radial-gradient(circle, transparent 40%, rgba(220,30,30,0.65) 100%); opacity: 0; transition: opacity 0.3s; }
     #damage.show { opacity: 1; transition: opacity 0.05s; }
+
+    #center-msg { position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; font-weight: 900; color: #fff; text-shadow: 0 0 20px #000; display: none; z-index: 500; text-align: center; }
 
     /* 菜单 */
     #boot { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.4s; }
@@ -134,7 +142,7 @@
 
 <div id="boot">
     <div class="boot-title">DEATHMATCH</div>
-    <div style="font-size:12px; color:#888; letter-spacing:2px;">INITIALIZING ENGINE</div>
+    <div style="font-size:12px; color:#888; letter-spacing:2px;">LOADING MAP: DE_DUST2</div>
 </div>
 
 <div class="topbar"><a href="index.html">← 返回首页</a></div>
@@ -144,6 +152,11 @@
     <div class="ch-dot"></div>
 </div>
 
+<div id="interact-prompt">
+    <div id="interact-text">按住 E 拆包</div>
+    <div id="interact-progress"><div id="interact-bar"></div></div>
+</div>
+
 <div id="hud">
     <div class="hud-left">
         <div class="stat-group">
@@ -151,24 +164,18 @@
             <div class="bar-bg"><div class="bar-fill" id="hpFill"></div></div>
             <div class="stat-val" id="hpNum">100</div>
         </div>
-        <div class="stat-group">
-            <div class="stat-label">ARMOR</div>
-            <div class="bar-bg"><div class="bar-fill ap" id="apFill"></div></div>
-            <div class="stat-val" id="apNum">0</div>
-        </div>
     </div>
     
-    <div class="hud-top" id="teamScoreBoard" style="display:none;">
-        <div class="team-score p1" id="scoreP1">0</div>
-        <div class="team-sep">VS</div>
-        <div class="team-score p2" id="scoreP2">0</div>
+    <div class="hud-top">
+        <div class="score-row">
+            <div class="team-score p1" id="scoreCT">0</div>
+            <div class="team-sep">VS</div>
+            <div class="team-score p2" id="scoreT">0</div>
+        </div>
+        <div class="timer" id="roundTimer">01:55</div>
+        <div class="bomb-timer" id="bombTimer">C4: 40</div>
     </div>
 
-    <div class="hud-top-right">
-        <div class="kill-label">KILLS</div>
-        <div class="kill-num" id="killNum">0</div>
-    </div>
-    
     <div class="hud-right">
         <div class="weapon-name" id="weaponName">战术步枪</div>
         <div class="ammo-box">
@@ -179,6 +186,7 @@
     </div>
 </div>
 
+<div id="center-msg">回合胜利</div>
 <div id="killfeed"></div>
 <div id="hitmarker"></div>
 <div id="damage"></div>
@@ -186,26 +194,21 @@
 <div id="menu">
     <div class="menu-panel">
         <div class="menu-head">
-            <h1>DEATHMATCH</h1>
-            <p>战术模拟训练系统 · 3A级特战体验</p>
+            <h1>DUST II</h1>
+            <p>5v5 战术爆破 · 沙2行动</p>
         </div>
         
         <div class="tabs">
             <button class="tab-btn active" data-tab="play">作战部署</button>
             <button class="tab-btn" data-tab="keys">操作设置</button>
-            <button class="tab-btn" data-tab="guide">新兵指导</button>
         </div>
 
         <div class="menu-body">
             <div class="tab-content active" id="tab-play">
-                <div class="mode-select" id="modeSelect">
-                    <button class="mode-btn active" data-mode="1v1">
-                        <h3>单人死斗 (1v1)</h3>
-                        <p>与精英AI进行1v1对决。</p>
-                    </button>
-                    <button class="mode-btn" data-mode="5v5">
-                        <h3>战术对抗 (5v5)</h3>
-                        <p>带领4名蓝队AI，对抗5名红队AI。</p>
+                <div class="mode-select">
+                    <button class="mode-btn active" data-mode="5v5">
+                        <h3>5v5 战术爆破</h3>
+                        <p>作为防守方(CT)，阻止T阵营在A或B点下包。如果C4已安装，前往包点按住E拆除。</p>
                     </button>
                 </div>
                 <button class="start-btn" id="startBtn">进入战场</button>
@@ -213,18 +216,6 @@
             
             <div class="tab-content" id="tab-keys">
                 <div class="key-grid" id="keyGrid"></div>
-            </div>
-
-            <div class="tab-content" id="tab-guide">
-                <div style="line-height:2.2; font-size:13px; color:#ccc;">
-                    <b style="color:#60a5fa;">【基础操作】</b><br>
-                    WASD 移动 · 空格 跳跃 · C 下蹲 · Shift 冲刺<br>
-                    <b style="color:#60a5fa;">【战斗操作】</b><br>
-                    左键 开火 · R 换弹 · 1 主武器 / 2 近战 · Q 快速切枪<br>
-                    <b style="color:#60a5fa;">【战术提示】</b><br>
-                    本作取消了准星扩散，跑动时精准度下降。下蹲或静止时可获得最高精度。<br>
-                    击中头部可造成双倍伤害。
-                </div>
             </div>
         </div>
     </div>
@@ -239,16 +230,20 @@ let weaponType = 'rifle', weaponGroup = null;
 let lastFrame = performance.now();
 let isDragging = false;
 let isFiring = false, lastFireTime = 0;
+let isInteracting = false;
 
-// 模式状态
-let currentMode = '1v1'; 
-let scoreP1 = 0, scoreP2 = 0;
+// 回合状态
+let roundTime = 115; // 115 秒
+let roundState = 'playing'; // playing, end
+let scoreCT = 0, scoreT = 0;
+let bombPlanted = false;
+let bombTime = 40;
+let defuseTime = 5.0; 
+let currentDefuse = 0;
 
 // 玩家状态
-let hp = 100, armor = 0, kills = 0;
-
-// 视觉与视角
-let yaw = 0, pitch = 0, recoilPitch = 0, recoilYaw = 0;
+let hp = 100;
+let yaw = 0, pitch = 0, recoilPitch = 0;
 let shake = 0;
 let gunRecoil = 0;
 let mouseDX = 0, mouseDY = 0;
@@ -258,20 +253,24 @@ let velX = 0, velZ = 0, jumpY = 0, vy = 0, onGround = true;
 
 // 游戏对象
 let obstacles = [];
+let bombMesh = null;
 const ENEMIES = [];
 const BULLETS = [];
 
-const TEAM_PLAYER = 0, TEAM_ENEMY = 1;
-const NAMES_P1 = ['游骑兵', '幽灵', '肥皂', '普莱斯'];
-const NAMES_P2 = ['马卡洛夫', '谢菲尔德', '格拉夫', '尤里', '克拉'];
+const TEAM_CT = 0, TEAM_T = 1;
+const NAMES_CT = ['游骑兵', '幽灵', '肥皂', '普莱斯'];
+const NAMES_T = ['马卡洛夫', '谢菲尔德', '格拉夫', '尤里', '克拉'];
+
+// 沙2包点坐标
+const BOMB_SITE_A = new THREE.Vector3(30, 0, -20);
+const BOMB_SITE_B = new THREE.Vector3(-30, 0, -20);
 
 // ================= 武器与键位 =================
 const WEAPONS = {
-    rifle: { name:'战术步枪', mag:30, maxMag:30, res:90, dmg:25, rate:100, auto:true, pos:[0.4,-0.35,-0.7], scale:[1,1,1] },
-    knife: { name:'战术匕首', mag:0, maxMag:0, res:0, dmg:60, rate:500, auto:false, pos:[0.35,-0.3,-0.5], scale:[1,1,1] }
+    rifle: { name:'战术步枪', mag:30, maxMag:30, res:90, dmg:25, rate:100, auto:true, pos:[0.4,-0.35,-0.7], scale:[1,1,1] }
 };
 
-let keyBinds = { forward:'w', backward:'s', left:'a', right:'d', jump:' ', sprint:'shift', crouch:'c', reload:'r', weapon1:'1', weapon2:'2', switch:'q' };
+let keyBinds = { forward:'w', backward:'s', left:'a', right:'d', jump:' ', sprint:'shift', crouch:'c', reload:'r', use:'e' };
 const keys = {};
 let settingKey = null;
 
@@ -281,8 +280,12 @@ const menu = document.getElementById('menu');
 const hud = document.getElementById('hud');
 const crosshair = document.getElementById('crosshair');
 const killfeed = document.getElementById('killfeed');
+const prompt = document.getElementById('interact-prompt');
+const promptText = document.getElementById('interact-text');
+const promptBar = document.getElementById('interact-bar');
+const centerMsg = document.getElementById('center-msg');
 
-// ================= 菜单 UI 逻辑 =================
+// ================= 菜单 UI =================
 document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -291,17 +294,9 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     });
 });
 
-document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentMode = btn.dataset.mode;
-    });
-});
-
 function renderKeys() {
     const grid = document.getElementById('keyGrid'); grid.innerHTML = '';
-    const names = { forward:'前进', backward:'后退', left:'向左', right:'向右', jump:'跳跃', sprint:'冲刺', crouch:'下蹲', reload:'换弹', weapon1:'主武器', weapon2:'近战', switch:'快速切枪' };
+    const names = { forward:'前进', backward:'后退', left:'向左', right:'向右', jump:'跳跃', sprint:'冲刺', crouch:'下蹲', reload:'换弹', use:'拆包/下包' };
     for(let k in keyBinds) {
         grid.innerHTML += `<div class="key-row"><span class="key-label">${names[k]}</span><button class="key-btn" onclick="bindKey('${k}',this)">${keyBinds[k] === ' ' ? 'SPACE' : keyBinds[k].toUpperCase()}</button></div>`;
     }
@@ -341,10 +336,10 @@ window.addEventListener('keydown', e => {
 
 function initGame() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x141824);
-    scene.fog = new THREE.Fog(0x141824, 20, 80);
+    scene.background = new THREE.Color(0x87CEEB); // 沙2的天空蓝
+    scene.fog = new THREE.Fog(0x87CEEB, 40, 120);
 
-    camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+    camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 200);
     camera.rotation.order = 'YXZ';
     scene.add(camera);
 
@@ -354,153 +349,148 @@ function initGame() {
     renderer.shadowMap.enabled = true;
     document.getElementById('game-container').appendChild(renderer.domElement);
 
-    // 大幅度增强光照
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444455, 1.0);
+    // 光照 - 明亮的沙漠风格
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xaa8855, 0.8);
     scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(10, 20, 10);
+    const dirLight = new THREE.DirectionalLight(0xffddaa, 0.6);
+    dirLight.position.set(20, 40, 10);
     dirLight.castShadow = true;
     scene.add(dirLight);
 
-    // 地面
+    // 地面 (沙地颜色)
     const floorGeo = new THREE.PlaneGeometry(200, 200);
-    const floorMat = new THREE.MeshLambertMaterial({ color: 0x2a3040 });
+    const floorMat = new THREE.MeshLambertMaterial({ color: 0xd2b48c });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
     
-    // 网格辅助线
-    const grid = new THREE.GridHelper(200, 100, 0x60a5fa, 0x3a4050); 
-    grid.position.y = 0.01; scene.add(grid);
-    
     raycaster = new THREE.Raycaster();
     setupEvents();
-    loadWeapon('rifle');
+    loadWeapon();
     animate();
 }
 
-// ================= 3D 枪模拼装 =================
-// 拒绝图片依赖，直接给玩家拼一把帅气的枪
+// ================= 武器模型 =================
 function createRifleModel() {
     const g = new THREE.Group();
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.6, metalness: 0.8 });
     const accentMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.3, metalness: 0.9 });
     
-    // 枪身
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.6), darkMat);
-    body.position.set(0, 0, 0);
-    g.add(body);
-    
-    // 枪管
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), darkMat);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(0, 0.02, -0.45);
-    g.add(barrel);
-    
-    // 弹匣
-    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.1), darkMat);
-    mag.position.set(0, -0.15, 0.1);
-    mag.rotation.x = 0.2;
-    g.add(mag);
-    
-    // 握把
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.08), darkMat);
-    grip.position.set(0, -0.12, 0.25);
-    grip.rotation.x = 0.4;
-    g.add(grip);
-
-    // 战术导轨配件
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.2), accentMat);
-    rail.position.set(0, 0.08, -0.1);
-    g.add(rail);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.6), darkMat); g.add(body);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), darkMat); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.45); g.add(barrel);
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.1), darkMat); mag.position.set(0, -0.15, 0.1); mag.rotation.x = 0.2; g.add(mag);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.08), darkMat); grip.position.set(0, -0.12, 0.25); grip.rotation.x = 0.4; g.add(grip);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.2), accentMat); rail.position.set(0, 0.08, -0.1); g.add(rail);
 
     g.position.set(0.4, -0.35, -0.6);
     g.rotation.set(0, -0.1, 0);
     return g;
 }
 
-function loadWeapon(type) {
-    weaponType = type;
+function loadWeapon() {
     if(weaponGroup) camera.remove(weaponGroup);
-    
-    const w = WEAPONS[type];
-    document.getElementById('weaponName').textContent = w.name;
+    weaponGroup = createRifleModel();
+    camera.add(weaponGroup);
     updateAmmoUI();
-
-    if(type === 'knife') {
-        weaponGroup = new THREE.Group();
-        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.04), new THREE.MeshStandardMaterial({color:0x222222}));
-        handle.position.set(0, -0.1, 0);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.3, 0.08), new THREE.MeshStandardMaterial({color:0x60a5fa, metalness:0.9, roughness:0.1}));
-        blade.position.set(0, 0.15, -0.02);
-        weaponGroup.add(handle, blade);
-        weaponGroup.position.set(w.pos[0], w.pos[1], w.pos[2]);
-        weaponGroup.rotation.set(0.2, -0.3, 0.1);
-        camera.add(weaponGroup);
-    } else {
-        weaponGroup = createRifleModel();
-        camera.add(weaponGroup);
-    }
 }
 
 function updateAmmoUI() {
-    const w = WEAPONS[weaponType];
-    if(weaponType === 'knife') { document.getElementById('ammoMag').textContent = '∞'; document.getElementById('ammoRes').textContent = ''; }
-    else { document.getElementById('ammoMag').textContent = w.mag; document.getElementById('ammoRes').textContent = w.res; }
+    document.getElementById('ammoMag').textContent = WEAPONS.rifle.mag;
+    document.getElementById('ammoRes').textContent = WEAPONS.rifle.res;
 }
 
-// ================= 地图生成 =================
-function buildMap() {
+// ================= 沙2 地图构建 =================
+function buildDust2() {
     obstacles.forEach(o => scene.remove(o));
     obstacles = [];
-    const mat = new THREE.MeshLambertMaterial({ color: 0x3a4255 });
     
-    // 生成网格化掩体，确保出生点安全
-    for(let i=0; i<35; i++) {
-        const w = Math.random()*4+2, h = Math.random()*3+1.5, d = Math.random()*4+2;
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        mesh.castShadow = true; mesh.receiveShadow = true;
-        let x = (Math.random()-0.5)*70, z = (Math.random()-0.5)*70;
-        if(Math.abs(x) < 8 && Math.abs(z) < 8) continue; // 留出中心区域
+    const wallMat = new THREE.MeshLambertMaterial({ color: 0xccaa77 }); // 沙色墙壁
+    const boxMat = new THREE.MeshLambertMaterial({ color: 0x8b5a2b }); // 木箱
+    const siteMat = new THREE.MeshLambertMaterial({ color: 0x556b2f }); // 包点标记
+
+    function addWall(x, z, w, h, d) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
         mesh.position.set(x, h/2, z);
+        mesh.castShadow = true; mesh.receiveShadow = true;
         scene.add(mesh);
         obstacles.push({ mesh, x, z, w, d });
     }
+    function addBox(x, z, w, h, d) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+        mesh.position.set(x, h/2, z);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        scene.add(mesh);
+        obstacles.push({ mesh, x, z, w, d });
+    }
+
+    // --- 外围边界 ---
+    addWall(0, 50, 100, 5, 2);
+    addWall(0, -50, 100, 5, 2);
+    addWall(50, 0, 2, 5, 100);
+    addWall(-50, 0, 2, 5, 100);
+
+    // --- 核心通道与掩体 ---
+    // T 家 (北面)
+    addWall(-15, 35, 20, 4, 2); // T家墙
+    addWall(15, 35, 20, 4, 2);
+    
+    // 中路
+    addWall(-10, 10, 2, 4, 30); // 中门左
+    addWall(10, 10, 2, 4, 30); // 中门右
+    addBox(0, -5, 3, 2, 3); // 中门箱子
+
+    // A大 (右侧)
+    addWall(25, 20, 2, 4, 20); // A大入口
+    addBox(30, 10, 4, 3, 4); // A大坑箱
+    addBox(20, -10, 4, 2, 4); // A小通道
+
+    // A 区
+    addWall(45, -20, 2, 4, 20);
+    addBox(30, -20, 4, 2, 4); // A点默认箱
+    addBox(25, -25, 4, 2, 4);
+    addBox(35, -15, 4, 2, 4);
+    // A点地标
+    const siteA = new THREE.Mesh(new THREE.BoxGeometry(8, 0.1, 8), siteMat);
+    siteA.position.copy(BOMB_SITE_A); siteA.position.y = 0.05; scene.add(siteA);
+
+    // B洞 (左侧)
+    addWall(-20, 20, 2, 4, 15); // B洞入口
+    addBox(-25, 5, 4, 3, 4); // B洞箱
+
+    // B 区
+    addWall(-45, -20, 2, 4, 20);
+    addBox(-30, -20, 4, 2, 4); // B点默认箱
+    addBox(-25, -25, 4, 2, 4);
+    addBox(-35, -15, 4, 2, 4);
+    // B点地标
+    const siteB = new THREE.Mesh(new THREE.BoxGeometry(8, 0.1, 8), siteMat);
+    siteB.position.copy(BOMB_SITE_B); siteB.position.y = 0.05; scene.add(siteB);
+
+    // CT 家 (南面)
+    addWall(0, -40, 40, 4, 2);
 }
 
-// ================= AI 人形系统 =================
+// ================= AI 系统 =================
 function createHumanoid(team) {
     const g = new THREE.Group();
-    const color = team === TEAM_PLAYER ? 0x3b82f6 : 0xef4444; // 蓝军 vs 红军
+    const color = team === TEAM_CT ? 0x3b82f6 : 0xef4444;
     const suitMat = new THREE.MeshLambertMaterial({ color: color });
     const skinMat = new THREE.MeshLambertMaterial({ color: 0xffdcc8 });
-    const hairMat = new THREE.MeshLambertMaterial({ color: 0x111111 });
 
-    // 躯干
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.3), suitMat); torso.position.y = 1.1; torso.castShadow = true;
-    // 头
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), skinMat); head.position.y = 1.55; head.castShadow = true;
-    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.32), hairMat); hair.position.y = 1.7;
-
-    // 四肢关节 (大腿大腿)
     const legL = new THREE.Group(); legL.position.set(-0.15, 0.8, 0);
-    const legLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), suitMat); legLMesh.position.y = -0.4; legL.add(legLMesh);
-    
+    const legLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), suitMat); legLMesh.position.y = -0.4; legL.add(legLMesh); legL.castShadow = true;
     const legR = new THREE.Group(); legR.position.set(0.15, 0.8, 0);
-    const legRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), suitMat); legRMesh.position.y = -0.4; legR.add(legRMesh);
-
+    const legRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), suitMat); legRMesh.position.y = -0.4; legR.add(legRMesh); legR.castShadow = true;
     const armL = new THREE.Group(); armL.position.set(-0.3, 1.35, 0);
     const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), suitMat); armLMesh.position.y = -0.25; armL.add(armLMesh);
-
     const armR = new THREE.Group(); armR.position.set(0.3, 1.35, 0);
     const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), suitMat); armRMesh.position.y = -0.25; armR.add(armRMesh);
 
-    g.add(torso, head, hair, legL, legR, armL, armR);
-    
-    // 核心修复：打上 isAI 标记，射线检测才能生效
+    g.add(torso, head, legL, legR, armL, armR);
     g.userData.isAI = true;
-
     return { group: g, parts: [torso, head, legL, legR, armL, armR], anim: { legL, legR, armL, armR } };
 }
 
@@ -514,69 +504,113 @@ function spawnAI(team, x, z) {
         anim: human.anim,
         team: team,
         hp: 100,
-        maxHp: 100,
         dead: false,
-        name: team === TEAM_PLAYER ? NAMES_P1[(Math.random()*4)|0] : NAMES_P2[(Math.random()*5)|0],
+        name: team === TEAM_CT ? NAMES_CT[(Math.random()*4)|0] : NAMES_T[(Math.random()*5)|0],
         fireCD: Math.random() * 1.5,
         walk: Math.random() * 10,
-        parts: human.parts
+        parts: human.parts,
+        targetPos: new THREE.Vector3(x, 0, z) // 寻路目标点
     };
     ENEMIES.push(e);
     return e;
 }
 
-function startMatch() {
+// ================= 游戏流程 =================
+function startRound() {
     ENEMIES.forEach(e => scene.remove(e.group));
     ENEMIES.length = 0;
     BULLETS.length = 0;
-    scoreP1 = 0; scoreP2 = 0;
-    kills = 0; hp = 100; armor = 0;
-    updateHUD();
-    document.getElementById('teamScoreBoard').style.display = currentMode === '5v5' ? 'flex' : 'none';
-    killfeed.innerHTML = '';
+    if (bombMesh) scene.remove(bombMesh);
+    bombMesh = null;
 
-    buildMap();
+    roundTime = 115; roundState = 'playing';
+    bombPlanted = false; bombTime = 40; currentDefuse = 0;
+    hp = 100;
+    camera.position.set(0, 1.6, -35); // CT 家出生
+    yaw = 0; pitch = 0;
 
-    if(currentMode === '1v1') {
-        spawnAI(TEAM_ENEMY, (Math.random()-0.5)*30, (Math.random()-0.5)*30 - 10);
-    } else {
-        for(let i=0; i<4; i++) spawnAI(TEAM_PLAYER, -6 + i*4, 15); // 友军
-        for(let i=0; i<5; i++) spawnAI(TEAM_ENEMY, -8 + i*4, -15); // 敌军
+    buildDust2();
+
+    // CT 阵营 (玩家 + 4 AI)
+    spawnAI(TEAM_CT, -5, -35);
+    spawnAI(TEAM_CT, 5, -35);
+    spawnAI(TEAM_CT, -10, -30);
+    spawnAI(TEAM_CT, 10, -30);
+
+    // T 阵营 (5 AI，其中随机一名带包)
+    const hasBomb = Math.floor(Math.random() * 5);
+    for(let i=0; i<5; i++) {
+        const ai = spawnAI(TEAM_T, -10 + i*5, 35);
+        if(i === hasBomb) ai.hasBomb = true;
     }
+
+    // 决定 T 的主攻方向 (A 或 B)
+    const targetSite = Math.random() < 0.5 ? BOMB_SITE_A : BOMB_SITE_B;
+    ENEMIES.filter(e => e.team === TEAM_T).forEach(e => {
+        e.targetPos.copy(targetSite).add(new THREE.Vector3((Math.random()-0.5)*10, 0, (Math.random()-0.5)*10));
+    });
+
+    // 决定 CT 的防守布阵 (随机分人去 A/B)
+    let ctIndex = 0;
+    ENEMIES.filter(e => e.team === TEAM_CT).forEach(e => {
+        if (ctIndex % 2 === 0) e.targetPos.copy(BOMB_SITE_A).add(new THREE.Vector3((Math.random()-0.5)*5, 0, (Math.random()-0.5)*5));
+        else e.targetPos.copy(BOMB_SITE_B).add(new THREE.Vector3((Math.random()-0.5)*5, 0, (Math.random()-0.5)*5));
+        ctIndex++;
+    });
+
+    document.getElementById('roundTimer').style.display = 'block';
+    document.getElementById('bombTimer').style.display = 'none';
+    centerMsg.style.display = 'none';
+    updateHUD();
 }
 
-// ================= 游戏循环与逻辑 =================
 function updateHUD() {
     document.getElementById('hpFill').style.width = hp + '%';
-    document.getElementById('apFill').style.width = armor + '%';
     document.getElementById('hpNum').textContent = hp;
-    document.getElementById('apNum').textContent = armor;
-    document.getElementById('killNum').textContent = kills;
-    document.getElementById('scoreP1').textContent = scoreP1;
-    document.getElementById('scoreP2').textContent = scoreP2;
+    document.getElementById('scoreCT').textContent = scoreCT;
+    document.getElementById('scoreT').textContent = scoreT;
+    
+    const m = Math.floor(roundTime / 60);
+    const s = Math.floor(roundTime % 60);
+    document.getElementById('roundTimer').textContent = `${m}:${s.toString().padStart(2,'0')}`;
 }
 
-function addKillfeed(killer, victim, type) {
-    const div = document.createElement('div');
-    div.className = 'kill-msg ' + type;
-    div.innerHTML = `<b>${killer}</b> [击杀] ${victim}`;
-    killfeed.appendChild(div);
-    setTimeout(() => div.remove(), 4000);
+function checkRoundEnd() {
+    if(roundState === 'end') return;
+    const aliveCT = ENEMIES.filter(e => !e.dead && e.team === TEAM_CT).length + (hp > 0 ? 1 : 0);
+    const aliveT = ENEMIES.filter(e => !e.dead && e.team === TEAM_T).length;
+
+    if (aliveT === 0) {
+        endRound("CT 胜利", true);
+    } else if (aliveCT === 0) {
+        endRound("T 胜利", false);
+    }
 }
 
+function endRound(text, ctWins) {
+    roundState = 'end';
+    centerMsg.textContent = text;
+    centerMsg.style.display = 'block';
+    
+    if (ctWins) scoreCT++; else scoreT++;
+    updateHUD();
+
+    setTimeout(() => {
+        startRound();
+    }, 4000);
+}
+
+// ================= 战斗与逻辑 =================
 function shoot() {
-    if (!isPlaying || isReloading) return;
-    const w = WEAPONS[weaponType];
+    if (!isPlaying || isReloading || roundState !== 'playing') return;
+    const w = WEAPONS.rifle;
     if (w.mag <= 0) return;
     
-    if(weaponType !== 'knife') {
-        w.mag--;
-        updateAmmoUI();
-    }
-    
+    w.mag--;
+    updateAmmoUI();
     gunRecoil = 0.05;
     recoilPitch += 0.015; 
-    shake = 0.04;
+    shake = 0.03;
 
     raycaster.setFromCamera({x:0, y:0}, camera);
     const targets = ENEMIES.filter(e=>!e.dead).map(e=>e.group);
@@ -585,120 +619,161 @@ function shoot() {
     if (hits.length > 0) {
         let hitObj = hits[0].object;
         let enemyGroup = null;
-        
-        // 核心修复：准确查找带有 isAI 标记的父节点
         while (hitObj) {
             if (hitObj.userData && hitObj.userData.isAI) {
-                enemyGroup = hitObj;
-                break;
+                enemyGroup = hitObj; break;
             }
             hitObj = hitObj.parent;
         }
 
         if (enemyGroup) {
             const targetAI = ENEMIES.find(e => e.group === enemyGroup);
-            if (targetAI) {
-                if (targetAI.team === TEAM_PLAYER) {
-                    // 友军免伤
-                    return;
-                }
-                // 判断是否击中头部
+            if (targetAI && targetAI.team === TEAM_T) {
                 const isHeadshot = (hits[0].object === targetAI.parts[1]);
-                damageAI(targetAI, isHeadshot ? (weaponType === 'knife' ? 100 : 80) : (weaponType === 'knife' ? 60 : 25));
+                targetAI.hp -= isHeadshot ? 80 : 25;
+                
+                // 闪白
+                targetAI.parts.forEach(p => p.material.emissive && p.material.emissive.setHex(0xffffff));
+                setTimeout(() => targetAI.parts.forEach(p => p.material.emissive && p.material.emissive.setHex(0x000000)), 50);
+
+                showHitmarker(targetAI.hp <= 0);
+                
+                if(targetAI.hp <= 0) {
+                    targetAI.dead = true;
+                    targetAI.group.rotation.z = Math.PI / 2;
+                    targetAI.group.position.y = 0.2;
+                    addKillfeed("你", targetAI.name);
+                    
+                    // 如果带包的人死了，掉包
+                    if (targetAI.hasBomb && !bombPlanted) {
+                        spawnBomb(targetAI.group.position);
+                    }
+                    checkRoundEnd();
+                }
             }
         }
     }
 }
 
-function damageAI(e, dmg) {
-    e.hp -= dmg;
-    // 受击闪白
-    e.parts.forEach(p => p.material.emissive && p.material.emissive.setHex(0xffffff));
-    setTimeout(() => e.parts.forEach(p => p.material.emissive && p.material.emissive.setHex(0x000000)), 50);
-
-    showHitmarker(e.hp <= 0);
-    if(e.hp <= 0) {
-        e.dead = true;
-        e.group.rotation.z = Math.PI / 2; // 倒地
-        e.group.position.y = 0.2;
-        
-        if(e.team === TEAM_ENEMY) {
-            kills++;
-            if(currentMode === '5v5') scoreP1++; else scoreP1++;
-            addKillfeed("你", e.name, "friendly");
-        } else {
-            if(currentMode === '5v5') scoreP2++;
-            addKillfeed("敌军", e.name, "enemy");
-        }
-        updateHUD();
-        checkRoundEnd();
-    }
+function spawnBomb(pos) {
+    bombMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.3, 0.2, 0.4),
+        new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xff0000, emissiveIntensity: 0.5 })
+    );
+    bombMesh.position.copy(pos);
+    bombMesh.position.y = 0.1;
+    scene.add(bombMesh);
 }
 
-function checkRoundEnd() {
-    const aliveP1 = ENEMIES.filter(e => !e.dead && e.team === TEAM_PLAYER).length;
-    const aliveP2 = ENEMIES.filter(e => !e.dead && e.team === TEAM_ENEMY).length;
-
-    if(currentMode === '1v1') {
-        if(aliveP2 === 0) { setTimeout(() => { alert("胜利！"); startMatch(); }, 1000); }
-    } else {
-        if(aliveP2 === 0) { setTimeout(() => { alert("蓝队胜利！"); startMatch(); }, 1000); }
-        if(aliveP1 === 0 && hp <= 0) { setTimeout(() => { alert("红队胜利！"); startMatch(); }, 1000); }
-    }
+function addKillfeed(killer, victim) {
+    const div = document.createElement('div');
+    div.className = 'kill-msg ct';
+    div.innerHTML = `<b>${killer}</b> [击杀] ${victim}`;
+    killfeed.appendChild(div);
+    setTimeout(() => div.remove(), 4000);
 }
 
+function showHitmarker(isKill) {
+    const hm = document.getElementById('hitmarker');
+    hm.className = 'show' + (isKill ? ' kill' : '');
+    setTimeout(() => hm.className = '', 80);
+}
+
+// ================= AI 更新 =================
 function updateAI(dt) {
     for(const e of ENEMIES) {
         if(e.dead) continue;
 
         let nearestTarget = null;
         let minDist = 999;
+
+        // 索敌逻辑：只看得到对阵营
+        const enemyTeam = e.team === TEAM_CT ? TEAM_T : TEAM_CT;
         
-        if(e.team === TEAM_ENEMY) {
-            const dPlayer = e.group.position.distanceTo(camera.position);
-            if(dPlayer < minDist) { minDist = dPlayer; nearestTarget = { pos: camera.position, isPlayer: true }; }
-            ENEMIES.filter(x => !x.dead && x.team === TEAM_PLAYER).forEach(x => {
-                const d = e.group.position.distanceTo(x.group.position);
-                if(d < minDist) { minDist = d; nearestTarget = { pos: x.group.position, isPlayer: false, ai: x }; }
-            });
-        } else {
-            ENEMIES.filter(x => !x.dead && x.team === TEAM_ENEMY).forEach(x => {
-                const d = e.group.position.distanceTo(x.group.position);
-                if(d < minDist) { minDist = d; nearestTarget = { pos: x.group.position, isPlayer: false, ai: x }; }
-            });
+        if (e.team === TEAM_T && hp > 0) {
+            const d = e.group.position.distanceTo(camera.position);
+            if (d < minDist) { minDist = d; nearestTarget = { pos: camera.position, isPlayer: true }; }
         }
+        
+        ENEMIES.filter(x => !x.dead && x.team === enemyTeam).forEach(x => {
+            const d = e.group.position.distanceTo(x.group.position);
+            if (d < minDist) { minDist = d; nearestTarget = { pos: x.group.position, isPlayer: false, ai: x }; }
+        });
 
-        if(nearestTarget) {
-            const dir = new THREE.Vector3().subVectors(nearestTarget.pos, e.group.position);
-            dir.y = 0;
-            e.group.rotation.y = Math.atan2(dir.x, dir.z); 
-
-            if(minDist > 12) {
-                e.group.position.x += dir.normalize().x * 2 * dt;
-                e.group.position.z += dir.normalize().z * 2 * dt;
-                e.walk += dt * 10;
-            } else {
-                e.walk += dt * 2;
-            }
+        // 寻路与行为
+        let moveDir = new THREE.Vector3();
+        
+        if (nearestTarget && minDist < 30) {
+            // 看到敌人：交战
+            moveDir.subVectors(nearestTarget.pos, e.group.position).normalize();
+            e.group.rotation.y = Math.atan2(moveDir.x, moveDir.z);
             
-            const sw = Math.sin(e.walk) * 0.5;
-            e.anim.legL.rotation.x = sw;
-            e.anim.legR.rotation.x = -sw;
-            e.anim.armL.rotation.x = -sw;
+            // 交战移动：保持距离
+            if (minDist < 8) moveDir.negate(); 
+            else if (minDist < 15) moveDir.set(0,0,0); 
 
             e.fireCD -= dt;
-            if(e.fireCD <= 0 && minDist < 30) {
-                e.fireCD = 1.2 + Math.random();
+            if(e.fireCD <= 0 && minDist < 25) {
+                e.fireCD = 1.0 + Math.random() * 0.5;
                 const from = e.group.position.clone(); from.y = 1.2;
                 const to = nearestTarget.pos.clone(); to.y = 1.2;
                 const shootDir = new THREE.Vector3().subVectors(to, from).normalize();
+                // 简单散布
                 shootDir.x += (Math.random()-0.5)*0.15;
                 shootDir.y += (Math.random()-0.5)*0.15;
-                
                 BULLETS.push({ pos: from, dir: shootDir, life: 2, team: e.team, dmg: 15 });
             }
+        } else {
+            // 没看到敌人：向目标点移动 (包点 / 防守点)
+            moveDir.subVectors(e.targetPos, e.group.position);
+            if (moveDir.length() > 2) {
+                moveDir.normalize();
+                e.group.rotation.y = Math.atan2(moveDir.x, moveDir.z);
+                
+                // 下包逻辑：如果到达包点且有包
+                if (e.hasBomb && !bombPlanted) {
+                    const distToSiteA = e.group.position.distanceTo(BOMB_SITE_A);
+                    const distToSiteB = e.group.position.distanceTo(BOMB_SITE_B);
+                    
+                    if (distToSiteA < 5 || distToSiteB < 5) {
+                        e.hasBomb = false;
+                        plantBomb(e.group.position);
+                        moveDir.set(0,0,0);
+                    }
+                }
+            } else {
+                moveDir.set(0,0,0); // 到达目标，原地待命
+            }
         }
+
+        // 简单的防穿墙移动
+        const nx = e.group.position.x + moveDir.x * 3 * dt;
+        const nz = e.group.position.z + moveDir.z * 3 * dt;
+        let collided = false;
+        for(let o of obstacles) {
+            if(Math.abs(nx - o.x) < o.w/2 + 0.4 && Math.abs(nz - o.z) < o.d/2 + 0.4) { collided = true; break; }
+        }
+        if(!collided) { e.group.position.x = nx; e.group.position.z = nz; e.walk += dt * 8; }
+        
+        // 动画
+        const sw = Math.sin(e.walk) * 0.5;
+        e.anim.legL.rotation.x = sw;
+        e.anim.legR.rotation.x = -sw;
     }
+}
+
+function plantBomb(pos) {
+    bombPlanted = true;
+    bombTime = 40;
+    spawnBomb(pos);
+    document.getElementById('roundTimer').style.display = 'none';
+    document.getElementById('bombTimer').style.display = 'block';
+    document.getElementById('bombTimer').textContent = `C4: ${bombTime}`;
+    
+    // T 阵营 AI 改变目标：保护炸弹
+    ENEMIES.filter(e => e.team === TEAM_T && !e.dead).forEach(e => {
+        e.targetPos.copy(pos);
+    });
 }
 
 function updateBullets(dt) {
@@ -708,19 +783,17 @@ function updateBullets(dt) {
         b.life -= dt;
         let hit = false;
 
-        if(b.team === TEAM_ENEMY) {
+        if(b.team === TEAM_T && hp > 0) {
             if(b.pos.distanceTo(camera.position) < 0.8) {
-                if(armor > 0) { armor -= b.dmg; if(armor < 0) { hp += armor; armor = 0; } }
-                else hp -= b.dmg;
+                hp -= b.dmg;
                 shake = 0.08;
                 document.getElementById('damage').classList.add('show');
                 setTimeout(() => document.getElementById('damage').classList.remove('show'), 200);
                 updateHUD();
                 hit = true;
                 if(hp <= 0) { 
-                    alert("你已阵亡！"); 
-                    if (currentMode === '5v5') scoreP2++;
-                    startMatch(); return; 
+                    hp = 0; updateHUD(); checkRoundEnd();
+                    // 玩家死亡后变成观战视角，这里简单处理为停在原地
                 }
             }
         }
@@ -729,7 +802,15 @@ function updateBullets(dt) {
             for(const e of ENEMIES) {
                 if(!e.dead && e.team !== b.team) {
                     if(b.pos.distanceTo(e.group.position.clone().setY(1.2)) < 0.8) {
-                        damageAI(e, b.dmg);
+                        e.hp -= b.dmg;
+                        if(e.hp <= 0) {
+                            e.dead = true;
+                            e.group.rotation.z = Math.PI / 2;
+                            e.group.position.y = 0.2;
+                            addKillfeed(b.team === TEAM_CT ? "CT" : "T", e.name);
+                            if (e.hasBomb && !bombPlanted) spawnBomb(e.group.position);
+                            checkRoundEnd();
+                        }
                         hit = true; break;
                     }
                 }
@@ -740,20 +821,54 @@ function updateBullets(dt) {
     }
 }
 
-// ================= 事件系统 =================
+// ================= 交互系统 (拆包) =================
+function updateInteraction(dt) {
+    if (!bombPlanted || roundState !== 'playing') {
+        prompt.style.display = 'none';
+        return;
+    }
+
+    const distA = camera.position.distanceTo(BOMB_SITE_A);
+    const distB = camera.position.distanceTo(BOMB_SITE_B);
+    const atSite = distA < 6 || distB < 6;
+
+    if (atSite && hp > 0) {
+        prompt.style.display = 'block';
+        promptText.textContent = '按住 E 拆除 C4';
+        
+        if (keys.use) {
+            document.getElementById('interact-progress').style.display = 'block';
+            currentDefuse += dt;
+            promptBar.style.width = (currentDefuse / defuseTime * 100) + '%';
+            promptText.textContent = '正在拆除...';
+
+            if (currentDefuse >= defuseTime) {
+                // 拆包成功
+                prompt.style.display = 'none';
+                endRound("CT 胜利 - C4 已拆除", true);
+            }
+        } else {
+            currentDefuse = 0;
+            promptBar.style.width = '0%';
+            document.getElementById('interact-progress').style.display = 'none';
+        }
+    } else {
+        prompt.style.display = 'none';
+        currentDefuse = 0;
+    }
+}
+
+// ================= 事件与主循环 =================
 function setupEvents() {
     document.getElementById('startBtn').onclick = () => {
         menu.classList.add('hidden'); hud.style.opacity = 1; crosshair.style.opacity = 1;
-        isPlaying = true; hp = 100; armor = 0;
-        startMatch();
-        camera.position.set(0, 1.6, 0);
+        isPlaying = true;
+        startRound();
         setTimeout(() => { try { renderer.domElement.requestPointerLock(); } catch(e){} }, 100);
     };
 
     document.body.addEventListener('click', () => {
-        if (isPlaying && !isLocked) {
-            try { renderer.domElement.requestPointerLock(); } catch(e){}
-        }
+        if (isPlaying && !isLocked) { try { renderer.domElement.requestPointerLock(); } catch(e){} }
     });
 
     document.addEventListener('pointerlockchange', () => {
@@ -764,11 +879,7 @@ function setupEvents() {
     document.addEventListener('mousedown', e => {
         if(!isPlaying) return;
         if(!isLocked) { try { renderer.domElement.requestPointerLock(); } catch(e){} }
-        if(e.button === 0) {
-            isDragging = true;
-            isFiring = true;
-            shoot();
-        }
+        if(e.button === 0) { isDragging = true; isFiring = true; shoot(); }
     });
 
     document.addEventListener('mouseup', e => {
@@ -777,7 +888,6 @@ function setupEvents() {
 
     document.addEventListener('mousemove', e => {
         if(!isPlaying) return;
-        // 锁定时或按住左键拖拽时转动视角
         if (isLocked || isDragging) {
             yaw -= e.movementX * 0.002; 
             pitch -= e.movementY * 0.002;
@@ -789,13 +899,7 @@ function setupEvents() {
         if(settingKey) return;
         const k = e.key.toLowerCase();
         for(let a in keyBinds) if(keyBinds[a] === k) keys[a] = true;
-        
-        if(isPlaying) {
-            if(k === keyBinds.weapon1) loadWeapon('rifle');
-            if(k === keyBinds.weapon2) loadWeapon('knife');
-            if(k === keyBinds.switch) loadWeapon(weaponType === 'rifle' ? 'knife' : 'rifle');
-            if(k === keyBinds.reload) startReload();
-        }
+        if(isPlaying && k === keyBinds.reload) startReload();
     });
     
     window.addEventListener('keyup', e => {
@@ -811,85 +915,101 @@ function setupEvents() {
 }
 
 function startReload() {
-    const w = WEAPONS[weaponType];
-    if(isReloading || weaponType === 'knife' || w.mag === w.maxMag || w.res <= 0) return;
+    if(isReloading || WEAPONS.rifle.mag === WEAPONS.rifle.maxMag || WEAPONS.rifle.res <= 0) return;
     isReloading = true; reloadTimer = 1.5;
 }
 
-function showHitmarker(isKill) {
-    const hm = document.getElementById('hitmarker');
-    hm.className = 'show' + (isKill ? ' kill' : '');
-    setTimeout(() => hm.className = '', 80);
-}
-
-// ================= 主循环 =================
 function animate() {
     requestAnimationFrame(animate);
     const now = performance.now();
     const dt = Math.min((now - lastFrame) / 1000, 0.1);
     lastFrame = now;
 
-    if(isPlaying) {
-        recoilPitch *= Math.exp(-10 * dt);
+    if(isPlaying && roundState === 'playing') {
+        // 回合计时
+        if (!bombPlanted) {
+            roundTime -= dt;
+            if (roundTime <= 0) {
+                endRound("T 胜利 - 时间耗尽", false);
+            }
+            updateHUD();
+        } else {
+            // 炸弹计时
+            bombTime -= dt;
+            document.getElementById('bombTimer').textContent = `C4: ${Math.max(0, Math.ceil(bombTime))}`;
+            if (bombMesh) {
+                // 炸弹红灯闪烁
+                bombMesh.material.emissiveIntensity = (Math.sin(now * 0.01) > 0) ? 2.0 : 0.1;
+            }
+            if (bombTime <= 0) {
+                if (bombMesh) scene.remove(bombMesh);
+                bombMesh = null;
+                endRound("T 胜利 - C4 爆炸", false);
+            }
+        }
+
+        // 相机逻辑
+        recoilPitch *= Math.exp(-15 * dt);
         shake *= Math.exp(-5 * dt);
-        
         camera.rotation.set(pitch + recoilPitch, yaw, 0);
         camera.position.x += (Math.random()-0.5) * shake;
         camera.position.y += (Math.random()-0.5) * shake;
 
-        // 移动
-        const fwd = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion); fwd.y=0; fwd.normalize();
-        const right = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion); right.y=0; right.normalize();
-        const move = new THREE.Vector3();
-        if(keys.forward) move.add(fwd); if(keys.backward) move.sub(fwd);
-        if(keys.right) move.add(right); if(keys.left) move.sub(right);
-        if(move.lengthSq() > 0) move.normalize();
-        
-        isCrouching = keys.crouch && onGround;
-        const speed = isCrouching ? 2.5 : 6;
-        velX += (move.x * speed - velX) * 12 * dt;
-        velZ += (move.z * speed - velZ) * 12 * dt;
-        
-        const nx = camera.position.x + velX * dt, nz = camera.position.z + velZ * dt;
-        let collided = false;
-        for(let o of obstacles) {
-            if(Math.abs(nx - o.x) < o.w/2 + 0.4 && Math.abs(nz - o.z) < o.d/2 + 0.4) { collided = true; break; }
-        }
-        if(!collided) { camera.position.x = nx; camera.position.z = nz; }
-        else { velX = 0; velZ = 0; }
+        // 玩家移动
+        if (hp > 0) {
+            const fwd = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion); fwd.y=0; fwd.normalize();
+            const right = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion); right.y=0; right.normalize();
+            const move = new THREE.Vector3();
+            if(keys.forward) move.add(fwd); if(keys.backward) move.sub(fwd);
+            if(keys.right) move.add(right); if(keys.left) move.sub(right);
+            if(move.lengthSq() > 0) move.normalize();
+            
+            isCrouching = keys.crouch && onGround;
+            const speed = isCrouching ? 2.5 : 6;
+            velX += (move.x * speed - velX) * 12 * dt;
+            velZ += (move.z * speed - velZ) * 12 * dt;
+            
+            const nx = camera.position.x + velX * dt, nz = camera.position.z + velZ * dt;
+            let collided = false;
+            for(let o of obstacles) {
+                if(Math.abs(nx - o.x) < o.w/2 + 0.4 && Math.abs(nz - o.z) < o.d/2 + 0.4) { collided = true; break; }
+            }
+            if(!collided) { camera.position.x = nx; camera.position.z = nz; }
+            else { velX = 0; velZ = 0; }
 
-        if(keys.jump && onGround) { vy = 5.5; onGround = false; }
-        vy -= 15 * dt; jumpY += vy * dt;
-        if(jumpY <= 0) { jumpY = 0; vy = 0; onGround = true; }
-        
-        const eyeH = isCrouching ? 1.0 : 1.6;
-        camera.position.y += (eyeH + jumpY - camera.position.y) * 15 * dt;
+            if(keys.jump && onGround) { vy = 5.5; onGround = false; }
+            vy -= 15 * dt; jumpY += vy * dt;
+            if(jumpY <= 0) { jumpY = 0; vy = 0; onGround = true; }
+            
+            const eyeH = isCrouching ? 1.0 : 1.6;
+            camera.position.y += (eyeH + jumpY - camera.position.y) * 15 * dt;
+        }
 
         if(isReloading) {
             reloadTimer -= dt;
             if(reloadTimer <= 0) {
-                const w = WEAPONS[weaponType];
+                const w = WEAPONS.rifle;
                 const take = Math.min(w.maxMag - w.mag, w.res);
                 w.mag += take; w.res -= take;
                 isReloading = false; updateAmmoUI();
             }
         }
 
-        if(isFiring && WEAPONS[weaponType].auto && !isReloading && now - lastFireTime > WEAPONS[weaponType].rate) {
+        if(isFiring && !isReloading && hp > 0 && now - lastFireTime > WEAPONS.rifle.rate) {
             shoot(); lastFireTime = now;
         }
 
-        // 武器姿态
+        // 枪械后坐力动画
         if(weaponGroup) {
-            const w = WEAPONS[weaponType];
-            let targetY = w.pos[1];
+            let targetY = -0.35;
             if(isReloading) targetY -= 0.15;
             if(gunRecoil > 0) { gunRecoil -= dt * 2; targetY -= gunRecoil * 0.5; }
-            weaponGroup.position.lerp(new THREE.Vector3(w.pos[0], targetY, w.pos[2]), 15 * dt);
+            weaponGroup.position.lerp(new THREE.Vector3(0.4, targetY, -0.7), 15 * dt);
         }
 
         updateAI(dt);
         updateBullets(dt);
+        updateInteraction(dt);
     }
 
     renderer.render(scene, camera);

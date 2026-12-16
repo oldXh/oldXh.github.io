@@ -13,6 +13,8 @@
     --line:rgba(242,234,216,.10);
     --line-strong:rgba(242,234,216,.22);
     --blue:#60a5fa;
+    --orange:#f0b134;
+    --green:#8fd6a8;
     --radius:16px;
     --serif:"Songti SC","STSong","SimSun","宋体",serif;
     --display:"ZCOOL KuaiLe","站酷快乐体","Hiragino Sans GB","PingFang SC","Microsoft YaHei",sans-serif;
@@ -24,12 +26,11 @@
 
   body {
     display: flex; flex-direction: column; align-items: center;
-    padding: 128px 24px 72px; position: relative;
+    padding: 112px 24px 72px; position: relative;
     font-family: var(--serif);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* 背景：径向底光 + 极细网格 + 缓慢漂移光斑 */
   body::before {
     content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
     background: radial-gradient(circle at 50% 42%, #1d1d22, #0b0b0d 72%);
@@ -56,7 +57,7 @@
     100% { transform: translate3d(14vw, 10vh, 0) scale(1.22); }
   }
 
-  /* ============ 顶部导航栏 ============ */
+  /* 顶部导航栏 */
   .topbar {
     position: fixed; left: 0; top: 0; width: 100%; height: 52px;
     display: flex; align-items: center; justify-content: space-between;
@@ -88,9 +89,9 @@
     border-color: var(--gold-dim); transform: translateX(-3px);
   }
 
-  /* ============ 标题区 ============ */
+  /* 标题区 */
   .header {
-    text-align: center; margin-bottom: 38px; z-index: 1;
+    text-align: center; margin-bottom: 28px; z-index: 1;
     display: flex; flex-direction: column; align-items: center;
     animation: rise .7s cubic-bezier(.22,1,.36,1) both;
   }
@@ -106,9 +107,8 @@
 
   .header p { font-size: 14px; color: var(--gold-dim); letter-spacing: .1em; margin-top: 10px; }
 
-  /* 状态胶囊 */
   .status-pill {
-    margin-top: 18px; display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 16px; display: inline-flex; align-items: center; gap: 8px;
     padding: 7px 16px; border-radius: 999px;
     border: 1px solid var(--line-strong); background: rgba(255,255,255,.02);
     font-size: 12.5px; letter-spacing: .08em; color: var(--gold-faint);
@@ -130,8 +130,7 @@
   .status-pill.offline .spin { display: none; }
   .status-pill.offline::before { content:''; width:6px; height:6px; border-radius:50%; background:#d8a05a; }
 
-  /* 区县选择 */
-  .select-wrapper { position: relative; display: inline-block; margin-top: 22px; }
+  .select-wrapper { position: relative; display: inline-block; margin-top: 20px; }
   .district-selector {
     background: rgba(255,255,255,.03);
     border: 1px solid rgba(242,234,216,.2); border-radius: 10px;
@@ -156,7 +155,145 @@
   }
   .select-wrapper:hover::after { transform: translateY(-30%) rotate(45deg); }
 
-  /* ============ 卡片网格 ============ */
+  /* ===== 明日天气详情大面板 ===== */
+  .tomorrow-panel {
+    width: 100%; max-width: 1220px; margin-bottom: 26px; z-index: 1;
+    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+    border: 1px solid rgba(96,165,250,.26);
+    border-radius: 20px;
+    padding: 22px 24px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.03);
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 22px;
+    animation: rise .65s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  .tm-left {
+    display: flex; flex-direction: column; gap: 14px;
+    border-right: 1px solid var(--line);
+    padding-right: 22px;
+  }
+  .tm-kicker {
+    font-size: 11px; letter-spacing: .28em; color: var(--blue);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tm-kicker::before {
+    content: ''; width: 14px; height: 1px; background: var(--blue);
+  }
+  .tm-main {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .tm-icon {
+    font-size: 54px; line-height: 1;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.55));
+  }
+  .tm-cond {
+    font-family: var(--display);
+    font-size: 24px; color: var(--gold);
+    letter-spacing: .04em;
+  }
+  .tm-date {
+    font-size: 12.5px; color: var(--gold-faint); margin-top: 4px; letter-spacing: .06em;
+  }
+  .tm-temps {
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: var(--display);
+  }
+  .tm-temps .max {
+    font-size: 32px; color: var(--orange);
+  }
+  .tm-temps .sep { color: var(--gold-faint); font-size: 18px; }
+  .tm-temps .min {
+    font-size: 22px; color: var(--blue);
+  }
+  .tm-diff {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    color: var(--gold-dim);
+    width: fit-content;
+  }
+  .tm-diff.warmer { color: #f8a56b; border-color: rgba(248,165,107,.35); background: rgba(248,165,107,.08); }
+  .tm-diff.cooler { color: #7dd3fc; border-color: rgba(125,211,252,.35); background: rgba(125,211,252,.08); }
+
+  .tm-metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-top: 2px;
+  }
+  .tm-metric {
+    background: rgba(0,0,0,.22);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .tm-metric .k {
+    font-size: 10.5px; color: var(--gold-faint); letter-spacing: .08em;
+  }
+  .tm-metric .v {
+    font-size: 13.5px; color: var(--gold); font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tm-advice {
+    font-size: 12.5px; line-height: 1.65;
+    color: var(--gold-dim);
+    background: rgba(96,165,250,.06);
+    border-left: 2px solid var(--blue);
+    padding: 8px 11px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .tm-right {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    min-width: 0;
+  }
+  .tm-right-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--gold-faint); letter-spacing: .1em;
+  }
+  .tm-legend {
+    display: flex; align-items: center; gap: 14px; font-size: 11.5px;
+  }
+  .tm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .lg-dot.temp { background: var(--orange); }
+  .lg-dot.pop { background: var(--blue); }
+
+  .tm-chart-wrap {
+    width: 100%; overflow: hidden;
+    background: rgba(0,0,0,.18);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 8px 4px;
+  }
+  .tm-chart { display: block; width: 100%; height: auto; overflow: visible; }
+  .tm-chart .grid-line { stroke: rgba(242,234,216,.08); stroke-width: 1; stroke-dasharray: 3 4; }
+  .tm-chart .temp-line { fill: none; stroke: var(--orange); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .tm-chart .temp-area { fill: url(#tmTempGrad); opacity: .22; }
+  .tm-chart .pop-bar { fill: rgba(96,165,250,.42); rx: 2; }
+  .tm-chart .axis-text { fill: var(--gold-faint); font-size: 10px; font-family: sans-serif; }
+  .tm-chart .temp-text { fill: var(--gold); font-size: 9.5px; font-family: sans-serif; }
+
+  .tm-hourly-strip {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px;
+  }
+  .tm-hour {
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .tm-hour .h { font-size: 10px; color: var(--gold-faint); font-family: sans-serif; }
+  .tm-hour .ic { font-size: 17px; line-height: 1.1; }
+  .tm-hour .t { font-size: 12px; color: var(--gold); font-weight: 600; }
+  .tm-hour .p { font-size: 10px; color: var(--blue); font-family: sans-serif; }
+
+  /* ============ 14 天卡片网格 ============ */
   .calendar-grid {
     display: grid; grid-template-columns: repeat(7, 1fr);
     gap: 14px; width: 100%; max-width: 1220px; z-index: 1;
@@ -170,9 +307,6 @@
     transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, border-color .35s ease;
     animation: rise .6s cubic-bezier(.22,1,.36,1) both;
   }
-  .weather-card:nth-child(2){animation-delay:.03s} .weather-card:nth-child(3){animation-delay:.06s}
-  .weather-card:nth-child(4){animation-delay:.09s} .weather-card:nth-child(5){animation-delay:.12s}
-  .weather-card:nth-child(6){animation-delay:.15s} .weather-card:nth-child(7){animation-delay:.18s}
 
   .weather-card:hover {
     border-color: rgba(242,234,216,.3);
@@ -181,7 +315,6 @@
     z-index: 200;
   }
 
-  /* 今日卡 */
   .weather-card.today {
     background: linear-gradient(180deg, rgba(96,165,250,.10), rgba(255,255,255,.015));
     border-color: rgba(96,165,250,.48);
@@ -194,9 +327,14 @@
     padding: 3px 11px; border-radius: 999px; white-space: nowrap;
     box-shadow: 0 4px 12px rgba(96,165,250,.35);
   }
-  .weather-card.today .card-weekday { color: #bfd9ff; }
+  .weather-card.tomorrow::before {
+    content: '明天'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    background: var(--orange); color: #1f1402;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .16em;
+    padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(240,177,52,.35);
+  }
 
-  /* 雨雪天顶部色条，一眼分类型 */
   .weather-card::after {
     content: ''; position: absolute; left: 18%; right: 18%; top: 0;
     height: 2px; border-radius: 0 0 3px 3px; opacity: .55;
@@ -222,7 +360,6 @@
   .card-temp span { font-size: 12.5px; color: var(--gold-faint); margin-left: 2px; }
   .card-condition { font-size: 12.5px; color: var(--gold-dim); margin-top: 7px; letter-spacing: .04em; }
 
-  /* 温度迷你条：直观看出当天温差 */
   .temp-bar {
     position: relative; height: 4px; border-radius: 99px;
     background: rgba(255,255,255,.06); margin: 13px 6px 0; overflow: hidden;
@@ -234,7 +371,7 @@
     opacity: .85;
   }
 
-  /* ============ Tooltip ============ */
+  /* Tooltip */
   .tooltip {
     position: absolute; left: 50%; width: 318px;
     background: rgba(16,16,19,.97);
@@ -262,7 +399,6 @@
   .tooltip-row span:first-child { color: var(--gold-faint); }
   .tooltip-row b { font-weight: 600; }
 
-  /* 指标小徽章（紫外线 / 湿度） */
   .badge {
     display: inline-block; padding: 1.5px 8px; border-radius: 999px;
     font-size: 12px; font-weight: 600;
@@ -277,7 +413,6 @@
     font-size: 13px; color: var(--gold-dim); line-height: 1.65; text-align: justify;
   }
 
-  /* 降水概率热力带 */
   .prob-strip { display: flex; gap: 3px; margin-top: 12px; }
   .prob-strip div {
     flex: 1; height: 22px; border-radius: 4px; position: relative;
@@ -293,7 +428,6 @@
     font-size: 9.5px; color: var(--gold); font-family: sans-serif;
   }
 
-  /* SVG 折线 */
   .chart-container { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .chart-title { font-size: 12.5px; color: var(--gold-faint); margin-bottom: 8px; }
   .chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -309,7 +443,6 @@
   .weather-card:hover .chart-line { stroke-dashoffset: 0; }
   .weather-card:hover .chart-point { opacity: 1; }
 
-  /* 上下弹出 */
   .weather-card .tooltip { top: calc(100% + 14px); transform: translateX(-50%) translateY(-8px); }
   .weather-card .tooltip::after {
     bottom: 100%; top: auto;
@@ -324,7 +457,6 @@
   }
   .weather-card.tooltip-up:hover .tooltip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
 
-  /* 边缘列修正，防止提示框溢出屏幕 */
   .weather-card.edge-left .tooltip { left: 0; transform: translateX(0) translateY(-8px); }
   .weather-card.edge-left .tooltip::after { left: 26px; transform: none; }
   .weather-card.edge-left:hover .tooltip { transform: translateX(0) translateY(0); }
@@ -332,7 +464,6 @@
   .weather-card.edge-right .tooltip::after { left: auto; right: 26px; transform: none; }
   .weather-card.edge-right:hover .tooltip { transform: translateX(0) translateY(0); }
 
-  /* 骨架屏 */
   .skeleton {
     background: linear-gradient(90deg, rgba(255,255,255,.03) 25%, rgba(255,255,255,.07) 50%, rgba(255,255,255,.03) 75%);
     background-size: 200% 100%; animation: shimmer 1.3s linear infinite;
@@ -342,16 +473,17 @@
   @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
   .source-tip {
-    margin-top: 52px; font-size: 13px; color: var(--gold-faint);
+    margin-top: 42px; font-size: 13px; color: var(--gold-faint);
     text-align: center; z-index: 1; line-height: 1.9;
   }
   .source-tip a { color: var(--gold-dim); text-decoration: none; border-bottom: 1px dashed var(--line-strong); }
   .source-tip a:hover { color: var(--blue); border-bottom-color: var(--blue); }
 
   @media (max-width: 1024px) {
-    body { padding: 112px 18px 56px; }
+    body { padding: 100px 16px 56px; }
     .calendar-grid { grid-template-columns: repeat(4, 1fr); }
-    .weather-card:nth-child(n+5) { animation-delay: 0s; }
+    .tomorrow-panel { grid-template-columns: 1fr; }
+    .tm-left { border-right: none; padding-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
   }
   @media (max-width: 600px) {
     .calendar-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
@@ -360,6 +492,8 @@
     .tooltip::after { left: 22px !important; right: auto !important; transform: none !important; }
     .weather-card:hover .tooltip { transform: translateX(0) translateY(0) !important; }
     .topbar-brand { display: none; }
+    .tm-hourly-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tm-metrics { grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -381,6 +515,9 @@
     </div>
     <div class="status-pill" id="updateTime"><span class="spin"></span><span id="updateText">正在加载气象数据…</span></div>
   </div>
+
+  <!-- 明日天气详情 -->
+  <div class="tomorrow-panel" id="tomorrowPanel"></div>
 
   <div class="calendar-grid" id="weatherGrid"></div>
 
@@ -410,21 +547,19 @@
     81:{text:'强阵雨',icon:'🌧️'}, 82:{text:'暴雨',icon:'⛈️'}, 95:{text:'雷阵雨',icon:'⛈️'}, 96:{text:'雷阵雨伴冰雹',icon:'⛈️'}
   };
 
-  /* 天气类型 → 主题色，用于卡片顶部色条 */
   function accentOf(code) {
-    if ([95,96,82].includes(code)) return '#a78bfa';      // 雷暴 紫
-    if ([61,63,65,80,81,51,53,55].includes(code)) return '#60a5fa'; // 雨 蓝
-    if ([71,73,75].includes(code)) return '#bae6fd';      // 雪 淡蓝
-    if ([45,48].includes(code)) return '#9ca3af';         // 雾 灰
+    if ([95,96,82].includes(code)) return '#a78bfa';
+    if ([61,63,65,80,81,51,53,55].includes(code)) return '#60a5fa';
+    if ([71,73,75].includes(code)) return '#bae6fd';
+    if ([45,48].includes(code)) return '#9ca3af';
     if (code === 3) return '#71717a';
-    if (code === 0) return '#f0b134';                     // 晴 金
+    if (code === 0) return '#f0b134';
     return '#cdbf9e';
   }
-  /* 天气 → 一句话出行建议 */
-  function adviceOf(code, tMax, tMin, windSpeed) {
+  function adviceOf(code, tMax, tMin, windSpeed, precipSum = 0) {
     if ([95,96,82].includes(code)) return '有强对流天气，尽量减少外出，注意避开大树与临时搭建物。';
-    if ([65,81].includes(code)) return '雨势较大，出门记得带伞，路面湿滑注意行车距离。';
-    if ([61,63,80,51,53,55].includes(code)) return '有降水，包里塞把折叠伞，穿防滑一点的鞋。';
+    if ([65,81].includes(code) || precipSum >= 20) return '雨势较大，出门记得带伞，路面湿滑注意行车距离。';
+    if ([61,63,80,51,53,55].includes(code) || precipSum >= 2) return '有降水，包里塞把折叠伞，穿防滑一点的鞋。';
     if ([71,73,75].includes(code)) return '有降雪，注意道路结冰，出行预留更多时间。';
     if ([45,48].includes(code)) return '能见度偏低，开车请开雾灯并保持车距。';
     if (windSpeed >= 20) return '风力较大，外出注意高空坠物，晾晒衣物记得固定。';
@@ -435,6 +570,7 @@
 
   const weekMap = ['周日','周一','周二','周三','周四','周五','周六'];
   const grid = document.getElementById('weatherGrid');
+  const tomorrowPanel = document.getElementById('tomorrowPanel');
   const statusPill = document.getElementById('updateTime');
   const updateText = document.getElementById('updateText');
   const mainTitle = document.getElementById('main-title');
@@ -443,9 +579,8 @@
   let currentName = '金山区';
   let currentLat = districts[currentName].lat;
   let currentLon = districts[currentName].lon;
-  let reqSeq = 0;   // 请求序号，防止快速切换区县时旧响应覆盖新数据
+  let reqSeq = 0;
 
-  /* ================= 初始化 ================= */
   function initSelect() {
     for (const name of Object.keys(districts)) {
       const o = document.createElement('option');
@@ -460,8 +595,8 @@
     updateText.textContent = text;
   }
 
-  /* 骨架屏 */
   function showSkeleton() {
+    tomorrowPanel.innerHTML = '<div class="skeleton" style="grid-column:1/-1;min-height:220px;"></div>';
     grid.innerHTML = Array.from({length: 14}, () => '<div class="skeleton"></div>').join('');
   }
 
@@ -473,16 +608,171 @@
     mainTitle.innerHTML = `${currentName.replace('区','')} · <em>14</em> 天天气`;
     setStatus('', `正在获取 ${currentName} 实时天气…`);
     showSkeleton();
-
-    // 先给兜底数据，保证界面不空
-    setTimeout(() => {
-      if (reqSeq === seqAtRender) renderCards(generateFallbackData(), false);
-    }, 260);
-
     fetchWeather();
   });
 
-  /* ================= 渲染 ================= */
+  /* ================= 工具 ================= */
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function tomorrowDate() {
+    const t = new Date();
+    t.setDate(t.getDate() + 1);
+    t.setHours(0,0,0,0);
+    return t;
+  }
+
+  /* ================= 明日面板渲染 ================= */
+  function renderTomorrowPanel(tomorrow, today, hourlyTomorrow) {
+    if (!tomorrow) {
+      tomorrowPanel.innerHTML = '';
+      return;
+    }
+    const codeInfo = weatherCodeMap[tomorrow.code] || { text: '未知', icon: '❓' };
+    const dateObj = new Date(tomorrow.fullDateStr);
+    const weekStr = weekMap[tomorrow.weekday];
+
+    let diffHtml = '';
+    if (today) {
+      const dMax = Math.round(tomorrow.tempMax - today.tempMax);
+      const dMin = Math.round(tomorrow.tempMin - today.tempMin);
+      const avg = (dMax + dMin) / 2;
+      if (avg > 0.5) diffHtml = `<div class="tm-diff warmer">较今日升温 +${Math.abs(dMax)}° / +${Math.abs(dMin)}°</div>`;
+      else if (avg < -0.5) diffHtml = `<div class="tm-diff cooler">较今日降温 -${Math.abs(dMax)}° / -${Math.abs(dMin)}°</div>`;
+      else diffHtml = `<div class="tm-diff">气温与今日基本持平</div>`;
+    }
+
+    const precipProb = tomorrow.precipProbMax != null ? tomorrow.precipProbMax : (tomorrow.precipProbs ? Math.max(...tomorrow.precipProbs) : 0);
+    const precipSum = tomorrow.precipSum != null ? tomorrow.precipSum : 0;
+    const gust = tomorrow.windGust != null ? `${Math.round(tomorrow.windGust)} km/h` : '--';
+    const feels = hourlyTomorrow && hourlyTomorrow.length
+      ? `${Math.round(Math.min(...hourlyTomorrow.map(x => x.feels)))}~${Math.round(Math.max(...hourlyTomorrow.map(x => x.feels)))}°C`
+      : '--';
+
+    tomorrowPanel.innerHTML = `
+      <div class="tm-left">
+        <div class="tm-kicker">明日天气详情 · TOMORROW</div>
+        <div class="tm-main">
+          <div class="tm-icon">${codeInfo.icon}</div>
+          <div>
+            <div class="tm-cond">${codeInfo.text}</div>
+            <div class="tm-date">${dateObj.getMonth()+1}月${dateObj.getDate()}日 · ${weekStr}</div>
+          </div>
+        </div>
+        <div class="tm-temps">
+          <span class="max">${Math.round(tomorrow.tempMax)}°</span>
+          <span class="sep">/</span>
+          <span class="min">${Math.round(tomorrow.tempMin)}°</span>
+        </div>
+        ${diffHtml}
+        <div class="tm-metrics">
+          <div class="tm-metric"><span class="k">降水概率</span><span class="v">${Math.round(precipProb)}%</span></div>
+          <div class="tm-metric"><span class="k">预计降水</span><span class="v">${precipSum.toFixed(1)} mm</span></div>
+          <div class="tm-metric"><span class="k">相对湿度</span><span class="v">${tomorrow.humidity}%</span></div>
+          <div class="tm-metric"><span class="k">风向风力</span><span class="v">${tomorrow.windDir} ${tomorrow.windSpeed} km/h</span></div>
+          <div class="tm-metric"><span class="k">阵风</span><span class="v">${gust}</span></div>
+          <div class="tm-metric"><span class="k">紫外线</span><span class="v"><span class="badge uv-${tomorrow.uvIndex}">${tomorrow.uvIndex}</span></span></div>
+          <div class="tm-metric"><span class="k">日出 / 日落</span><span class="v">${tomorrow.sunrise} / ${tomorrow.sunset}</span></div>
+          <div class="tm-metric"><span class="k">体感温度</span><span class="v">${feels}</span></div>
+        </div>
+        <div class="tm-advice">${adviceOf(tomorrow.code, tomorrow.tempMax, tomorrow.tempMin, tomorrow.windSpeed, precipSum)}</div>
+      </div>
+      <div class="tm-right">
+        <div class="tm-right-head">
+          <span>24 小时温度 / 降水概率趋势</span>
+          <div class="tm-legend">
+            <span><i class="lg-dot temp"></i>温度</span>
+            <span><i class="lg-dot pop"></i>降水概率</span>
+          </div>
+        </div>
+        <div class="tm-chart-wrap">${buildTomorrowChartSVG(hourlyTomorrow)}</div>
+        <div class="tm-hourly-strip">${buildHourlyStrip(hourlyTomorrow)}</div>
+      </div>
+    `;
+  }
+
+  function buildTomorrowChartSVG(hours) {
+    if (!hours || !hours.length) return '<div style="padding:30px;text-align:center;color:var(--gold-faint);font-size:12px;">暂无逐小时数据</div>';
+    const W = 720, H = 170;
+    const padL = 34, padR = 14, padT = 18, padB = 24;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+
+    const temps = hours.map(h => h.temp);
+    const minT = Math.min(...temps), maxT = Math.max(...temps);
+    const spanT = Math.max(1, maxT - minT);
+
+    const xOf = i => padL + (i / Math.max(1, hours.length - 1)) * chartW;
+    const yTemp = t => padT + chartH - ((t - minT) / spanT) * chartH;
+    const yPop = p => padT + chartH - (p / 100) * chartH;
+
+    const barW = Math.max(2, chartW / hours.length * 0.45);
+    const bars = hours.map((h, i) => {
+      const x = xOf(i) - barW / 2;
+      const y = yPop(h.pop);
+      return `<rect class="pop-bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(padT + chartH - y).toFixed(1)}" />`;
+    }).join('');
+
+    const tempPts = hours.map((h, i) => [xOf(i), yTemp(h.temp)]);
+    const tempPath = 'M ' + tempPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L ');
+    const areaPath = tempPath + ` L ${padL + chartW},${padT + chartH} L ${padL},${padT + chartH} Z`;
+
+    const gridLines = [0, 0.5, 1].map(r => {
+      const y = padT + chartH * r;
+      return `<line class="grid-line" x1="${padL}" y1="${y}" x2="${padL + chartW}" y2="${y}" />`;
+    }).join('');
+
+    const xLabels = hours.map((h, i) => {
+      if (i % 3 !== 0 && i !== hours.length - 1) return '';
+      return `<text class="axis-text" x="${xOf(i).toFixed(1)}" y="${H - 5}" text-anchor="middle">${String(h.hour).padStart(2,'0')}:00</text>`;
+    }).join('');
+
+    const tempLabels = hours.map((h, i) => {
+      if (i % 3 !== 0) return '';
+      const y = yTemp(h.temp) - 6;
+      return `<text class="temp-text" x="${xOf(i).toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${Math.round(h.temp)}°</text>`;
+    }).join('');
+
+    const dots = tempPts.map((p, i) => i % 3 === 0 ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#f0b134" stroke="#0f0f10" stroke-width="1.2"/>` : '').join('');
+
+    return `
+      <svg class="tm-chart" viewBox="0 0 ${W} ${H}">
+        <defs>
+          <linearGradient id="tmTempGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f0b134" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#f0b134" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        ${bars}
+        <path class="temp-area" d="${areaPath}" />
+        <path class="temp-line" d="${tempPath}" />
+        ${dots}
+        ${tempLabels}
+        ${xLabels}
+      </svg>
+    `;
+  }
+
+  function buildHourlyStrip(hours) {
+    if (!hours || !hours.length) return '';
+    // 每 3 小时取一个点，共 8 格
+    const picks = [];
+    for (let i = 0; i < hours.length; i += 3) picks.push(hours[i]);
+    return picks.map(h => {
+      const info = weatherCodeMap[h.code] || { icon: '❓' };
+      return `
+        <div class="tm-hour">
+          <span class="h">${String(h.hour).padStart(2,'0')}:00</span>
+          <span class="ic">${info.icon}</span>
+          <span class="t">${Math.round(h.temp)}°</span>
+          <span class="p">💧${Math.round(h.pop)}%</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ================= 14 天卡片渲染 ================= */
   function generateChartSVG(probs) {
     if (!probs || !probs.length) return '';
     const width = 280, chartHeight = 46, paddingX = 12, paddingTop = 10, paddingBottom = 18;
@@ -518,27 +808,35 @@
       </svg>`;
   }
 
-  let seqAtRender = 0;
-
   function renderCards(dataList, isRealtime = false) {
     const todayStr = new Date().toLocaleDateString('zh-CN');
+    const tomorrowStr = tomorrowDate().toLocaleDateString('zh-CN');
+
     const allMax = Math.max(...dataList.map(d => d.tempMax));
     const allMin = Math.min(...dataList.map(d => d.tempMin));
     const span = Math.max(1, allMax - allMin);
 
+    // 今日 / 明日
+    const today = dataList.find(d => d.fullDateStr === todayStr);
+    const tomorrow = dataList.find(d => d.fullDateStr === tomorrowStr);
+
+    // 找到今天/明天对应的原始日期 key 以筛逐小时
+    const tomorrowKey = dateKey(tomorrowDate());
+    const tomorrowHours = (window.__hourlyCache || []).filter(h => h.dateStr === tomorrowKey).sort((a,b) => a.hour - b.hour);
+
+    renderTomorrowPanel(tomorrow, today, tomorrowHours);
+
     grid.innerHTML = dataList.map((day, index) => {
       const isToday = day.fullDateStr === todayStr;
+      const isTomorrow = day.fullDateStr === tomorrowStr;
       const codeInfo = weatherCodeMap[day.code] || { text: '未知', icon: '❓' };
       const tipClass = index >= 7 ? ' tooltip-up' : '';
 
-      // 边缘列 + 最后一行，避免提示框溢出视口
       const col = index % 7;
       let edge = '';
       if (col === 0) edge = ' edge-left';
       else if (col === 6) edge = ' edge-right';
-      if (index >= 7 && col === 6) edge = ' edge-right';
 
-      // 温度条位置（以 14 天全局温区为基准）
       const l = ((day.tempMin - allMin) / span) * 100;
       const r = 100 - ((day.tempMax - allMin) / span) * 100;
 
@@ -547,7 +845,7 @@
       ).join('');
 
       return `
-        <div class="weather-card${isToday ? ' today' : ''}${tipClass}${edge}" style="--accent:${accentOf(day.code)}">
+        <div class="weather-card${isToday ? ' today' : ''}${isTomorrow ? ' tomorrow' : ''}${tipClass}${edge}" style="--accent:${accentOf(day.code)}">
           <div class="card-date">${day.month}月${day.day}日</div>
           <div class="card-weekday">${weekMap[day.weekday]}</div>
           <div class="card-icon">${codeInfo.icon}</div>
@@ -561,8 +859,8 @@
             <div class="tooltip-row"><span>相对湿度</span><b>${day.humidity}%</b></div>
             <div class="tooltip-row"><span>日出 / 日落</span><b>${day.sunrise} / ${day.sunset}</b></div>
             <div class="tooltip-row"><span>紫外线指数</span><b><span class="badge uv-${day.uvIndex}">${day.uvIndex}</span></b></div>
-            <div class="tooltip-row"><span>体感温差</span><b>${Math.round(day.tempMax - day.tempMin)}°C</b></div>
-            <div class="tooltip-tip">${adviceOf(day.code, day.tempMax, day.tempMin, day.windSpeed)}</div>
+            <div class="tooltip-row"><span>降水概率 / 降水量</span><b>${day.precipProbMax != null ? Math.round(day.precipProbMax) + '%' : '--'} / ${day.precipSum != null ? day.precipSum.toFixed(1) + 'mm' : '--'}</b></div>
+            <div class="tooltip-tip">${adviceOf(day.code, day.tempMax, day.tempMin, day.windSpeed, day.precipSum || 0)}</div>
             <div class="prob-strip">${strip}</div>
             <div class="chart-container">${generateChartSVG(day.precipProbs)}</div>
           </div>
@@ -575,21 +873,23 @@
     else setStatus('offline', `离线备用数据 · 更新于 ${timeStr}`);
   }
 
+  /* ================= 离线备用数据 ================= */
   function generateFallbackData() {
     const data = [];
+    const hourly = [];
     const today = new Date();
     const weekStart = new Date(today);
     weekStart.setDate(today.getDate() - today.getDay());
     weekStart.setHours(0,0,0,0);
 
     const sample = [
-      { code:2,  tMax:19, tMin:13, wDir:'北风',   wSpeed:15, hum:80, uv:'中等' },
-      { code:3,  tMax:18, tMin:13, wDir:'东北风', wSpeed:10, hum:75, uv:'较弱' },
-      { code:61, tMax:17, tMin:11, wDir:'北风',   wSpeed:18, hum:90, uv:'较弱' },
-      { code:3,  tMax:15, tMin:6,  wDir:'西北风', wSpeed:20, hum:65, uv:'中等' },
-      { code:1,  tMax:11, tMin:5,  wDir:'西北风', wSpeed:12, hum:55, uv:'较强' },
-      { code:0,  tMax:12, tMin:5,  wDir:'西风',   wSpeed:8,  hum:50, uv:'中等' },
-      { code:0,  tMax:14, tMin:8,  wDir:'北风',   wSpeed:10, hum:60, uv:'中等' }
+      { code:2,  tMax:19, tMin:13, wDir:'北风',   wSpeed:15, hum:80, uv:'中等', pop:20, rain:0.2 },
+      { code:3,  tMax:18, tMin:13, wDir:'东北风', wSpeed:10, hum:75, uv:'较弱', pop:30, rain:0.5 },
+      { code:61, tMax:17, tMin:11, wDir:'北风',   wSpeed:18, hum:90, uv:'较弱', pop:75, rain:6.4 },
+      { code:3,  tMax:15, tMin:6,  wDir:'西北风', wSpeed:20, hum:65, uv:'中等', pop:25, rain:0.0 },
+      { code:1,  tMax:11, tMin:5,  wDir:'西北风', wSpeed:12, hum:55, uv:'较强', pop:10, rain:0.0 },
+      { code:0,  tMax:12, tMin:5,  wDir:'西风',   wSpeed:8,  hum:50, uv:'中等', pop:5,  rain:0.0 },
+      { code:0,  tMax:14, tMin:8,  wDir:'北风',   wSpeed:10, hum:60, uv:'中等', pop:10, rain:0.0 }
     ];
 
     for (let i = 0; i < 14; i++) {
@@ -597,24 +897,45 @@
       d.setDate(weekStart.getDate() + i);
       const s = sample[i % 7];
       const probs = Array.from({length: 8}, () => Math.floor(Math.random() * (s.code > 50 ? 80 : 20)));
-      data.push({
+
+      const dayItem = {
         fullDateStr: d.toLocaleDateString('zh-CN'),
+        dateKey: dateKey(d),
         month: d.getMonth()+1, day: d.getDate(), weekday: d.getDay(),
         code: s.code, tempMax: s.tMax, tempMin: s.tMin,
-        windDir: s.wDir, windSpeed: s.wSpeed, humidity: s.hum,
-        sunrise: '06:20', sunset: '16:56', uvIndex: s.uv,
-        precipProbs: probs
-      });
+        windDir: s.wDir, windSpeed: s.wSpeed, windGust: s.wSpeed + 8,
+        humidity: s.hum, sunrise: '06:20', sunset: '16:56', uvIndex: s.uv,
+        precipProbs: probs,
+        precipProbMax: s.pop,
+        precipSum: s.rain
+      };
+      data.push(dayItem);
+
+      // 为每一天生成备用逐小时
+      for (let hh = 0; hh < 24; hh++) {
+        const wave = Math.sin((hh - 6) / 24 * Math.PI * 2);
+        const temp = (s.tMax + s.tMin) / 2 + wave * (s.tMax - s.tMin) / 2;
+        hourly.push({
+          dateStr: dateKey(d),
+          hour: hh,
+          temp: temp,
+          feels: temp - 0.5,
+          pop: Math.max(0, Math.min(100, Math.round(s.pop + Math.sin(hh) * 8))),
+          code: s.code,
+          wind: s.wSpeed,
+          hum: s.hum
+        });
+      }
     }
+    window.__hourlyCache = hourly;
     return data;
   }
 
   /* ================= 请求 ================= */
   async function fetchWeather() {
     const mySeq = ++reqSeq;
-    seqAtRender = mySeq;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
 
     try {
       const today = new Date();
@@ -624,20 +945,42 @@
       const end = new Date(weekStart); end.setDate(weekStart.getDate() + 13);
 
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${currentLat}&longitude=${currentLon}` +
-        `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_speed_10m_max,wind_direction_10m_dominant,relative_humidity_2m_max,uv_index_max` +
-        `&hourly=precipitation_probability` +
+        `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_speed_10m_max,wind_direction_10m_dominant,relative_humidity_2m_max,uv_index_max,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max` +
+        `&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m` +
         `&timezone=Asia%2FShanghai&start_date=${fmt(weekStart)}&end_date=${fmt(end)}`;
 
       const res = await fetch(url, { signal: controller.signal });
       clearTimeout(timeoutId);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      if (mySeq !== reqSeq) return;   // 已有更新的请求，丢弃本次结果
+      if (mySeq !== reqSeq) return;
 
       const d = data.daily, h = data.hourly;
 
+      // 逐小时整理
+      const hourlyList = [];
+      if (h && h.time) {
+        for (let i = 0; i < h.time.length; i++) {
+          const ts = h.time[i];
+          const datePart = ts.slice(0, 10);
+          const hourPart = parseInt(ts.slice(11, 13), 10);
+          hourlyList.push({
+            dateStr: datePart,
+            hour: hourPart,
+            temp: h.temperature_2m[i],
+            feels: h.apparent_temperature ? h.apparent_temperature[i] : h.temperature_2m[i],
+            pop: h.precipitation_probability ? (h.precipitation_probability[i] ?? 0) : 0,
+            rain: h.precipitation ? (h.precipitation[i] ?? 0) : 0,
+            code: h.weather_code ? h.weather_code[i] : d.weather_code[0],
+            wind: h.wind_speed_10m ? h.wind_speed_10m[i] : 0,
+            hum: h.relative_humidity_2m ? h.relative_humidity_2m[i] : 0
+          });
+        }
+      }
+      window.__hourlyCache = hourlyList;
+
       const list = d.time.map((timeStr, i) => {
-        const date = new Date(timeStr);
+        const date = new Date(timeStr + 'T00:00:00');
         const deg = d.wind_direction_10m_dominant[i];
         const dirs = ['北风','东北风','东风','东南风','南风','西南风','西风','西北风'];
         const windDir = dirs[Math.round(deg / 45) % 8];
@@ -650,17 +993,22 @@
 
         const probs = [];
         for (let hh = 0; hh < 24; hh += 3) {
-          const idx = h.time.indexOf(`${timeStr}T${String(hh).padStart(2,'0')}:00`);
+          const idx = h && h.time ? h.time.indexOf(`${timeStr}T${String(hh).padStart(2,'0')}:00`) : -1;
           probs.push(idx !== -1 ? (h.precipitation_probability[idx] ?? 0) : 0);
         }
 
         return {
           fullDateStr: date.toLocaleDateString('zh-CN'),
+          dateKey: dateKey(date),
           month: date.getMonth()+1, day: date.getDate(), weekday: date.getDay(),
           code: d.weather_code[i], tempMax: tMax, tempMin: tMin,
           sunrise: fmtT(d.sunrise[i]), sunset: fmtT(d.sunset[i]),
-          humidity: hum, windDir, windSpeed, uvIndex: uvTip,
-          precipProbs: probs
+          humidity: hum, windDir, windSpeed,
+          windGust: d.wind_gusts_10m_max ? Math.round(d.wind_gusts_10m_max[i] || windSpeed) : windSpeed + 8,
+          uvIndex: uvTip,
+          precipProbs: probs,
+          precipSum: d.precipitation_sum ? (d.precipitation_sum[i] ?? 0) : 0,
+          precipProbMax: d.precipitation_probability_max ? (d.precipitation_probability_max[i] ?? Math.max(...probs)) : Math.max(...probs)
         };
       });
 
@@ -677,7 +1025,6 @@
   /* ================= 启动 ================= */
   initSelect();
   showSkeleton();
-  renderCards(generateFallbackData(), false);
   fetchWeather();
 </script>
 </body>

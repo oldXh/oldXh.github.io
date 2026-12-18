@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>算命 · 玄学终端</title>
+<style>
+  :root {
+    --bg: #050508;
+    --card: rgba(16,18,26,.86);
+    --accent: #60a5fa;
+    --accent-deep: #2563eb;
+    --gold: #f2ead8;
+    --gold-dim: #cdbf9e;
+    --gold-faint: rgba(205,191,158,.42);
+    --line: rgba(242,234,216,.12);
+    --green: #7ee2a8;
+    --red: #fca5a5;
+    --orange: #f0b134;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --serif: "Songti SC", "STSong", "SimSun", "宋体", serif;
+    --display: "ZCOOL KuaiLe", "站酷快乐体", "Hiragino Sans GB", "PingFang SC", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 100%; min-height: 100%; background: var(--bg); }
+
+  body {
+    color: var(--gold);
+    font-family: var(--mono);
+    padding: 84px 20px 64px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background: radial-gradient(circle at 50% 35%, #141826, #050508 75%);
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(96,165,250,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96,165,250,.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 76%);
+    mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 76%);
+  }
+
+  .topbar {
+    position: fixed; top: 0; left: 0; width: 100%; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; z-index: 100;
+    background: linear-gradient(180deg, rgba(10,10,14,.94), rgba(10,10,14,.6));
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12px; letter-spacing: .26em; color: var(--gold-faint);
+  }
+  .brand .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 10px var(--accent);
+  }
+  .topbar a.back {
+    color: var(--gold-dim); text-decoration: none;
+    font-size: 13px; letter-spacing: .14em;
+    padding: 7px 14px; border: 1px solid rgba(242,234,216,.22);
+    border-radius: 999px; transition: all .25s;
+  }
+  .topbar a.back:hover {
+    background: var(--gold-dim); color: #08090c; border-color: var(--gold-dim);
+  }
+
+  .wrap { width: 100%; max-width: 1040px; }
+
+  .hero {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .kicker { font-size: 11px; letter-spacing: .32em; color: var(--accent); margin-bottom: 8px; }
+  .hero h1 {
+    font-family: var(--display); font-weight: normal;
+    font-size: clamp(28px, 4vw, 40px);
+    letter-spacing: .06em; color: var(--gold);
+    text-shadow: 0 0 28px rgba(242,234,216,.16);
+  }
+  .hero p { margin-top: 8px; font-size: 13px; color: var(--gold-dim); letter-spacing: .06em; }
+
+  .tabs {
+    display: inline-flex; background: rgba(255,255,255,.03);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--gold-faint);
+    font-family: var(--mono); font-size: 13px; letter-spacing: .1em;
+    padding: 9px 18px; border-radius: 999px; cursor: pointer;
+    transition: all .22s;
+  }
+  .tab-btn.active {
+    background: rgba(96,165,250,.16);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(96,165,250,.45);
+  }
+
+  .panel { display: none; margin-top: 18px; }
+  .panel.active { display: block; animation: fadeUp .35s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .card + .card { margin-top: 16px; }
+
+  .card-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; letter-spacing: .28em; color: var(--gold-faint);
+    margin-bottom: 14px;
+  }
+  .card-title::before {
+    content: ''; width: 14px; height: 1px; background: var(--accent);
+  }
+
+  /* 输入区 */
+  .form-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 12px; align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; color: var(--gold-faint); letter-spacing: .1em; }
+  .field input, .field select {
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(242,234,216,.18);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(96,165,250,.12);
+  }
+  .field select option { background: #12141c; }
+
+  .primary-btn {
+    border: none; cursor: pointer;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(37,99,235,.95), rgba(59,130,246,.95));
+    color: #fff; font-family: var(--mono);
+    font-size: 13px; font-weight: 700; letter-spacing: .12em;
+    box-shadow: 0 8px 22px rgba(37,99,235,.32);
+    transition: transform .2s, box-shadow .2s;
+    white-space: nowrap;
+  }
+  .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(59,130,246,.45); }
+
+  .ghost-btn {
+    border: 1px solid rgba(242,234,216,.2);
+    background: rgba(255,255,255,.03);
+    color: var(--gold-dim);
+    cursor: pointer;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    transition: all .2s;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: #fff; background: rgba(96,165,250,.1); }
+
+  /* 结果通用 */
+  .result-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .grade {
+    font-family: var(--display);
+    font-size: 30px;
+    letter-spacing: .08em;
+    color: var(--orange);
+    text-shadow: 0 0 20px rgba(240,177,52,.25);
+  }
+  .grade.good { color: var(--green); text-shadow: 0 0 20px rgba(126,226,168,.25); }
+  .grade.bad { color: var(--red); text-shadow: 0 0 20px rgba(252,165,165,.25); }
+
+  .summary {
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--gold-dim);
+  }
+
+  /* 运势条 */
+  .meters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .meter {
+    background: rgba(0,0,0,.25);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .meter-top {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--gold-dim);
+    margin-bottom: 7px;
+  }
+  .meter-top b { color: var(--gold); }
+  .meter-bar {
+    height: 6px; border-radius: 99px;
+    background: rgba(255,255,255,.08); overflow: hidden;
+  }
+  .meter-bar i {
+    display: block; height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #60a5fa, #f0b134);
+    transition: width .6s ease;
+  }
+
+  /* 时间线 */
+  .forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .fc {
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .fc .k { font-size: 11px; color: var(--gold-faint); letter-spacing: .12em; }
+  .fc .v { margin-top: 6px; font-family: var(--display); font-size: 19px; color: var(--gold); }
+  .fc .d { margin-top: 6px; font-size: 11.5px; color: var(--gold-dim); line-height: 1.65; }
+
+  .tips {
+    margin-top: 16px;
+    background: rgba(96,165,250,.07);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--gold-dim);
+  }
+
+  .lucky-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .lucky {
+    background: rgba(0,0,0,.24);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .lucky .k { font-size: 10.5px; color: var(--gold-faint); letter-spacing: .1em; }
+  .lucky .v { margin-top: 5px; font-size: 14px; color: var(--gold); font-weight: 600; }
+
+  /* 传统算命卦象/签 */
+  .hexagram {
+    display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;
+    margin-top: 12px;
+  }
+  .gua-lines {
+    width: 84px;
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 10px;
+    background: rgba(0,0,0,.28);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .gua-line { height: 8px; display: flex; gap: 8px; }
+  .gua-line span { flex: 1; background: var(--gold); border-radius: 2px; }
+  .gua-line.yin span:first-child { margin-right: 4px; }
+  .gua-line.yin span:last-child { margin-left: 4px; }
+
+  .gua-info .gua-name {
+    font-family: var(--display);
+    font-size: 24px; color: var(--gold); letter-spacing: .06em;
+  }
+  .gua-info .gua-sub {
+    margin-top: 6px; font-size: 12px; color: var(--gold-faint);
+  }
+  .gua-info .gua-poem {
+    margin-top: 10px; font-family: var(--serif);
+    font-size: 14px; line-height: 1.8; color: var(--gold-dim);
+  }
+
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; margin-right: 6px;
+  }
+  .pill.good { color: var(--green); background: rgba(52,199,89,.15); border: 1px solid rgba(52,199,89,.35); }
+  .pill.mid  { color: var(--orange); background: rgba(240,177,52,.15); border: 1px solid rgba(240,177,52,.35); }
+  .pill.bad  { color: var(--red); background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.35); }
+
+  .note {
+    margin-top: 20px; text-align: center;
+    font-size: 12px; color: var(--gold-faint); line-height: 1.8;
+  }
+
+  @media (max-width: 760px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .meters { grid-template-columns: 1fr; }
+    .forecast-grid { grid-template-columns: 1fr; }
+    .lucky-row { grid-template-columns: repeat(2, 1fr); }
+    .hero { align-items: flex-start; }
+    .brand { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>OLDXH · 玄学终端</div>
+  <a class="back" href="index.html">← 返回首页</a>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker">FORTUNE · 天机推演</div>
+      <h1>算命 · 赛博与传统的交汇</h1>
+      <p>娱乐向推演：看一眼现在，也看看最近一段时间的凶吉走势。</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-panel="cyber">赛博算命</button>
+      <button class="tab-btn" data-panel="traditional">传统算命</button>
+    </div>
+  </div>
+
+  <!-- 赛博算命 -->
+  <div class="panel active" id="panel-cyber">
+    <div class="card">
+      <div class="card-title">输入你的赛博代号</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>昵称 / ID（可留空，默认使用当前时间）</label>
+          <input id="cyberName" type="text" maxlength="24" placeholder="例如：oldXh / 夜航星 / 空白">
+        </div>
+        <div class="field">
+          <label>想问的方向</label>
+          <select id="cyberFocus">
+            <option value="general">综合运势</option>
+            <option value="study">学业 / 工作</option>
+            <option value="wealth">财运 / 抽卡</option>
+            <option value="love">人际 / 桃花</option>
+            <option value="health">状态 / 健康</option>
+          </select>
+        </div>
+        <button class="primary-btn" id="cyberBtn">开始推演</button>
+      </div>
+    </div>
+
+    <div class="card" id="cyberResultCard" style="display:none;">
+      <div class="card-title">赛博神谕</div>
+      <div class="result-head">
+        <div>
+          <div class="grade" id="cyberGrade">--</div>
+          <div class="summary" id="cyberSummary">--</div>
+        </div>
+        <button class="ghost-btn" id="cyberAgain">重新推演</button>
+      </div>
+
+      <div class="meters" id="cyberMeters"></div>
+
+      <div class="forecast-grid" id="cyberForecast"></div>
+
+      <div class="lucky-row" id="cyberLucky"></div>
+
+      <div class="tips" id="cyberTips">--</div>
+    </div>
+  </div>
+
+  <!-- 传统算命 -->
+  <div class="panel" id="panel-traditional">
+    <div class="card">
+      <div class="card-title">传统起卦 / 灵签</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>姓名 / 称呼（可选）</label>
+          <input id="tradName" type="text" maxlength="20" placeholder="求测人">
+        </div>
+        <div class="field">
+          <label>出生日期（可选，用于简批）</label>
+          <input id="tradBirth" type="date">
+        </div>
+        <button class="primary-btn" id="tradBtn">摇卦 / 抽签</button>
+      </div>
+    </div>
+
+    <div class="card" id="tradResultCard" style="display:none;">
+      <div class="card-title">卦象与签文</div>
+      <div class="result-head">
+        <div>
+          <div class="grade" id="tradGrade">--</div>
+          <div class="summary" id="tradSummary">--</div>
+        </div>
+        <button class="ghost-btn" id="tradAgain">再起一卦</button>
+      </div>
+
+      <div class="hexagram">
+        <div class="gua-lines" id="guaLines"></div>
+        <div class="gua-info">
+          <div class="gua-name" id="guaName">--</div>
+          <div class="gua-sub" id="guaSub">--</div>
+          <div class="gua-poem" id="guaPoem">--</div>
+        </div>
+      </div>
+
+      <div class="forecast-grid" id="tradForecast"></div>
+      <div class="tips" id="tradTips">--</div>
+    </div>
+  </div>
+
+  <div class="note">
+    以上内容仅为娱乐与随机算法推演，不构成任何现实决策建议。
+  </div>
+</div>
+
+<script>
+  /* ================= 通用工具 ================= */
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function pick(arr, rng) {
+    return arr[Math.floor(rng() * arr.length)];
+  }
+
+  function getShanghaiParts(date) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const obj = {};
+    parts.forEach(p => obj[p.type] = p.value);
+    return { y: +obj.year, m: +obj.month, d: +obj.day };
+  }
+
+  function getShanghaiHour(date) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Shanghai', hour: '2-digit', hour12: false
+    }).formatToParts(date);
+    return +(parts.find(p => p.type === 'hour')?.value || 0);
+  }
+
+  /* ================= Tab 切换 ================= */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+    });
+  });
+
+  /* ================= 赛博算命 ================= */
+  const CYBER_GRADES = [
+    { grade: 'SSR · 天选时刻', cls: 'good', min: 88 },
+    { grade: 'SR · 顺风局', cls: 'good', min: 76 },
+    { grade: 'A · 稳中带升', cls: 'good', min: 64 },
+    { grade: 'B · 波动待机', cls: '', min: 52 },
+    { grade: 'C · 低电量预警', cls: 'bad', min: 0 }
+  ];
+
+  const CYBER_ORACLES = [
+    '你的状态曲线正在抬头，短期内适合把拖了很久的一件事收尾。',
+    '最近信息噪声偏多，真正有用的机会藏在熟人或旧项目里。',
+    '节奏别太满，留一点空白会带来更好的判断力。',
+    '有一件小事会成为转折点，先做最容易完成的那一步。',
+    '直觉不错，但重要决定最好隔一晚再拍板。',
+    '近期容易在细节上翻车，关键操作前多检查一遍。',
+    '运势偏“慢热”，前几天一般，后半段会明显顺起来。',
+    '社交运在上升，主动开口一次可能省掉很多弯路。'
+  ];
+
+  const CYBER_TIPS = {
+    general: '综合建议：把注意力放在 1~2 件最重要的事上，其余低优先级任务先挂起。',
+    study: '学业/工作：适合拆小目标，先完成 25 分钟专注块，再决定下一步。',
+    wealth: '财运/抽卡：近期欧气有波动，小额娱乐可以，别上头连抽。',
+    love: '人际/桃花：主动一点比等待有效，但别在情绪高点做承诺。',
+    health: '状态/健康：注意作息和用眼，少熬夜比任何补剂都有效。'
+  };
+
+  function forecastByScore(score, rng) {
+    const labels = [
+      { name: '今日', desc: score >= 75 ? '状态在线，适合推进重要事项。' : score >= 55 ? '平稳开局，注意别拖延。' : '容易分心，先稳住节奏。' },
+      { name: '本周', desc: score >= 75 ? '贵人/机会出现概率较高，适合主动争取。' : score >= 55 ? '有起有落，关键在节奏控制。' : '小阻碍偏多，宜保守观察。' },
+      { name: '本月', desc: score >= 75 ? '整体上行，后期收获明显。' : score >= 55 ? '中期转好，前半月需耐心。' : '先低后高，月底前后有回稳机会。' }
+    ];
+    return labels.map(x => ({
+      k: x.name,
+      v: score >= 80 ? '大吉' : score >= 68 ? '中吉' : score >= 56 ? '平' : score >= 45 ? '小凶' : '谨慎',
+      d: x.desc
+    }));
+  }
+
+  function runCyber() {
+    const name = document.getElementById('cyberName').value.trim() || '匿名观测者';
+    const focus = document.getElementById('cyberFocus').value;
+    const now = new Date();
+    const { y, m, d } = getShanghaiParts(now);
+    const hh = getShanghaiHour(now);
+    const salt = Date.now().toString().slice(-6);
+    const seed = hashStr(`${name}|${focus}|${y}-${m}-${d}-${hh}|${salt}`);
+    const rng = mulberry32(seed);
+
+    const score = Math.floor(42 + rng() * 56); // 42~97
+    const gradeObj = CYBER_GRADES.find(g => score >= g.min);
+
+    document.getElementById('cyberResultCard').style.display = 'block';
+    const gradeEl = document.getElementById('cyberGrade');
+    gradeEl.textContent = gradeObj.grade;
+    gradeEl.className = 'grade ' + gradeObj.cls;
+
+    document.getElementById('cyberSummary').textContent =
+      `观测对象「${name}」 · 当前推演综合指数 ${score}/100。` + pick(CYBER_ORACLES, rng);
+
+    const meters = [
+      { k: '事业 / 学业', v: Math.floor(45 + rng() * 55) },
+      { k: '财运 / 欧气', v: Math.floor(40 + rng() * 60) },
+      { k: '人际 / 桃花', v: Math.floor(45 + rng() * 55) },
+      { k: '状态 / 健康', v: Math.floor(50 + rng() * 50) }
+    ];
+    document.getElementById('cyberMeters').innerHTML = meters.map(x => `
+      <div class="meter">
+        <div class="meter-top"><span>${x.k}</span><b>${x.v}</b></div>
+        <div class="meter-bar"><i style="width:${x.v}%"></i></div>
+      </div>
+    `).join('');
+
+    const fc = forecastByScore(score, rng);
+    document.getElementById('cyberForecast').innerHTML = fc.map(x => `
+      <div class="fc">
+        <div class="k">${x.k}</div>
+        <div class="v">${x.v}</div>
+        <div class="d">${x.d}</div>
+      </div>
+    `).join('');
+
+    const colors = ['蓝白','青色','橙色','紫色','金色','黑灰'];
+    const dirs = ['正东','东南','正南','西南','正西','西北','正北','东北'];
+    const lucky = [
+      { k: '幸运色', v: pick(colors, rng) },
+      { k: '幸运数字', v: String(Math.floor(rng() * 89 + 10)) },
+      { k: '幸运方位', v: pick(dirs, rng) },
+      { k: '最佳时段', v: pick(['07:00-09:00','11:00-13:00','15:00-17:00','19:00-21:00','21:00-23:00'], rng) }
+    ];
+    document.getElementById('cyberLucky').innerHTML = lucky.map(x => `
+      <div class="lucky"><div class="k">${x.k}</div><div class="v">${x.v}</div></div>
+    `).join('');
+
+    document.getElementById('cyberTips').textContent = CYBER_TIPS[focus];
+  }
+
+  document.getElementById('cyberBtn').onclick = runCyber;
+  document.getElementById('cyberAgain').onclick = runCyber;
+
+  /* ================= 传统算命（六十四卦 + 签文） ================= */
+  const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+  const BAGUA = [
+    { name: '乾', symbol: '☰', lines: [1,1,1] },
+    { name: '兑', symbol: '☱', lines: [1,1,0] },
+    { name: '离', symbol: '☲', lines: [1,0,1] },
+    { name: '震', symbol: '☳', lines: [1,0,0] },
+    { name: '巽', symbol: '☴', lines: [0,1,1] },
+    { name: '坎', symbol: '☵', lines: [0,1,0] },
+    { name: '艮', symbol: '☶', lines: [0,0,1] },
+    { name: '坤', symbol: '☷', lines: [0,0,0] }
+  ];
+
+  // 简化 64 卦名（上卦索引 0-7 × 下卦索引 0-7）
+  const HEX_NAMES = [
+    ['乾为天','泽天夬','火天大有','雷天大壮','风天小畜','水天需','山天大畜','地天泰'],
+    ['天泽履','兑为泽','火泽睽','雷泽归妹','风泽中孚','水泽节','山泽损','地泽临'],
+    ['天火同人','泽火革','离为火','雷火丰','风火家人','水火既济','山火贲','地火明夷'],
+    ['天雷无妄','泽雷随','火雷噬嗑','震为雷','风雷益','水雷屯','山雷颐','地雷复'],
+    ['天风姤','泽风大过','火风鼎','雷风恒','巽为风','水风井','山风蛊','地风升'],
+    ['天水讼','泽水困','火水未济','雷水解','风水涣','坎为水','山水蒙','地水师'],
+    ['天山遁','泽山咸','火山旅','雷山小过','风山渐','水山蹇','艮为山','地山谦'],
+    ['天地否','泽地萃','火地晋','雷地豫','风地观','水地比','山地剥','坤为地']
+  ];
+
+  const SIGNS = [
+    { level: '上上签', cls: 'good', poem: '云开月出照前程，一路清风送好音。', meaning: '阻滞正在散去，近期容易迎来明确的好消息，宜主动推进。' },
+    { level: '上签', cls: 'good', poem: '行到水穷处，坐看云起时。', meaning: '表面看似停滞，转机就在下一步，稳住心态即可见机。' },
+    { level: '中吉签', cls: 'good', poem: '小舟从此逝，江海寄余生。', meaning: '中短期平顺，适合调整方向、轻装前行，不宜过度冒进。' },
+    { level: '中签', cls: 'mid', poem: '风来疏竹，风过而竹不留声。', meaning: '有波折但可控，关键是别被一时情绪带偏判断。' },
+    { level: '中平签', cls: 'mid', poem: '半亩方塘一鉴开，天光云影共徘徊。', meaning: '近期运势平稳，守成为主，小步尝试比大动作更稳。' },
+    { level: '下签', cls: 'bad', poem: '夜雨滴空阶，孤灯伴长夜。', meaning: '短期容易遇到反复或延迟，先降低预期、处理旧问题更有利。' },
+    { level: '下下签', cls: 'bad', poem: '逆水行舟莫强撑，回身转舵待潮生。', meaning: '不宜硬冲，先止损和休整，等节奏回稳再行动。' }
+  ];
+
+  function dayGanZhiIndex(y, m, d) {
+    const jdn = Math.floor(Date.UTC(y, m - 1, d) / 86400000) + 2440588;
+    return ((jdn - 2451551) % 60 + 60) % 60;
+  }
+
+  function renderGuaLines(lines) {
+    // 传统画卦：自下而上，但展示习惯通常从上到下；这里按视觉上爻在下/上皆可，统一用上卦在上
+    return lines.map(v => `<div class="gua-line ${v ? 'yang' : 'yin'}">${v ? '<span></span>' : '<span></span><span></span>'}</div>`).join('');
+  }
+
+  function runTraditional() {
+    const name = document.getElementById('tradName').value.trim() || '求测人';
+    const birthStr = document.getElementById('tradBirth').value;
+    const now = new Date();
+    const { y, m, d } = getShanghaiParts(now);
+    const hh = getShanghaiHour(now);
+    const salt = Date.now().toString().slice(-5);
+
+    const seed = hashStr(`${name}|${birthStr}|${y}-${m}-${d}-${hh}|${salt}`);
+    const rng = mulberry32(seed);
+
+    // 摇六爻
+    const lines = [];
+    for (let i = 0; i < 6; i++) lines.push(rng() > 0.5 ? 1 : 0);
+
+    // 下卦（初~三爻），上卦（四~上爻）
+    const lowerIdx = BAGUA.findIndex(b => b.lines.join('') === lines.slice(0,3).join(''));
+    const upperIdx = BAGUA.findIndex(b => b.lines.join('') === lines.slice(3,6).join(''));
+    const hexName = HEX_NAMES[upperIdx][lowerIdx];
+
+    // 简化的吉凶等级：按卦序 + 随机 + 当前日干支微调
+    const dgz = dayGanZhiIndex(y, m, d) % 10;
+    const luckRoll = rng() * 0.7 + (10 - Math.abs(dgz - 5)) / 10 * 0.3;
+    const sign = luckRoll > 0.72 ? SIGNS[Math.floor(rng()*2)] :
+                 luckRoll > 0.52 ? SIGNS[2 + Math.floor(rng()*2)] :
+                 luckRoll > 0.34 ? SIGNS[4] : SIGNS[5 + Math.floor(rng()*2)];
+
+    document.getElementById('tradResultCard').style.display = 'block';
+
+    const gradeEl = document.getElementById('tradGrade');
+    gradeEl.textContent = `${sign.level} · ${hexName}`;
+    gradeEl.className = 'grade ' + sign.cls;
+
+    let birthLine = '';
+    if (birthStr) {
+      const bd = new Date(birthStr + 'T00:00:00');
+      const bIdx = dayGanZhiIndex(bd.getFullYear(), bd.getMonth()+1, bd.getDate());
+      const bGz = GAN[bIdx % 10] + ZHI[bIdx % 12];
+      birthLine = ` · 出生日干支约 ${bGz}`;
+    }
+
+    document.getElementById('tradSummary').textContent =
+      `求测人「${name}」${birthLine} · 当前起卦得「${hexName}」。${sign.meaning}`;
+
+    document.getElementById('guaLines').innerHTML = renderGuaLines(lines.slice().reverse());
+    document.getElementById('guaName').textContent = `${upperIdx >= 0 ? BAGUA[upperIdx].name : ''}上${lowerIdx >= 0 ? BAGUA[lowerIdx].name : ''}下 · ${hexName}`;
+    document.getElementById('guaSub').textContent = `上卦 ${BAGUA[upperIdx].symbol} ${BAGUA[upperIdx].name} · 下卦 ${BAGUA[lowerIdx].symbol} ${BAGUA[lowerIdx].name}`;
+    document.getElementById('guaPoem').textContent = `签诗：${sign.poem}`;
+
+    const levels = [
+      { k: '当下', v: sign.level, d: sign.meaning },
+      { k: '未来 7 天', v: luckRoll > 0.6 ? '渐入佳境' : luckRoll > 0.4 ? '平稳有波' : '宜守不宜攻', d: '短期看节奏，避免情绪化决策。' },
+      { k: '未来 30 天', v: luckRoll > 0.65 ? '中吉向上' : luckRoll > 0.42 ? '先平后升' : '先抑后扬', d: '中期关键在于处理积压事项与调整状态。' }
+    ];
+    document.getElementById('tradForecast').innerHTML = levels.map(x => `
+      <div class="fc">
+        <div class="k">${x.k}</div>
+        <div class="v">${x.v}</div>
+        <div class="d">${x.d}</div>
+      </div>
+    `).join('');
+
+    const tipMap = {
+      'good': '传统解曰：顺势而为，主动但不冒进，近期可把握一个明确机会。',
+      'mid': '传统解曰：平稳中带小波折，先稳基本盘，再图后续变化。',
+      'bad': '传统解曰：暂缓扩张，先止损、复盘与休整，等待下一轮节奏。'
+    };
+    document.getElementById('tradTips').textContent = tipMap[sign.cls] || tipMap.mid;
+  }
+
+  document.getElementById('tradBtn').onclick = runTraditional;
+  document.getElementById('tradAgain').onclick = runTraditional;
+
+  // 默认先各跑一次，让页面不是空的
+  window.addEventListener('load', () => {
+    runCyber();
+    runTraditional();
+  });
+</script>
+</body>
+</html>

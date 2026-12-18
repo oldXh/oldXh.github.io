@@ -148,7 +148,6 @@
   .corner.bl { bottom: 24px; left: 24px; border-right: 0; border-top: 0; }
   .corner.br { bottom: 24px; right: 24px; border-left: 0; border-top: 0; }
 
-  /* 顶部导航 */
   .topbar {
     position: absolute; left: 0; top: clamp(20px, 8vh, 60px);
     width: 100%; height: 42px;
@@ -206,7 +205,6 @@
     background: rgba(96,165,250,0.15); transform: none;
   }
 
-  /* 中央时间 */
   .at {
     position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -50%);
@@ -253,7 +251,6 @@
   }
   .subtitle-date span { color: var(--accent); font-size: 14px; opacity: 0.8; }
 
-  /* 底部 */
   .bottom-hud {
     position: absolute; bottom: 32px; left: 40px; right: 40px;
     display: flex; justify-content: space-between; align-items: flex-end;
@@ -329,13 +326,14 @@
       <div id="planetContainer"></div>
     </div>
 
-    <!-- 顶部导航：公告 / 玄学 / 工具 -->
+    <!-- 顶部导航 -->
     <div class="topbar">
       <a href="aboutus.html">公告📢</a>
       <div class="dropdown">
         <span>玄学 ▾</span>
         <ul class="dropdown-menu">
           <li><a href="almanac.html">黄历📜</a></li>
+          <li><a href="fortune.html">算命🔮</a></li>
         </ul>
       </div>
       <div class="dropdown">

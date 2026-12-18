@@ -12,12 +12,8 @@
     --bg: #050508;
     --accent: #60a5fa;
     --accent-deep: #2563eb;
-    --gold: #f2ead8;
-    --gold-dim: #cdbf9e;
-    --gold-faint: rgba(205,191,158,.42);
     --text: #eef1f6;
     --muted: #8a8a96;
-    --line: rgba(96, 165, 250, 0.22);
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
 
@@ -29,7 +25,6 @@
     user-select: none; touch-action: none;
   }
 
-  /* ===== 全屏自适应舞台 ===== */
   .stage {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
@@ -37,14 +32,12 @@
     overflow: hidden; color: var(--text);
   }
 
-  /* ===== 星空 Canvas ===== */
   #starfield {
     position: absolute; top: 0; left: 0;
     width: 100%; height: 100%;
     z-index: 0; pointer-events: none;
   }
 
-  /* ===== 太阳系 ===== */
   .solar-system {
     position: absolute; top: 50%; left: 50%;
     width: 0; height: 0; z-index: 1;
@@ -136,7 +129,6 @@
   }
   @keyframes spinMoon { from { transform: translate(-50%, -50%) rotateZ(0deg); } to { transform: translate(-50%, -50%) rotateZ(360deg); } }
 
-  /* ===== COD 风格 HUD 边框与网格 ===== */
   .hud-grid {
     position: absolute; inset: 0; pointer-events: none; z-index: 5;
     background-image:
@@ -156,7 +148,7 @@
   .corner.bl { bottom: 24px; left: 24px; border-right: 0; border-top: 0; }
   .corner.br { bottom: 24px; right: 24px; border-left: 0; border-top: 0; }
 
-  /* ===== 顶部导航栏 ===== */
+  /* 顶部导航 */
   .topbar {
     position: absolute; left: 0; top: clamp(20px, 8vh, 60px);
     width: 100%; height: 42px;
@@ -214,7 +206,7 @@
     background: rgba(96,165,250,0.15); transform: none;
   }
 
-  /* ===== 主显示区 (时间/日期) ===== */
+  /* 中央时间 */
   .at {
     position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -50%);
@@ -259,98 +251,9 @@
     text-shadow: 0 0 10px rgba(0,0,0,0.8);
     display: flex; align-items: center; gap: 16px;
   }
-  .subtitle-date span {
-    color: var(--accent); font-size: 14px; opacity: 0.8;
-  }
+  .subtitle-date span { color: var(--accent); font-size: 14px; opacity: 0.8; }
 
-  /* ===== 黄历卡片 ===== */
-  .almanac-card {
-    position: absolute;
-    left: clamp(20px, 4vw, 58px);
-    top: 50%;
-    transform: translateY(-50%);
-    width: clamp(250px, 23vw, 310px);
-    z-index: 20;
-    background: linear-gradient(180deg, rgba(16,18,26,.86), rgba(8,9,14,.9));
-    border: 1px solid rgba(242,234,216,.18);
-    border-radius: 16px;
-    padding: 18px 18px 16px;
-    box-shadow: 0 18px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04);
-    backdrop-filter: blur(10px);
-    transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
-  }
-
-  .almanac-card.flash {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(96,165,250,.25), 0 18px 60px rgba(37,99,235,.35);
-    transform: translateY(-50%) scale(1.02);
-  }
-
-  .al-top {
-    display: flex; justify-content: space-between; align-items: center;
-    padding-bottom: 10px; margin-bottom: 12px;
-    border-bottom: 1px solid rgba(242,234,216,.12);
-  }
-  .al-kicker {
-    font-size: 10px; letter-spacing: .28em; color: var(--accent);
-  }
-  .al-lunar {
-    font-size: 11px; color: var(--gold-dim); letter-spacing: .06em;
-  }
-
-  .al-gz {
-    font-family: "ZCOOL KuaiLe", "Songti SC", serif;
-    font-size: 21px; color: var(--gold); letter-spacing: .06em;
-    line-height: 1.3;
-    text-shadow: 0 0 18px rgba(242,234,216,.16);
-  }
-  .al-sub {
-    margin-top: 6px; font-size: 11px; color: var(--gold-faint);
-    display: flex; flex-wrap: wrap; gap: 8px;
-  }
-  .al-sub span {
-    background: rgba(255,255,255,.04);
-    border: 1px solid rgba(242,234,216,.1);
-    padding: 2px 8px; border-radius: 999px;
-  }
-
-  .al-section {
-    margin-top: 12px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .al-row {
-    display: flex; align-items: flex-start; gap: 10px;
-    font-size: 12px; line-height: 1.65;
-  }
-  .al-tag {
-    flex: 0 0 26px; height: 22px; line-height: 22px;
-    text-align: center; border-radius: 6px;
-    font-size: 11px; font-weight: 700;
-    margin-top: 1px;
-  }
-  .al-tag.yi {
-    background: rgba(52,199,89,.16); color: #7ee2a8;
-    border: 1px solid rgba(52,199,89,.35);
-  }
-  .al-tag.ji {
-    background: rgba(239,68,68,.15); color: #fca5a5;
-    border: 1px solid rgba(239,68,68,.32);
-  }
-  .al-text {
-    color: var(--gold-dim);
-    flex: 1;
-  }
-
-  .al-foot {
-    margin-top: 13px; padding-top: 10px;
-    border-top: 1px dashed rgba(242,234,216,.14);
-    font-size: 11px; color: var(--gold-faint);
-    display: flex; justify-content: space-between; gap: 8px;
-    line-height: 1.6;
-  }
-  .al-foot b { color: var(--gold-dim); font-weight: 600; }
-
-  /* ===== 底部状态与音乐按钮 ===== */
+  /* 底部 */
   .bottom-hud {
     position: absolute; bottom: 32px; left: 40px; right: 40px;
     display: flex; justify-content: space-between; align-items: flex-end;
@@ -364,9 +267,7 @@
     background: #34c759; box-shadow: 0 0 10px #34c759;
   }
 
-  .bottom-right-group {
-    display: flex; align-items: center; gap: 20px;
-  }
+  .bottom-right-group { display: flex; align-items: center; gap: 20px; }
 
   .zoom-tip { display: flex; align-items: center; gap: 8px; }
   .zoom-tip b {
@@ -400,14 +301,6 @@
     box-shadow: 0 0 15px rgba(52,199,89,0.2);
   }
 
-  /* ===== 响应式调整 ===== */
-  @media (max-width: 1100px) {
-    .almanac-card {
-      left: 20px;
-      width: 245px;
-    }
-  }
-
   @media (max-width: 900px) {
     .title-time { font-size: 60px; }
     .subtitle-date { font-size: 14px; flex-direction: column; gap: 6px; }
@@ -418,47 +311,33 @@
     .corner { display: none; }
     .hud-label-top::before, .hud-label-top::after { display: none; }
     .live-dot { width: 8px; height: 8px; margin-right: 10px; margin-top: 10px; }
-
-    .almanac-card {
-      left: 16px;
-      right: 16px;
-      top: auto;
-      bottom: 96px;
-      width: auto;
-      transform: none;
-      padding: 14px 14px 12px;
-    }
-    .almanac-card.flash {
-      transform: scale(1.01);
-    }
-    .al-gz { font-size: 18px; }
-    .al-section { margin-top: 9px; gap: 6px; }
-    .al-row { font-size: 11.5px; }
   }
 </style>
 </head>
 <body>
   <div class="stage" id="stage">
-    <!-- 星空背景 -->
     <canvas id="starfield"></canvas>
 
-    <!-- COD 战术网格与边框 -->
     <div class="hud-grid"></div>
     <span class="corner tl"></span>
     <span class="corner tr"></span>
     <span class="corner bl"></span>
     <span class="corner br"></span>
 
-    <!-- 太阳系 -->
     <div class="solar-system" id="solarSystem">
       <div class="sun"></div>
       <div id="planetContainer"></div>
     </div>
 
-    <!-- 顶部导航：重新分栏 -->
+    <!-- 顶部导航：公告 / 玄学 / 工具 -->
     <div class="topbar">
       <a href="aboutus.html">公告📢</a>
-      <a href="#almanac" id="navAlmanac">黄历📜</a>
+      <div class="dropdown">
+        <span>玄学 ▾</span>
+        <ul class="dropdown-menu">
+          <li><a href="almanac.html">黄历📜</a></li>
+        </ul>
+      </div>
       <div class="dropdown">
         <span>工具 ▾</span>
         <ul class="dropdown-menu">
@@ -468,33 +347,6 @@
       </div>
     </div>
 
-    <!-- 左侧黄历卡片 -->
-    <div class="almanac-card" id="almanac">
-      <div class="al-top">
-        <span class="al-kicker">TODAY · 黄历</span>
-        <span class="al-lunar" id="al-lunar">加载中...</span>
-      </div>
-      <div class="al-gz" id="al-gz">--年 --月 --日</div>
-      <div class="al-sub" id="al-sub"></div>
-
-      <div class="al-section">
-        <div class="al-row">
-          <span class="al-tag yi">宜</span>
-          <span class="al-text" id="al-yi">--</span>
-        </div>
-        <div class="al-row">
-          <span class="al-tag ji">忌</span>
-          <span class="al-text" id="al-ji">--</span>
-        </div>
-      </div>
-
-      <div class="al-foot">
-        <span id="al-chong">冲煞：--</span>
-        <span id="al-wuxing">五行：--</span>
-      </div>
-    </div>
-
-    <!-- 中央 HUD -->
     <div class="at">
       <div class="hud-label-top">SYSTEM TIME</div>
       <div class="title-time" id="time-display">
@@ -506,10 +358,8 @@
       </div>
     </div>
 
-    <!-- 底部 HUD -->
     <div class="bottom-hud">
       <div class="sys-status">SYSTEM READY · SECTOR 07</div>
-
       <div class="bottom-right-group">
         <button class="music-btn" id="music-toggle">
           <span id="music-icon">🔇</span> <span id="music-text">BGM OFF</span>
@@ -520,7 +370,6 @@
   </div>
 
 <script>
-  // ================= 背景音乐逻辑 =================
   const bgm = new Audio('Nevada(Slowed+Reverb)(1).mp3');
   bgm.loop = true;
   bgm.volume = 0.4;
@@ -545,7 +394,6 @@
     isPlaying = !isPlaying;
   });
 
-  // ================= 星空背景 =================
   const canvas = document.getElementById('starfield');
   const ctx = canvas.getContext('2d');
   let width, height, stars = [], mouseX = 0, mouseY = 0;
@@ -597,7 +445,6 @@
     requestAnimationFrame(drawStars);
   }
 
-  // ================= 太阳系 =================
   const planetData = [
     { id: 'mercury', rx: 160, speed: 0.015 },
     { id: 'venus', rx: 240, speed: 0.01 },
@@ -669,155 +516,6 @@
     requestAnimationFrame(animate);
   }
 
-  // ================= 黄历算法 =================
-  const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
-  const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
-  const ZODIAC = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
-  const JIANCHU = ['建','除','满','平','定','执','破','危','成','收','开','闭'];
-
-  const YI_JI_MAP = {
-    '建': { yi: '出行、上任、会友、上书、见工', ji: '动土、开仓、嫁娶、纳采' },
-    '除': { yi: '除服、疗病、出行、拆卸、入宅', ji: '求官、上任、开张、搬家、探病' },
-    '满': { yi: '祈福、祭祀、结亲、开市、交易', ji: '服药、求医、栽种、动土、迁移' },
-    '平': { yi: '修饰垣墙、平治道涂、祭祀', ji: '祈福、求嗣、进表、赴任' },
-    '定': { yi: '祭祀、祈福、嫁娶、造屋、装修', ji: '诉讼、出行、交涉' },
-    '执': { yi: '祈福、祭祀、求子、结婚、立约', ji: '搬家、远行' },
-    '破': { yi: '破屋、坏垣、求医、治病', ji: '嫁娶、开市、动土、签约' },
-    '危': { yi: '祭祀、祈福、安床、拆卸', ji: '登山、乘船、出行、嫁娶' },
-    '成': { yi: '结婚、开市、修造、动土、安床', ji: '诉讼、出行、交涉' },
-    '收': { yi: '祭祀、求财、签约、嫁娶、订盟', ji: '开市、安床、安葬、入宅' },
-    '开': { yi: '疗病、结婚、交易、入仓、求职', ji: '安葬、动土、针灸' },
-    '闭': { yi: '祭祀、交易、收财、安葬', ji: '宴会、安床、出行、嫁娶' }
-  };
-
-  const GAN_WUXING = ['木','木','火','火','土','土','金','金','水','水'];
-  const WUXING_COLOR = {
-    '木': { color: '青色 / 绿色', num: '3、8' },
-    '火': { color: '红色 / 紫色', num: '2、7' },
-    '土': { color: '黄色 / 棕色', num: '5、0' },
-    '金': { color: '白色 / 金色', num: '4、9' },
-    '水': { color: '黑色 / 蓝色', num: '1、6' }
-  };
-
-  function getShanghaiDateParts(date = new Date()) {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).formatToParts(date);
-    const obj = {};
-    parts.forEach(p => obj[p.type] = p.value);
-    return { y: parseInt(obj.year, 10), m: parseInt(obj.month, 10), d: parseInt(obj.day, 10) };
-  }
-
-  function getGanZhiIndex(year) {
-    return ((year - 4) % 60 + 60) % 60;
-  }
-
-  function getDayGanZhiIndex(y, m, d) {
-    const jdn = Math.floor(Date.UTC(y, m - 1, d) / 86400000) + 2440588;
-    return ((jdn - 2451551) % 60 + 60) % 60;
-  }
-
-  // 近似节气月支（用于建除/月干支）
-  function getMonthZhiIndex(m, d) {
-    const md = m * 100 + d;
-    if (md >= 204 && md < 305) return 2;  // 寅
-    if (md >= 305 && md < 405) return 3;  // 卯
-    if (md >= 405 && md < 505) return 4;  // 辰
-    if (md >= 505 && md < 605) return 5;  // 巳
-    if (md >= 605 && md < 707) return 6;  // 午
-    if (md >= 707 && md < 807) return 7;  // 未
-    if (md >= 807 && md < 907) return 8;  // 申
-    if (md >= 907 && md < 1008) return 9; // 酉
-    if (md >= 1008 && md < 1107) return 10; // 戌
-    if (md >= 1107 && md < 1207) return 11; // 亥
-    if (md >= 1207 || md < 105) return 0; // 子
-    return 1; // 丑
-  }
-
-  function updateAlmanac() {
-    const now = new Date();
-    const { y, m, d } = getShanghaiDateParts(now);
-
-    // 农历
-    let lunarShort = '';
-    try {
-      const lunar = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
-        timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric'
-      }).format(now);
-      const match = lunar.match(/(.*?年)(.*)/);
-      lunarShort = match && match[2] ? `农历 ${match[2]}` : lunar;
-    } catch (e) {
-      lunarShort = '农历获取失败';
-    }
-
-    // 年干支（以立春近似或公历年份；这里用常规流年干支）
-    const yearGzIdx = getGanZhiIndex(y);
-    const yearGanIdx = yearGzIdx % 10;
-    const yearZhiIdx = yearGzIdx % 12;
-    const yearGz = GAN[yearGanIdx] + ZHI[yearZhiIdx];
-
-    // 日干支
-    const dayGzIdx = getDayGanZhiIndex(y, m, d);
-    const dayGanIdx = dayGzIdx % 10;
-    const dayZhiIdx = dayGzIdx % 12;
-    const dayGz = GAN[dayGanIdx] + ZHI[dayZhiIdx];
-
-    // 月支 + 月干
-    const monthZhiIdx = getMonthZhiIndex(m, d);
-    const monthOffset = (monthZhiIdx - 2 + 12) % 12; // 寅月为 0
-    const monthGanIdx = ((yearGanIdx % 5) * 2 + 2 + monthOffset) % 10;
-    const monthGz = GAN[monthGanIdx] + ZHI[monthZhiIdx];
-
-    // 生肖
-    const zodiac = ZODIAC[yearZhiIdx];
-
-    // 建除十二神
-    const jcIdx = ((dayZhiIdx - monthZhiIdx) % 12 + 12) % 12;
-    const jc = JIANCHU[jcIdx];
-    const yiji = YI_JI_MAP[jc];
-
-    // 冲煞
-    const clashZhi = (dayZhiIdx + 6) % 12;
-    const clashZodiac = ZODIAC[clashZhi];
-    const clashGz = GAN[(dayGanIdx + 6) % 10] + ZHI[clashZhi];
-    let shaDir = '南';
-    if ([8, 0, 4].includes(dayZhiIdx)) shaDir = '南';
-    else if ([2, 6, 10].includes(dayZhiIdx)) shaDir = '北';
-    else if ([5, 9, 1].includes(dayZhiIdx)) shaDir = '东';
-    else shaDir = '西';
-
-    // 五行
-    const wx = GAN_WUXING[dayGanIdx];
-    const wxInfo = WUXING_COLOR[wx];
-
-    // 更新 DOM
-    document.getElementById('al-lunar').textContent = lunarShort;
-    document.getElementById('al-gz').textContent = `${yearGz}年 · ${monthGz}月 · ${dayGz}日`;
-
-    const subEl = document.getElementById('al-sub');
-    subEl.innerHTML = `
-      <span>生肖${zodiac}</span>
-      <span>${jc}日</span>
-      <span>${wx}日</span>
-    `;
-
-    document.getElementById('al-yi').textContent = yiji.yi;
-    document.getElementById('al-ji').textContent = yiji.ji;
-    document.getElementById('al-chong').innerHTML = `冲煞：<b>冲${clashZodiac}(${clashGz}) 煞${shaDir}</b>`;
-    document.getElementById('al-wuxing').innerHTML = `五行：<b>${wx}</b> · 吉色 ${wxInfo.color}`;
-  }
-
-  // 黄历导航点击高亮
-  document.getElementById('navAlmanac').addEventListener('click', (e) => {
-    e.preventDefault();
-    const card = document.getElementById('almanac');
-    card.classList.remove('flash');
-    void card.offsetWidth;
-    card.classList.add('flash');
-    setTimeout(() => card.classList.remove('flash'), 1200);
-  });
-
-  // ================= 时间与日期 =================
   function updateTime() {
     const now = new Date();
 
@@ -846,10 +544,8 @@
     resizeCanvas();
     drawStars();
     requestAnimationFrame(animate);
-    updateTime();
-    updateAlmanac();
     setInterval(updateTime, 1000);
-    setInterval(updateAlmanac, 60000);
+    updateTime();
   });
 
   window.addEventListener('resize', resizeCanvas);

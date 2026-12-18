@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今日黄历</title>
+<style>
+  :root {
+    --bg: #050508;
+    --card: rgba(16,18,26,.86);
+    --accent: #60a5fa;
+    --gold: #f2ead8;
+    --gold-dim: #cdbf9e;
+    --gold-faint: rgba(205,191,158,.42);
+    --line: rgba(242,234,216,.12);
+    --green: #7ee2a8;
+    --red: #fca5a5;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --serif: "Songti SC", "STSong", "SimSun", "宋体", serif;
+    --display: "ZCOOL KuaiLe", "站酷快乐体", "Hiragino Sans GB", "PingFang SC", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 100%; min-height: 100%; background: var(--bg); }
+
+  body {
+    color: var(--gold);
+    font-family: var(--mono);
+    padding: 84px 20px 60px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background: radial-gradient(circle at 50% 40%, #14161f, #050508 75%);
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(96,165,250,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96,165,250,.03) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 75%);
+    mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 75%);
+  }
+
+  /* 顶部导航 */
+  .topbar {
+    position: fixed; top: 0; left: 0; width: 100%; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; z-index: 100;
+    background: linear-gradient(180deg, rgba(10,10,14,.94), rgba(10,10,14,.6));
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12px; letter-spacing: .26em; color: var(--gold-faint);
+  }
+  .brand .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 10px var(--accent);
+  }
+  .topbar a.back {
+    color: var(--gold-dim); text-decoration: none;
+    font-size: 13px; letter-spacing: .14em;
+    padding: 7px 14px; border: 1px solid rgba(242,234,216,.22);
+    border-radius: 999px; transition: all .25s;
+  }
+  .topbar a.back:hover {
+    background: var(--gold-dim); color: #08090c; border-color: var(--gold-dim);
+  }
+
+  .wrap { width: 100%; max-width: 1080px; }
+
+  /* 头部 */
+  .hero {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap; margin-bottom: 22px;
+  }
+  .hero-left .kicker {
+    font-size: 11px; letter-spacing: .34em; color: var(--accent); margin-bottom: 8px;
+  }
+  .hero-left h1 {
+    font-family: var(--display); font-weight: normal;
+    font-size: clamp(28px, 4vw, 40px);
+    color: var(--gold); letter-spacing: .06em;
+    text-shadow: 0 0 28px rgba(242,234,216,.16);
+  }
+  .hero-left .sub {
+    margin-top: 8px; font-size: 13px; color: var(--gold-dim); letter-spacing: .08em;
+  }
+
+  .date-nav { display: flex; align-items: center; gap: 10px; }
+  .date-nav button {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(242,234,216,.2);
+    color: var(--gold-dim);
+    font-family: var(--mono); font-size: 13px;
+    padding: 9px 16px; border-radius: 999px;
+    cursor: pointer; transition: all .22s;
+    letter-spacing: .08em;
+  }
+  .date-nav button:hover {
+    border-color: var(--accent); color: #fff;
+    background: rgba(96,165,250,.12);
+  }
+  .date-nav button.today-btn {
+    color: var(--accent); border-color: rgba(96,165,250,.45);
+  }
+
+  /* 卡片网格 */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.03);
+    position: relative;
+    overflow: hidden;
+  }
+  .card.wide { grid-column: 1 / -1; }
+
+  .card-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; letter-spacing: .28em; color: var(--gold-faint);
+    margin-bottom: 14px;
+  }
+  .card-title::before {
+    content: ''; width: 14px; height: 1px; background: var(--accent);
+  }
+
+  /* 干支卡 */
+  .gz-big {
+    font-family: var(--display);
+    font-size: clamp(24px, 3vw, 34px);
+    color: var(--gold);
+    letter-spacing: .08em;
+    line-height: 1.4;
+  }
+  .gz-big em {
+    font-style: normal; color: var(--accent);
+  }
+  .chips {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+  }
+  .chip {
+    font-size: 12px; color: var(--gold-dim);
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(242,234,216,.12);
+    padding: 4px 11px; border-radius: 999px;
+    letter-spacing: .06em;
+  }
+  .chip b { color: var(--gold); font-weight: 600; }
+
+  /* 宜忌 */
+  .yiji-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .yiji-row:last-child { margin-bottom: 0; }
+  .yiji-tag {
+    flex: 0 0 34px; height: 26px; line-height: 26px;
+    text-align: center; border-radius: 7px;
+    font-size: 13px; font-weight: 700;
+  }
+  .yiji-tag.yi {
+    color: var(--green);
+    background: rgba(52,199,89,.14);
+    border: 1px solid rgba(52,199,89,.35);
+  }
+  .yiji-tag.ji {
+    color: var(--red);
+    background: rgba(239,68,68,.14);
+    border: 1px solid rgba(239,68,68,.35);
+  }
+  .yiji-text {
+    font-size: 13.5px; line-height: 1.8; color: var(--gold-dim);
+  }
+
+  /* 信息列表 */
+  .info-list { display: flex; flex-direction: column; gap: 10px; }
+  .info-row {
+    display: flex; justify-content: space-between; gap: 12px;
+    font-size: 13px; color: var(--gold-dim);
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(242,234,216,.1);
+  }
+  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .info-row b { color: var(--gold); font-weight: 600; text-align: right; }
+
+  /* 吉神方位 */
+  .gods {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .god {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(242,234,216,.1);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .god .k { font-size: 11px; color: var(--gold-faint); letter-spacing: .12em; }
+  .god .v {
+    margin-top: 6px; font-family: var(--display);
+    font-size: 18px; color: var(--gold);
+  }
+
+  /* 时辰 */
+  .shichen-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  }
+  .sc {
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(242,234,216,.1);
+    border-radius: 10px;
+    padding: 9px 4px;
+    text-align: center;
+    display: flex; flex-direction: column; gap: 3px;
+    transition: all .2s;
+  }
+  .sc .name { font-size: 12px; color: var(--gold); letter-spacing: .06em; }
+  .sc .range { font-size: 9.5px; color: var(--gold-faint); }
+  .sc .tag {
+    font-size: 10px; padding: 1px 0; border-radius: 999px;
+    margin-top: 2px;
+  }
+  .sc .tag.吉 { color: var(--green); background: rgba(52,199,89,.14); }
+  .sc .tag.凶 { color: var(--red); background: rgba(239,68,68,.14); }
+  .sc .tag.平 { color: var(--gold-dim); background: rgba(242,234,216,.08); }
+  .sc.now {
+    border-color: var(--accent);
+    background: rgba(96,165,250,.1);
+    box-shadow: 0 0 18px rgba(96,165,250,.18);
+  }
+
+  .note {
+    margin-top: 18px; font-size: 12px; color: var(--gold-faint);
+    line-height: 1.8; text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .shichen-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 520px) {
+    body { padding: 72px 14px 44px; }
+    .shichen-grid { grid-template-columns: repeat(3, 1fr); }
+    .gods { grid-template-columns: repeat(3, 1fr); }
+    .brand { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>CHINESE ALMANAC</div>
+  <a class="back" href="index.html">← 返回首页</a>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="kicker">TODAY · 黄历</div>
+      <h1 id="solarDate">--</h1>
+      <div class="sub" id="lunarDate">--</div>
+    </div>
+    <div class="date-nav">
+      <button id="prevDay">← 前一天</button>
+      <button id="todayBtn" class="today-btn">今天</button>
+      <button id="nextDay">后一天 →</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 干支 -->
+    <div class="card">
+      <div class="card-title">天干地支</div>
+      <div class="gz-big" id="gzBig">--</div>
+      <div class="chips" id="gzChips"></div>
+    </div>
+
+    <!-- 宜忌 -->
+    <div class="card">
+      <div class="card-title">今日宜忌</div>
+      <div class="yiji-row">
+        <div class="yiji-tag yi">宜</div>
+        <div class="yiji-text" id="yiText">--</div>
+      </div>
+      <div class="yiji-row">
+        <div class="yiji-tag ji">忌</div>
+        <div class="yiji-text" id="jiText">--</div>
+      </div>
+    </div>
+
+    <!-- 冲煞五行 -->
+    <div class="card">
+      <div class="card-title">冲煞 · 五行</div>
+      <div class="info-list">
+        <div class="info-row"><span>冲煞</span><b id="clashText">--</b></div>
+        <div class="info-row"><span>煞方</span><b id="shaText">--</b></div>
+        <div class="info-row"><span>日五行</span><b id="wuxingText">--</b></div>
+        <div class="info-row"><span>吉色</span><b id="colorText">--</b></div>
+        <div class="info-row"><span>吉数</span><b id="numText">--</b></div>
+      </div>
+    </div>
+
+    <!-- 吉神方位 -->
+    <div class="card">
+      <div class="card-title">吉神方位</div>
+      <div class="gods">
+        <div class="god"><div class="k">喜神</div><div class="v" id="xiShen">--</div></div>
+        <div class="god"><div class="k">财神</div><div class="v" id="caiShen">--</div></div>
+        <div class="god"><div class="k">福神</div><div class="v" id="fuShen">--</div></div>
+      </div>
+    </div>
+
+    <!-- 十二时辰 -->
+    <div class="card wide">
+      <div class="card-title">十二时辰吉凶</div>
+      <div class="shichen-grid" id="shichenGrid"></div>
+    </div>
+  </div>
+
+  <div class="note">
+    黄历内容按常见民俗规则推算，仅供参考，请勿过度迷信。
+  </div>
+</div>
+
+<script>
+  const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  const ZODIAC = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  const JIANCHU = ['建','除','满','平','定','执','破','危','成','收','开','闭'];
+  const NAYIN = [
+    '海中金','炉中火','大林木','路旁土','剑锋金',
+    '山头火','涧下水','城头土','白蜡金','杨柳木',
+    '泉中水','屋上土','霹雳火','松柏木','长流水',
+    '沙中金','山下火','平地木','壁上土','金箔金',
+    '覆灯火','天河水','大驿土','钗钏金','桑柘木',
+    '大溪水','沙中土','天上火','石榴木','大海水'
+  ];
+
+  const YI_JI_MAP = {
+    '建': { yi: '出行、上任、会友、上书、见工', ji: '动土、开仓、嫁娶、纳采' },
+    '除': { yi: '除服、疗病、出行、拆卸、入宅', ji: '求官、上任、开张、搬家、探病' },
+    '满': { yi: '祈福、祭祀、结亲、开市、交易', ji: '服药、求医、栽种、动土、迁移' },
+    '平': { yi: '修饰垣墙、平治道涂、祭祀', ji: '祈福、求嗣、进表、赴任' },
+    '定': { yi: '祭祀、祈福、嫁娶、造屋、装修', ji: '诉讼、出行、交涉' },
+    '执': { yi: '祈福、祭祀、求子、结婚、立约', ji: '搬家、远行' },
+    '破': { yi: '破屋、坏垣、求医、治病', ji: '嫁娶、开市、动土、签约' },
+    '危': { yi: '祭祀、祈福、安床、拆卸', ji: '登山、乘船、出行、嫁娶' },
+    '成': { yi: '结婚、开市、修造、动土、安床', ji: '诉讼、出行、交涉' },
+    '收': { yi: '祭祀、求财、签约、嫁娶、订盟', ji: '开市、安床、安葬、入宅' },
+    '开': { yi: '疗病、结婚、交易、入仓、求职', ji: '安葬、动土、针灸' },
+    '闭': { yi: '祭祀、交易、收财、安葬', ji: '宴会、安床、出行、嫁娶' }
+  };
+
+  const GAN_WUXING = ['木','木','火','火','土','土','金','金','水','水'];
+  const WUXING_INFO = {
+    '木': { color: '青色 / 绿色', num: '3、8' },
+    '火': { color: '红色 / 紫色', num: '2、7' },
+    '土': { color: '黄色 / 棕色', num: '5、0' },
+    '金': { color: '白色 / 金色', num: '4、9' },
+    '水': { color: '黑色 / 蓝色', num: '1、6' }
+  };
+
+  const XI_SHEN = ['东北','西北','西南','正南','东南','东北','西北','西南','正南','东南'];
+  const CAI_SHEN = ['东北','东北','西南','西南','正北','正北','正东','正东','正南','正南'];
+  const FU_SHEN = ['东南','东南','正东','正东','正北','正南','西南','西南','西北','正西'];
+
+  const SHICHEN_NAMES = ['子时','丑时','寅时','卯时','辰时','巳时','午时','未时','申时','酉时','戌时','亥时'];
+  const SHICHEN_RANGES = [
+    '23:00-01:00','01:00-03:00','03:00-05:00','05:00-07:00',
+    '07:00-09:00','09:00-11:00','11:00-13:00','13:00-15:00',
+    '15:00-17:00','17:00-19:00','19:00-21:00','21:00-23:00'
+  ];
+
+  const LIU_HE = [1,0,11,10,9,8,7,6,5,4,3,2]; // 六合：子丑、寅亥、卯戌、辰酉、巳申、午未
+  const LIU_CHONG = [6,7,8,9,10,11,0,1,2,3,4,5]; // 六冲：子午、丑未、寅申、卯酉、辰戌、巳亥
+
+  function getShanghaiParts(date) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const obj = {};
+    parts.forEach(p => obj[p.type] = p.value);
+    return { y: parseInt(obj.year, 10), m: parseInt(obj.month, 10), d: parseInt(obj.day, 10) };
+  }
+
+  function getShanghaiHour(date) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Shanghai', hour: '2-digit', hour12: false
+    }).formatToParts(date);
+    const h = parts.find(p => p.type === 'hour');
+    return h ? parseInt(h.value, 10) : 0;
+  }
+
+  function ganZhiIndex(year) {
+    return ((year - 4) % 60 + 60) % 60;
+  }
+  function dayGanZhiIndex(y, m, d) {
+    const jdn = Math.floor(Date.UTC(y, m - 1, d) / 86400000) + 2440588;
+    return ((jdn - 2451551) % 60 + 60) % 60;
+  }
+  function monthZhiIndex(m, d) {
+    const md = m * 100 + d;
+    if (md >= 204 && md < 305) return 2;
+    if (md >= 305 && md < 405) return 3;
+    if (md >= 405 && md < 505) return 4;
+    if (md >= 505 && md < 605) return 5;
+    if (md >= 605 && md < 707) return 6;
+    if (md >= 707 && md < 807) return 7;
+    if (md >= 807 && md < 907) return 8;
+    if (md >= 907 && md < 1008) return 9;
+    if (md >= 1008 && md < 1107) return 10;
+    if (md >= 1107 && md < 1207) return 11;
+    if (md >= 1207 || md < 105) return 0;
+    return 1;
+  }
+
+  let dayOffset = 0;
+
+  function renderAlmanac() {
+    const now = new Date();
+    const target = new Date(now.getTime() + dayOffset * 86400000);
+    const { y, m, d } = getShanghaiParts(target);
+
+    const weekMap = ['周日','周一','周二','周三','周四','周五','周六'];
+    const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+
+    // 农历
+    let lunarStr = '';
+    try {
+      lunarStr = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric'
+      }).format(target);
+      lunarStr = lunarStr.replace(/^.*?年/, '农历 ');
+    } catch (e) {
+      lunarStr = '农历获取失败';
+    }
+
+    const yearIdx = ganZhiIndex(y);
+    const yearGan = yearIdx % 10;
+    const yearZhi = yearIdx % 12;
+    const yearGz = GAN[yearGan] + ZHI[yearZhi];
+    const zodiac = ZODIAC[yearZhi];
+
+    const dayIdx = dayGanZhiIndex(y, m, d);
+    const dayGan = dayIdx % 10;
+    const dayZhi = dayIdx % 12;
+    const dayGz = GAN[dayGan] + ZHI[dayZhi];
+
+    const mZhi = monthZhiIndex(m, d);
+    const monthOffset = (mZhi - 2 + 12) % 12;
+    const monthGan = ((yearGan % 5) * 2 + 2 + monthOffset) % 10;
+    const monthGz = GAN[monthGan] + ZHI[mZhi];
+
+    const jcIdx = ((dayZhi - mZhi) % 12 + 12) % 12;
+    const jc = JIANCHU[jcIdx];
+    const yiji = YI_JI_MAP[jc];
+
+    const nayin = NAYIN[Math.floor(dayIdx / 2)];
+
+    // 冲煞
+    const clashZhi = (dayZhi + 6) % 12;
+    const clashZodiac = ZODIAC[clashZhi];
+    const clashGz = GAN[(dayGan + 6) % 10] + ZHI[clashZhi];
+    let shaDir = '南';
+    if ([8, 0, 4].includes(dayZhi)) shaDir = '南';
+    else if ([2, 6, 10].includes(dayZhi)) shaDir = '北';
+    else if ([5, 9, 1].includes(dayZhi)) shaDir = '东';
+    else shaDir = '西';
+
+    const wx = GAN_WUXING[dayGan];
+    const wxInfo = WUXING_INFO[wx];
+
+    // 更新头部
+    document.getElementById('solarDate').textContent =
+      `${y}年${m}月${d}日 · ${weekMap[weekday]}${dayOffset === 0 ? ' · 今日' : ''}`;
+    document.getElementById('lunarDate').textContent = lunarStr;
+
+    // 干支卡
+    document.getElementById('gzBig').innerHTML =
+      `${yearGz}年 <em>·</em> ${monthGz}月 <em>·</em> ${dayGz}日`;
+    document.getElementById('gzChips').innerHTML = `
+      <span class="chip">生肖 <b>${zodiac}</b></span>
+      <span class="chip">建除 <b>${jc}日</b></span>
+      <span class="chip">纳音 <b>${nayin}</b></span>
+    `;
+
+    // 宜忌
+    document.getElementById('yiText').textContent = yiji.yi;
+    document.getElementById('jiText').textContent = yiji.ji;
+
+    // 冲煞五行
+    document.getElementById('clashText').textContent = `冲${clashZodiac}（${clashGz}）`;
+    document.getElementById('shaText').textContent = `煞${shaDir}`;
+    document.getElementById('wuxingText').textContent = `${wx}日（${nayin}）`;
+    document.getElementById('colorText').textContent = wxInfo.color;
+    document.getElementById('numText').textContent = wxInfo.num;
+
+    // 吉神方位
+    document.getElementById('xiShen').textContent = XI_SHEN[dayGan];
+    document.getElementById('caiShen').textContent = CAI_SHEN[dayGan];
+    document.getElementById('fuShen').textContent = FU_SHEN[dayGan];
+
+    // 时辰吉凶
+    const nowHour = getShanghaiHour(now);
+    const nowShichen = Math.floor(((nowHour + 1) % 24) / 2);
+    const isToday = dayOffset === 0;
+
+    let html = '';
+    for (let i = 0; i < 12; i++) {
+      let level = '平';
+      if (i === LIU_HE[dayZhi] || i === LIU_CHONG[dayZhi]) {
+        level = i === LIU_CHONG[dayZhi] ? '凶' : '吉';
+      } else {
+        // 三合：申子辰、亥卯未、寅午戌、巳酉丑
+        const triads = [[8,0,4],[11,3,7],[2,6,10],[5,9,1]];
+        for (const t of triads) {
+          if (t.includes(dayZhi) && t.includes(i) && i !== dayZhi) {
+            level = '吉'; break;
+          }
+        }
+      }
+      const isNow = isToday && i === nowShichen;
+      html += `
+        <div class="sc${isNow ? ' now' : ''}">
+          <span class="name">${SHICHEN_NAMES[i]}</span>
+          <span class="range">${SHICHEN_RANGES[i]}</span>
+          <span class="tag ${level}">${level}${isNow ? ' · 当前' : ''}</span>
+        </div>
+      `;
+    }
+    document.getElementById('shichenGrid').innerHTML = html;
+  }
+
+  document.getElementById('prevDay').onclick = () => { dayOffset--; renderAlmanac(); };
+  document.getElementById('nextDay').onclick = () => { dayOffset++; renderAlmanac(); };
+  document.getElementById('todayBtn').onclick = () => { dayOffset = 0; renderAlmanac(); };
+
+  renderAlmanac();
+  setInterval(renderAlmanac, 60000);
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -19,22 +20,18 @@
     --gold-dim: #cdbf9e;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   html, body {
     width: 100%; height: 100%; background: var(--bg);
     overflow: hidden; font-family: var(--mono); color: var(--text);
     user-select: none; touch-action: none;
   }
-
   .stage {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
     background: radial-gradient(circle at 50% 50%, #111116, #050508 80%);
     overflow: hidden; color: var(--text);
   }
-
   #starfield, #threeBodyCanvas {
     position: absolute; top: 0; left: 0;
     width: 100%; height: 100%;
@@ -42,7 +39,6 @@
   }
   #starfield { z-index: 0; }
   #threeBodyCanvas { z-index: 1; }
-
   .hud-grid {
     position: absolute; inset: 0; pointer-events: none; z-index: 5;
     background-image:
@@ -52,7 +48,6 @@
     -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 80%);
     mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 80%);
   }
-
   .corner {
     position: absolute; width: 32px; height: 32px;
     border: 1px solid rgba(96,165,250,.5); z-index: 10; pointer-events: none;
@@ -61,7 +56,6 @@
   .corner.tr { top: 24px; right: 24px; border-left: 0; border-bottom: 0; }
   .corner.bl { bottom: 24px; left: 24px; border-right: 0; border-top: 0; }
   .corner.br { bottom: 24px; right: 24px; border-left: 0; border-top: 0; }
-
   .topbar {
     position: absolute; left: 0; top: clamp(20px, 8vh, 60px);
     width: 100%; height: 42px;
@@ -71,7 +65,6 @@
     display: flex; align-items: center; justify-content: center;
     z-index: 100; backdrop-filter: blur(8px);
   }
-
   .topbar a, .dropdown > span {
     color: #dfe8ff; text-decoration: none;
     font-family: var(--mono);
@@ -80,19 +73,16 @@
     cursor: pointer; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
     position: relative;
   }
-
   .topbar a:hover, .dropdown:hover > span {
     transform: translateY(-3px) scale(1.1);
     color: #fff; text-shadow: 0 0 16px rgba(96,165,250,0.8);
   }
-
   .topbar > a { margin: 0 26px; }
   .dropdown { position: relative; display: inline-block; margin: 0 26px; }
   .dropdown::after {
     content: ''; position: absolute; left: 0; top: 100%;
     width: 100%; height: 15px;
   }
-
   .dropdown-menu {
     position: absolute; top: 100%; left: 50%;
     transform: translateX(-50%) translateY(15px);
@@ -109,7 +99,6 @@
     opacity: 1; visibility: visible;
     transform: translateX(-50%) translateY(0);
   }
-
   .dropdown-menu li a {
     display: block; padding: 12px 24px;
     font-size: 13px; letter-spacing: 0.1em;
@@ -118,14 +107,12 @@
   .dropdown-menu li a:hover {
     background: rgba(96,165,250,0.15); transform: none;
   }
-
   .at {
     position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -50%);
     text-align: center; pointer-events: none; z-index: 10;
     display: flex; flex-direction: column; align-items: center;
   }
-
   .hud-label-top {
     font-size: 11px; letter-spacing: 0.4em; color: var(--accent);
     margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
@@ -135,7 +122,6 @@
     background: linear-gradient(90deg, transparent, var(--accent));
   }
   .hud-label-top::after { background: linear-gradient(90deg, var(--accent), transparent); }
-
   .title-time {
     font-family: var(--mono);
     font-size: 120px; font-weight: 700; line-height: 1;
@@ -145,7 +131,6 @@
     font-variant-numeric: tabular-nums;
     display: flex; align-items: center; justify-content: center;
   }
-
   .live-dot {
     display: inline-block; width: 12px; height: 12px;
     background: #f87171; border-radius: 50%;
@@ -154,7 +139,6 @@
     animation: pulse 2s infinite;
   }
   @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-
   .subtitle-date {
     margin-top: 16px;
     font-family: var(--mono);
@@ -164,7 +148,6 @@
     display: flex; align-items: center; gap: 16px;
   }
   .subtitle-date span { color: var(--accent); font-size: 14px; opacity: 0.8; }
-
   /* 右侧迷你浏览器 / 面板 */
   .side-panel {
     position: absolute;
@@ -182,7 +165,6 @@
     display: flex; flex-direction: column;
     transition: width .25s ease, border-color .25s ease, transform .25s ease;
   }
-
   .side-panel.minimized {
     width: auto;
     top: auto;
@@ -200,7 +182,6 @@
     border-bottom: none;
     padding: 8px 12px;
   }
-
   .side-panel.panel-maximized {
     position: fixed;
     inset: 12px;
@@ -214,7 +195,6 @@
     height: auto;
     flex: 1;
   }
-
   .panel-tabs {
     display: flex; align-items: center; justify-content: space-between;
     padding: 8px 10px;
@@ -240,7 +220,6 @@
     border-color: var(--accent);
     background: rgba(96,165,250,.22);
   }
-
   .panel-actions { display: flex; gap: 4px; align-items: center; }
   .panel-actions button {
     background: rgba(255,255,255,.04);
@@ -264,7 +243,6 @@
   #btnFull {
     color: #f0b134; border-color: rgba(240,177,52,.45); background: rgba(240,177,52,.1);
   }
-
   .browser-bar {
     display: flex; align-items: center; gap: 5px;
     padding: 7px 10px;
@@ -284,7 +262,6 @@
   }
   .browser-icon-btn:hover { border-color: var(--accent); color: #fff; background: rgba(96,165,250,.16); }
   .browser-icon-btn:disabled { opacity: .35; cursor: not-allowed; }
-
   #urlInput {
     flex: 1;
     min-width: 0;
@@ -298,7 +275,6 @@
     outline: none;
   }
   #urlInput:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(96,165,250,.18); }
-
   .browser-go-btn {
     background: linear-gradient(90deg, rgba(37,99,235,.9), rgba(59,130,246,.9));
     border: none; color: #fff;
@@ -307,7 +283,6 @@
     cursor: pointer;
   }
   .browser-go-btn:hover { filter: brightness(1.15); }
-
   .browser-bookmarks {
     display: flex; align-items: center; gap: 5px;
     padding: 6px 10px;
@@ -336,12 +311,12 @@
   .browser-bookmarks button.active {
     border-color: var(--accent); color: #fff; background: rgba(96,165,250,.22);
   }
-
   .panel-body {
     position: relative;
     height: 360px;
+    min-height: 300px;
     background: #0b0e14;
-    flex: 1;
+    flex: 1 1 auto;
   }
   .panel-view {
     position: absolute; inset: 0;
@@ -351,7 +326,6 @@
   .panel-view iframe {
     width: 100%; height: 100%; border: 0; display: block; background: #050508;
   }
-
   #toiletCanvasWrap {
     width: 100%; height: 100%;
     cursor: grab;
@@ -359,7 +333,6 @@
   }
   #toiletCanvasWrap:active { cursor: grabbing; }
   #toiletCanvasWrap canvas { display: block; width: 100%; height: 100%; }
-
   #view-widget {
     overflow-y: auto;
     padding: 12px;
@@ -378,7 +351,6 @@
   .widget-card.theme-green { border-color: rgba(52,199,89,.45); background: rgba(10,22,15,.92); }
   .widget-card.theme-purple { border-color: rgba(168,85,247,.45); background: rgba(18,12,28,.92); }
   .widget-card.theme-red { border-color: rgba(239,68,68,.45); background: rgba(26,12,14,.92); }
-
   .widget-head {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; border-bottom: 1px dashed rgba(242,234,216,.14);
@@ -399,7 +371,6 @@
     cursor: pointer;
   }
   .widget-edit-btn:hover { border-color: var(--accent); color: #fff; background: rgba(96,165,250,.15); }
-
   .widget-content {
     flex: 1;
     font-size: 12.5px;
@@ -421,7 +392,6 @@
   }
   .widget-todo input { margin-top: 3px; accent-color: var(--accent); cursor: pointer; }
   .widget-todo.done span { text-decoration: line-through; opacity: .55; }
-
   .widget-editor {
     display: none;
     flex-direction: column;
@@ -470,7 +440,6 @@
     border: none; color: #fff; font-weight: 700;
   }
   .widget-editor-actions button:hover { filter: brightness(1.15); }
-
   .panel-note {
     padding: 8px 12px;
     font-size: 10.5px;
@@ -480,28 +449,23 @@
     background: rgba(8,10,15,.95);
   }
   .panel-note b { color: var(--gold-dim); }
-
   .bottom-hud {
     position: absolute; bottom: 32px; left: 40px; right: 40px;
     display: flex; justify-content: space-between; align-items: flex-end;
     z-index: 10; pointer-events: none;
     font-size: 11px; letter-spacing: 0.2em; color: rgba(255,255,255,0.3);
   }
-
   .sys-status { display: flex; align-items: center; gap: 10px; }
   .sys-status::before {
     content: ''; width: 6px; height: 6px; border-radius: 50%;
     background: #34c759; box-shadow: 0 0 10px #34c759;
   }
-
   .bottom-right-group { display: flex; align-items: center; gap: 20px; }
-
   .zoom-tip { display: flex; align-items: center; gap: 8px; }
   .zoom-tip b {
     background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;
     font-weight: normal; color: #fff; border: 1px solid rgba(255,255,255,0.15);
   }
-
   .music-btn {
     pointer-events: auto;
     background: rgba(255,255,255,0.03);
@@ -527,12 +491,10 @@
     border-color: rgba(52,199,89,0.5);
     box-shadow: 0 0 15px rgba(52,199,89,0.2);
   }
-
   @media (max-width: 1200px) {
     .side-panel { width: 380px; }
     .panel-body { height: 310px; }
   }
-
   @media (max-width: 900px) {
     .title-time { font-size: 60px; }
     .subtitle-date { font-size: 14px; flex-direction: column; gap: 6px; }
@@ -543,7 +505,6 @@
     .corner { display: none; }
     .hud-label-top::before, .hud-label-top::after { display: none; }
     .live-dot { width: 8px; height: 8px; margin-right: 10px; margin-top: 10px; }
-
     .side-panel {
       left: 10px; right: 10px; top: auto; bottom: 88px;
       width: auto; transform: none;
@@ -551,19 +512,35 @@
     .side-panel.minimized { left: auto; right: 10px; bottom: 84px; }
     .panel-body { height: 240px; }
   }
+
+/* ===== 修复版补充样式 ===== */
+.panel-resize-handle{position:absolute;z-index:30;touch-action:none;}
+.prh-n{top:-3px;left:10px;right:10px;height:8px;cursor:ns-resize;}
+.prh-s{bottom:-3px;left:10px;right:10px;height:8px;cursor:ns-resize;}
+.prh-e{top:10px;right:-3px;bottom:10px;width:8px;cursor:ew-resize;}
+.prh-w{top:10px;left:-3px;bottom:10px;width:8px;cursor:ew-resize;}
+.prh-ne{top:-3px;right:-3px;width:14px;height:14px;cursor:nesw-resize;}
+.prh-nw{top:-3px;left:-3px;width:14px;height:14px;cursor:nwse-resize;}
+.prh-se{bottom:-3px;right:-3px;width:14px;height:14px;cursor:nwse-resize;}
+.prh-sw{bottom:-3px;left:-3px;width:14px;height:14px;cursor:nesw-resize;}
+.side-panel.panel-maximized .panel-resize-handle{display:none;}
+#sidePanel{min-width:300px;}
+#sidePanel.panel-maximized{left:0!important;top:0!important;width:auto!important;}
+#sidePanel.panel-maximized .panel-body{height:auto!important;}
+.panel-tabs{touch-action:none;user-select:none;}
+#view-web .web-fallback{display:none;}
+#toiletCanvasWrap{touch-action:none;}
 </style>
 </head>
 <body>
   <div class="stage" id="stage">
     <canvas id="starfield"></canvas>
     <canvas id="threeBodyCanvas"></canvas>
-
     <div class="hud-grid"></div>
     <span class="corner tl"></span>
     <span class="corner tr"></span>
     <span class="corner bl"></span>
     <span class="corner br"></span>
-
     <div class="topbar">
       <a href="aboutus.html">公告📢</a>
       <div class="dropdown">
@@ -582,7 +559,6 @@
       </div>
       <a href="https://librecorsa.org/" target="_blank" rel="noopener">赛车🏎️</a>
     </div>
-
     <div class="at">
       <div class="hud-label-top">SYSTEM TIME · TRISOLARIS</div>
       <div class="title-time" id="time-display">
@@ -593,7 +569,6 @@
         <span id="date-display">加载中...</span>
       </div>
     </div>
-
     <!-- 右侧迷你浏览器 + 3D厕所 + 自定义小组件 -->
     <div class="side-panel" id="sidePanel">
       <div class="panel-tabs">
@@ -605,13 +580,13 @@
           <span id="toiletOnlyActions">
             <button id="btnPerspective">透视</button>
             <button id="btnTop">俯视</button>
+            <button id="btnRoof" title="显示 / 隐藏屋顶">装屋顶</button>
             <button id="btnReset">重置</button>
           </span>
           <button id="btnFull" title="全屏 / 在浏览器打开">全屏</button>
           <button id="btnMinPanel" title="最小化 / 展开">—</button>
         </div>
       </div>
-
       <div class="browser-bar">
         <button class="browser-icon-btn" id="btnBack" title="后退">←</button>
         <button class="browser-icon-btn" id="btnForward" title="前进">→</button>
@@ -619,7 +594,6 @@
         <input id="urlInput" type="text" placeholder="输入网址，或 local://toilet / local://widget" />
         <button class="browser-go-btn" id="btnGo">前往</button>
       </div>
-
       <div class="browser-bookmarks" id="bookmarksBar">
         <button data-nav="local://toilet">3D厕所</button>
         <button data-nav="local://widget">小组件</button>
@@ -630,21 +604,17 @@
         <button data-nav="eq.html">计算器🧮</button>
         <button data-nav="https://librecorsa.org/" data-external="1">赛车🏎️</button>
       </div>
-
       <div class="panel-body">
         <div class="panel-view active" id="view-toilet">
           <div id="toiletCanvasWrap"></div>
         </div>
-
         <div class="panel-view" id="view-widget">
           <div class="widget-card theme-blue" id="widgetCard">
             <div class="widget-head">
               <div class="widget-title-text" id="widgetTitleText">自定义小组件</div>
               <button class="widget-edit-btn" id="widgetEditToggle">编辑</button>
             </div>
-
             <div class="widget-content" id="widgetDisplay"></div>
-
             <div class="widget-editor" id="widgetEditor">
               <input type="text" id="widgetTitleInput" placeholder="小组件标题" maxlength="40" />
               <select id="widgetThemeSelect">
@@ -665,17 +635,14 @@
             </div>
           </div>
         </div>
-
         <div class="panel-view" id="view-web">
           <iframe id="webFrame" src="about:blank" title="Mini Browser"></iframe>
         </div>
       </div>
-
       <div class="panel-note" id="panelNote">
         迷你浏览器：地址栏输入网址或点书签栏切换。3D厕所支持拖拽旋转/滚轮缩放；小组件可编辑并自动保存。
       </div>
     </div>
-
     <div class="bottom-hud">
       <div class="sys-status">TRISOLARIS SYSTEM · CHAOTIC ERA</div>
       <div class="bottom-right-group">
@@ -688,18 +655,15 @@
       </div>
     </div>
   </div>
-
 <script>
   // ================= 背景音乐 =================
   const bgm = new Audio('Nevada(Slowed+Reverb)(1).mp3');
   bgm.loop = true;
   bgm.volume = 0.4;
-
   const musicBtn = document.getElementById('music-toggle');
   const musicIcon = document.getElementById('music-icon');
   const musicText = document.getElementById('music-text');
   let isPlaying = false;
-
   musicBtn.addEventListener('click', () => {
     if (isPlaying) {
       bgm.pause();
@@ -714,36 +678,30 @@
     }
     isPlaying = !isPlaying;
   });
-
   // ================= 星空 + 三体星系 =================
   const canvas = document.getElementById('starfield');
   const ctx = canvas.getContext('2d');
   const tbCanvas = document.getElementById('threeBodyCanvas');
   const tbCtx = tbCanvas.getContext('2d');
-
   let width = 0, height = 0;
   let stars = [], mouseX = -9999, mouseY = -9999, mouseActive = false;
   let currentScale = 1, targetScale = 1;
   const TILT_Y = 0.68;
-
   // ★ 飞船整体缩放（Shift + 滚轮调节），默认比之前小一点
   let shipScale = 0.66;
   let targetShipScale = 0.66;
-
   const TB = {
     stars: [],
     planet: { x: 0, y: 0, vx: 0, vy: 0, r: 11, trail: [], heat: 0, hitShake: 0 },
     ships: [], particles: [], rings: [], deadlines: [], impacts: [],
     lastSpawn: 0, lastImpact: 0, t: 0
   };
-
   function resizeCanvas() {
     const stage = document.getElementById('stage');
     width = canvas.width = tbCanvas.width = stage.clientWidth;
     height = canvas.height = tbCanvas.height = stage.clientHeight;
     initStars();
   }
-
   function initStars() {
     stars = [];
     for (let i = 0; i < 340; i++) {
@@ -758,7 +716,6 @@
       });
     }
   }
-
   document.getElementById('stage').addEventListener('mousemove', (e) => {
     const rect = document.getElementById('stage').getBoundingClientRect();
     mouseX = e.clientX - rect.left;
@@ -768,7 +725,6 @@
   document.getElementById('stage').addEventListener('mouseleave', () => {
     mouseX = -9999; mouseY = -9999; mouseActive = false;
   });
-
   function drawStars() {
     ctx.clearRect(0, 0, width, height);
     stars.forEach(star => {
@@ -777,10 +733,8 @@
       star.x += star.vx; star.y += star.vy;
       if (star.x < 0) star.x = width; if (star.x > width) star.x = 0;
       if (star.y < 0) star.y = height; if (star.y > height) star.y = 0;
-
       const offsetX = (mouseX - width / 2) * 0.02 * star.depth;
       const offsetY = (mouseY - height / 2) * 0.02 * star.depth;
-
       ctx.beginPath();
       ctx.arc(star.x - offsetX, star.y - offsetY, star.radius, 0, Math.PI * 2);
       ctx.fillStyle = star.hue
@@ -790,7 +744,6 @@
     });
     requestAnimationFrame(drawStars);
   }
-
   function initThreeBody() {
     // 半径加大，防撞更稳；初始位置分散避免一开始就重叠
     TB.stars = [
@@ -806,19 +759,16 @@
     TB.ships = []; TB.particles = []; TB.rings = []; TB.deadlines = []; TB.impacts = [];
     TB.lastSpawn = 0; TB.lastImpact = 0;
   }
-
   function worldToScreen(wx, wy) {
     return { x: width / 2 + wx * currentScale, y: height / 2 + wy * currentScale * TILT_Y };
   }
   function screenToWorld(sx, sy) {
     return { x: (sx - width / 2) / currentScale, y: (sy - height / 2) / (currentScale * TILT_Y) };
   }
-
   // 防撞硬分离：恒星之间 / 恒星与行星之间永不重叠
   function resolveCollisions() {
     const stars = TB.stars;
     const pad = 12;
-
     for (let i = 0; i < stars.length; i++) {
       for (let j = i + 1; j < stars.length; j++) {
         const a = stars[i], b = stars[j];
@@ -830,7 +780,6 @@
           const overlap = (minD - d) * 0.5;
           a.x -= nx * overlap; a.y -= ny * overlap;
           b.x += nx * overlap; b.y += ny * overlap;
-
           // 交换/修正法向相对速度，避免继续穿透
           const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
           const vn = rvx * nx + rvy * ny;
@@ -842,7 +791,6 @@
         }
       }
     }
-
     // 行星 vs 恒星：只推开行星
     const p = TB.planet;
     for (const s of stars) {
@@ -861,15 +809,12 @@
       }
     }
   }
-
   function stepThreeBody(dt) {
     const G = 2350;
     const eps2 = 28 * 28;
     const stars = TB.stars;
-
     // 先做一次分离，确保上一帧没有穿透
     resolveCollisions();
-
     for (let i = 0; i < stars.length; i++) {
       let ax = 0, ay = 0;
       for (let j = 0; j < stars.length; j++) {
@@ -900,11 +845,9 @@
       stars[i].vy *= 0.9988;
       stars[i].x += stars[i].vx * dt;
       stars[i].y += stars[i].vy * dt;
-
       stars[i].trail.push({ x: stars[i].x, y: stars[i].y });
       if (stars[i].trail.length > 56) stars[i].trail.shift();
     }
-
     const p = TB.planet;
     let pax = 0, pay = 0;
     for (const s of stars) {
@@ -927,12 +870,9 @@
     p.vy *= 0.996;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-
     resolveCollisions();
-
     p.trail.push({ x: p.x, y: p.y });
     if (p.trail.length > 80) p.trail.shift();
-
     let minDist = 9999;
     for (const s of stars) {
       minDist = Math.min(minDist, Math.hypot(s.x - p.x, s.y - p.y));
@@ -941,21 +881,18 @@
     p.heat += (targetHeat - p.heat) * Math.min(1, dt * 3);
     p.hitShake *= Math.exp(-8 * dt);
   }
-
   // ================= 逃亡飞船 =================
   const SHIP_TYPES = [
     { type: 'normal', w: 0.44 },
     { type: 'ark',    w: 0.28 },
     { type: 'light',  w: 0.28 }
   ];
-
   function pickShipType() {
     const r = Math.random();
     let acc = 0;
     for (const t of SHIP_TYPES) { acc += t.w; if (r <= acc) return t.type; }
     return 'normal';
   }
-
   function spawnShip() {
     const p = TB.planet;
     const type = pickShipType();
@@ -979,7 +916,6 @@
       phase: Math.random() * Math.PI * 2
     });
   }
-
   function explodeShip(ship) {
     if (ship.dead) return;
     ship.dead = true;
@@ -1009,7 +945,6 @@
       maxR: isLight ? 98 : 64, life: 0.75, maxLife: 0.75,
       color: 'rgba(255,255,255,'
     });
-
     if (isLight) {
       // 曲速死线破裂 → 黑域
       TB.rings.push({ x: ship.x, y: ship.y, r: 4, maxR: 128, life: 1.25, maxLife: 1.25, color: 'rgba(18,6,38,' });
@@ -1026,13 +961,11 @@
       }
     }
   }
-
   function triggerMeteorImpact() {
     const p = TB.planet;
     const now = performance.now();
     if (now - TB.lastImpact < 150) return;
     TB.lastImpact = now;
-
     let ang = Math.random() * Math.PI * 2;
     if (mouseActive) {
       const wm = screenToWorld(mouseX, mouseY);
@@ -1040,7 +973,6 @@
     }
     const ix = p.x + Math.cos(ang) * (p.r * 0.65);
     const iy = p.y + Math.sin(ang) * (p.r * 0.65);
-
     TB.impacts.push({ x: ix, y: iy, r: 1.5, maxR: 12 + Math.random() * 6, life: 0.42, maxLife: 0.42 });
     for (let i = 0; i < 7; i++) {
       const a = ang + (Math.random() - 0.5) * 1.4;
@@ -1054,20 +986,16 @@
     }
     p.hitShake = Math.min(2.2, p.hitShake + 1.15);
   }
-
   function stepEffects(dt, now) {
     if (TB.ships.filter(s => !s.dead).length < 9 && now - TB.lastSpawn > 1050 + Math.random() * 550) {
       TB.lastSpawn = now;
       spawnShip();
     }
-
     const wm = mouseActive ? screenToWorld(mouseX, mouseY) : null;
-
     for (const s of TB.ships) {
       if (s.dead) continue;
       s.age += dt;
       s.phase += dt * 5;
-
       if (s.type === 'light') {
         s.warp = Math.min(1, s.warp + dt * 1.35);
         s.speed = 48 + s.warp * 150;
@@ -1075,7 +1003,6 @@
         const dirx = s.vx / spLen, diry = s.vy / spLen;
         s.vx += dirx * 88 * dt;
         s.vy += diry * 88 * dt;
-
         s.deadlineTimer += dt;
         if (s.deadlineTimer > 0.065) {
           s.deadlineTimer = 0;
@@ -1089,7 +1016,6 @@
       } else {
         s.speed += (s.type === 'ark' ? 12 : 20) * dt;
       }
-
       const vLen = Math.hypot(s.vx, s.vy) || 1;
       const mul = s.speed / vLen;
       s.vx *= Math.min(1.015, mul);
@@ -1097,7 +1023,6 @@
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.angle = Math.atan2(s.vy, s.vx);
-
       if (wm) {
         const hitR = s.r * shipScale + 7;
         if (Math.hypot(wm.x - s.x, wm.y - s.y) < hitR) explodeShip(s);
@@ -1105,7 +1030,6 @@
       if (s.life <= s.age || Math.hypot(s.x, s.y) > 430) s.dead = true;
     }
     TB.ships = TB.ships.filter(s => !s.dead);
-
     for (const d of TB.deadlines) {
       d.life -= dt;
       d.x += d.driftX * dt;
@@ -1113,7 +1037,6 @@
       d.r += dt * 2.5;
     }
     TB.deadlines = TB.deadlines.filter(d => d.life > 0);
-
     for (const pt of TB.particles) {
       pt.life -= dt;
       pt.x += pt.vx * dt;
@@ -1122,35 +1045,29 @@
       pt.vy *= 0.985;
     }
     TB.particles = TB.particles.filter(p => p.life > 0);
-
     for (const rg of TB.rings) {
       rg.life -= dt;
       const k = 1 - rg.life / rg.maxLife;
       rg.r = rg.maxR * Math.sqrt(Math.max(0, k));
     }
     TB.rings = TB.rings.filter(r => r.life > 0);
-
     for (const im of TB.impacts) {
       im.life -= dt;
       const k = 1 - im.life / im.maxLife;
       im.r = im.maxR * k;
     }
     TB.impacts = TB.impacts.filter(i => i.life > 0);
-
     if (wm) {
       const dPlanet = Math.hypot(wm.x - TB.planet.x, wm.y - TB.planet.y);
       if (dPlanet < TB.planet.r + 7) triggerMeteorImpact();
     }
   }
-
   // ================= 绘制三体星系（高级感） =================
   function renderThreeBody() {
     if (!tbCtx) return;
     tbCtx.clearRect(0, 0, width, height);
-
     const cx = width / 2, cy = height / 2;
     const time = TB.t;
-
     // 深空星云底光
     const neb = tbCtx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.55);
     neb.addColorStop(0, 'rgba(30, 58, 110, 0.20)');
@@ -1158,7 +1075,6 @@
     neb.addColorStop(1, 'rgba(0,0,0,0)');
     tbCtx.fillStyle = neb;
     tbCtx.fillRect(0, 0, width, height);
-
     // 轨道平面参考环
     tbCtx.save();
     tbCtx.translate(cx, cy);
@@ -1172,7 +1088,6 @@
       tbCtx.stroke();
     }
     tbCtx.restore();
-
     // 曲速死线 / 慢雾
     tbCtx.globalCompositeOperation = 'source-over';
     for (const d of TB.deadlines) {
@@ -1189,7 +1104,6 @@
       tbCtx.arc(sp.x, sp.y, rad, 0, Math.PI * 2);
       tbCtx.fill();
     }
-
     // 恒星拖尾（渐变软化）
     for (const s of TB.stars) {
       if (s.trail.length > 1) {
@@ -1208,16 +1122,13 @@
         tbCtx.globalAlpha = 1;
       }
     }
-
     // 恒星（加法发光质感）
     TB.stars.forEach((s, idx) => {
       const sp = worldToScreen(s.x, s.y);
       const pulse = 1 + Math.sin(time * 2.4 + idx * 1.9) * 0.04;
       const r = s.r * currentScale * pulse;
-
       tbCtx.save();
       tbCtx.globalCompositeOperation = 'lighter';
-
       // 外层光晕
       const halo = tbCtx.createRadialGradient(sp.x, sp.y, r * 0.35, sp.x, sp.y, r * 5.2);
       halo.addColorStop(0, s.colorB);
@@ -1229,7 +1140,6 @@
       tbCtx.beginPath();
       tbCtx.arc(sp.x, sp.y, r * 5.2, 0, Math.PI * 2);
       tbCtx.fill();
-
       // 中层日冕
       const corona = tbCtx.createRadialGradient(sp.x, sp.y, r * 0.6, sp.x, sp.y, r * 2.3);
       corona.addColorStop(0, '#ffffff');
@@ -1240,7 +1150,6 @@
       tbCtx.beginPath();
       tbCtx.arc(sp.x, sp.y, r * 2.3, 0, Math.PI * 2);
       tbCtx.fill();
-
       // 等离子体表面环
       tbCtx.globalAlpha = 0.55;
       tbCtx.strokeStyle = s.colorB;
@@ -1251,7 +1160,6 @@
         tbCtx.arc(sp.x, sp.y, r * (0.72 + k * 0.16), a0, a0 + 1.1);
         tbCtx.stroke();
       }
-
       // 核心
       tbCtx.globalAlpha = 1;
       const core = tbCtx.createRadialGradient(sp.x - r * 0.2, sp.y - r * 0.2, r * 0.05, sp.x, sp.y, r);
@@ -1262,7 +1170,6 @@
       tbCtx.beginPath();
       tbCtx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
       tbCtx.fill();
-
       // 日珥
       tbCtx.globalAlpha = 0.5;
       tbCtx.strokeStyle = s.colorA;
@@ -1273,16 +1180,13 @@
         tbCtx.arc(sp.x, sp.y, r * (1.22 + k * 0.14), a, a + 0.78);
         tbCtx.stroke();
       }
-
       tbCtx.restore();
     });
-
     // 三体星
     const p = TB.planet;
     const pPos = worldToScreen(p.x, p.y);
     const shakeX = p.hitShake ? (Math.random() - 0.5) * p.hitShake * 1.5 : 0;
     const shakeY = p.hitShake ? (Math.random() - 0.5) * p.hitShake * 1.5 : 0;
-
     if (p.trail.length > 1) {
       for (let i = 1; i < p.trail.length; i++) {
         const a0 = worldToScreen(p.trail[i - 1].x, p.trail[i - 1].y);
@@ -1295,12 +1199,10 @@
         tbCtx.stroke();
       }
     }
-
     const pr = p.r * currentScale;
     const px = pPos.x + shakeX, py = pPos.y + shakeY;
     const heat = p.heat;
     const atmoColor = heat > 0.45 ? '255,125,70' : '96,165,250';
-
     // 大气光晕
     tbCtx.save();
     tbCtx.globalCompositeOperation = 'lighter';
@@ -1312,7 +1214,6 @@
     tbCtx.arc(px, py, pr * 2.8, 0, Math.PI * 2);
     tbCtx.fill();
     tbCtx.restore();
-
     // 行星本体
     const pg = tbCtx.createRadialGradient(px - pr * 0.36, py - pr * 0.36, pr * 0.1, px, py, pr);
     if (heat > 0.45) {
@@ -1328,7 +1229,6 @@
     tbCtx.beginPath();
     tbCtx.arc(px, py, pr, 0, Math.PI * 2);
     tbCtx.fill();
-
     // 行星表面旋转纹路
     tbCtx.save();
     tbCtx.beginPath();
@@ -1344,7 +1244,6 @@
       tbCtx.stroke();
     }
     tbCtx.restore();
-
     if (mouseActive) {
       const wm = screenToWorld(mouseX, mouseY);
       if (Math.hypot(wm.x - p.x, wm.y - p.y) < p.r + 7) {
@@ -1355,7 +1254,6 @@
         tbCtx.stroke();
       }
     }
-
     // 陨石撞击
     for (const im of TB.impacts) {
       const sp = worldToScreen(im.x, im.y);
@@ -1371,17 +1269,14 @@
       tbCtx.arc(sp.x, sp.y, Math.max(1, 3 * alpha), 0, Math.PI * 2);
       tbCtx.fill();
     }
-
     // ★ 逃亡飞船（更小 + 更科幻 + Shift+滚轮缩放）
     for (const s of TB.ships) {
       if (s.dead) continue;
       const sp = worldToScreen(s.x, s.y);
       const sr = s.r * currentScale * shipScale * 0.78;
-
       tbCtx.save();
       tbCtx.translate(sp.x, sp.y);
       tbCtx.rotate(s.angle);
-
       if (s.type === 'light') {
         // 曲率泡
         const bubble = tbCtx.createRadialGradient(0, 0, sr * 0.2, 0, 0, sr * 2.6);
@@ -1392,13 +1287,11 @@
         tbCtx.beginPath();
         tbCtx.arc(0, 0, sr * 2.6, 0, Math.PI * 2);
         tbCtx.fill();
-
         tbCtx.strokeStyle = 'rgba(216,180,254,0.7)';
         tbCtx.lineWidth = 1;
         tbCtx.beginPath();
         tbCtx.ellipse(0, 0, sr * 2.0, sr * 0.85, 0, 0, Math.PI * 2);
         tbCtx.stroke();
-
         // 曲速尾迹
         const trail = tbCtx.createLinearGradient(-sr * 0.8, 0, -sr * 7.5, 0);
         trail.addColorStop(0, 'rgba(216,180,254,0.85)');
@@ -1411,7 +1304,6 @@
         tbCtx.lineTo(-sr * 0.6, -sr * 0.16);
         tbCtx.closePath();
         tbCtx.fill();
-
         // 针形船身
         tbCtx.fillStyle = '#f0f9ff';
         tbCtx.beginPath();
@@ -1423,7 +1315,6 @@
         tbCtx.lineTo(sr * 0.45, -sr * 0.34);
         tbCtx.closePath();
         tbCtx.fill();
-
         // 紫色核心灯
         tbCtx.fillStyle = '#c084fc';
         tbCtx.beginPath();
@@ -1438,7 +1329,6 @@
         tbCtx.beginPath();
         tbCtx.arc(-sr * 1.25, 0, sr * 1.3, 0, Math.PI * 2);
         tbCtx.fill();
-
         // 主体舰身
         tbCtx.fillStyle = '#cbd5e1';
         tbCtx.beginPath();
@@ -1451,16 +1341,13 @@
         tbCtx.lineTo(sr * 0.55, -sr * 0.62);
         tbCtx.closePath();
         tbCtx.fill();
-
         // 侧舱
         tbCtx.fillStyle = '#64748b';
         tbCtx.fillRect(-sr * 0.55, sr * 0.42, sr * 1.0, sr * 0.24);
         tbCtx.fillRect(-sr * 0.55, -sr * 0.66, sr * 1.0, sr * 0.24);
-
         // 蓝色舰桥灯带
         tbCtx.fillStyle = '#60a5fa';
         tbCtx.fillRect(-sr * 0.15, -sr * 0.11, sr * 0.85, sr * 0.22);
-
         // 引擎喷口
         tbCtx.fillStyle = '#ffb055';
         tbCtx.beginPath();
@@ -1484,7 +1371,6 @@
         tbCtx.beginPath();
         tbCtx.arc(-sr * 0.95, 0, sr * 1.1, 0, Math.PI * 2);
         tbCtx.fill();
-
         // 尾焰
         tbCtx.fillStyle = 'rgba(96,165,250,0.8)';
         tbCtx.beginPath();
@@ -1493,7 +1379,6 @@
         tbCtx.lineTo(-sr * 0.75, -sr * 0.18);
         tbCtx.closePath();
         tbCtx.fill();
-
         // 主机身
         tbCtx.fillStyle = '#e2ecff';
         tbCtx.beginPath();
@@ -1505,7 +1390,6 @@
         tbCtx.lineTo(sr * 0.35, -sr * 0.46);
         tbCtx.closePath();
         tbCtx.fill();
-
         // 机翼线
         tbCtx.strokeStyle = '#60a5fa';
         tbCtx.lineWidth = 1;
@@ -1517,7 +1401,6 @@
         tbCtx.moveTo(sr * 0.4, -sr * 0.42);
         tbCtx.lineTo(sr * 0.1, -sr * 0.12);
         tbCtx.stroke();
-
         // 驾驶舱
         tbCtx.fillStyle = '#7dd3fc';
         tbCtx.beginPath();
@@ -1527,10 +1410,8 @@
         tbCtx.closePath();
         tbCtx.fill();
       }
-
       tbCtx.restore();
     }
-
     // 冲击环
     for (const rg of TB.rings) {
       const sp = worldToScreen(rg.x, rg.y);
@@ -1542,7 +1423,6 @@
       tbCtx.arc(sp.x, sp.y, rr, 0, Math.PI * 2);
       tbCtx.stroke();
     }
-
     // 粒子（发光）
     tbCtx.save();
     tbCtx.globalCompositeOperation = 'lighter';
@@ -1556,14 +1436,12 @@
       tbCtx.fill();
     }
     tbCtx.restore();
-
     // 三体星标签
     const pLabel = worldToScreen(TB.planet.x, TB.planet.y);
     tbCtx.font = '10px ui-monospace, monospace';
     tbCtx.fillStyle = 'rgba(205,191,158,0.55)';
     tbCtx.fillText('三体星', pLabel.x + 14, pLabel.y - 10);
   }
-
   // 滚轮：普通缩放星系；Shift+滚轮缩放逃亡飞船
   const stage = document.getElementById('stage');
   stage.addEventListener('wheel', (e) => {
@@ -1577,32 +1455,25 @@
       if (targetScale > 2.2) targetScale = 2.2;
     }
   }, { passive: false });
-
   let lastTime = performance.now();
   function animate(time) {
     const dt = Math.min((time - lastTime) / 1000, 0.04);
     lastTime = time;
     TB.t += dt;
-
     currentScale += (targetScale - currentScale) * 0.06;
     shipScale += (targetShipScale - shipScale) * 0.12;
-
     stepThreeBody(dt);
     stepEffects(dt, time);
     renderThreeBody();
-
     requestAnimationFrame(animate);
   }
-
   function updateTime() {
     const now = new Date();
     const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
     document.querySelector('#time-display span').textContent = timeStr;
-
     const dateStr = now.toLocaleDateString('zh-CN', {
       timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
     });
-
     let lunarStr = '';
     try {
       const lunar = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
@@ -1613,335 +1484,250 @@
     } catch (e) {
       lunarStr = '农历获取失败';
     }
-
     document.getElementById('date-display').textContent = `${dateStr} · ${lunarStr}`;
   }
-
-  // ================= 面板 + 迷你浏览器 + 小组件（保持原样） =================
+  // ================= 修复版：面板拖动 / 缩放 / 默认3D厕所 =================
   const sidePanel = document.getElementById('sidePanel');
-  const btnMinPanel = document.getElementById('btnMinPanel');
-  const btnFull = document.getElementById('btnFull');
-  const toiletOnlyActions = document.getElementById('toiletOnlyActions');
-  const viewToilet = document.getElementById('view-toilet');
-  const viewWidget = document.getElementById('view-widget');
-  const viewWeb = document.getElementById('view-web');
-  const webFrame = document.getElementById('webFrame');
-  const urlInput = document.getElementById('urlInput');
-  const btnBack = document.getElementById('btnBack');
-  const btnForward = document.getElementById('btnForward');
-  const btnReload = document.getElementById('btnReload');
-  const btnGo = document.getElementById('btnGo');
-  const panelNote = document.getElementById('panelNote');
-  const bookmarksBar = document.getElementById('bookmarksBar');
-
+  const panelTabs = sidePanel.querySelector('.panel-tabs');
+  const panelBody = sidePanel.querySelector('.panel-body');
+  const LS_RECT = 'oldxh_panel_rect';
   let isPanelMinimized = false;
   let currentView = 'toilet';
-  let currentUrl = 'local://toilet';
-  let isPanelMax = false;
-
-  const historyStack = ['local://toilet'];
-  let historyIndex = 0;
-
-  function syncBookmarkActive(url) {
-    document.querySelectorAll('#bookmarksBar button').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.nav === url);
-    });
+  // ---- 恢复保存的位置/尺寸 ----
+  function applyRect(r) {
+    if (!r) return;
+    sidePanel.style.left = r.left + 'px';
+    sidePanel.style.top = r.top + 'px';
+    if (r.width) sidePanel.style.width = r.width + 'px';
+    if (r.height) panelBody.style.height = r.height + 'px';
   }
-
-  function updateHistoryButtons() {
-    btnBack.disabled = historyIndex <= 0;
-    btnForward.disabled = historyIndex >= historyStack.length - 1;
+  function currentRect() {
+    const b = sidePanel.getBoundingClientRect();
+    return { left: b.left, top: b.top, width: b.width, height: panelBody.clientHeight };
   }
-
-  function showPanelView(view) {
-    currentView = view;
-    viewToilet.classList.toggle('active', view === 'toilet');
-    viewWidget.classList.toggle('active', view === 'widget');
-    viewWeb.classList.toggle('active', view === 'web');
-
-    document.querySelectorAll('.ptab').forEach(b => {
-      b.classList.toggle('active',
-        (b.dataset.view === 'toilet' && view === 'toilet') ||
-        (b.dataset.view === 'widget' && view === 'widget')
-      );
-    });
-
-    toiletOnlyActions.style.display = (view === 'toilet') ? 'inline-flex' : 'none';
-
-    if (view === 'toilet') {
-      panelNote.innerHTML = '按草图+红标修正：<b>两道对齐横墙</b> · <b>1 窗</b> · <b>5 小便池</b> · <b>3 蹲坑小隔间</b> · <b>1 向内开的门</b>。拖拽旋转、滚轮缩放。';
-      setTimeout(resizeToiletRenderer, 60);
-    } else if (view === 'widget') {
-      panelNote.innerHTML = '自定义小组件：支持 <b>## 标题</b>、<b>- [ ] 待办</b>、普通文本；内容自动保存在本地。';
-      renderWidget();
-    } else {
-      panelNote.innerHTML = '迷你浏览器：当前网页显示在窗口内；若站点拒绝 iframe 嵌入，点击 <b>全屏</b> 在浏览器中打开。';
+  function saveRect() {
+    if (sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
+    try { localStorage.setItem(LS_RECT, JSON.stringify(currentRect())); } catch (e) {}
+  }
+  function clampRect(r) {
+    const minW = 300, minH = 240;
+    r.width = Math.max(minW, Math.min(r.width, window.innerWidth - 20));
+    r.height = Math.max(minH, Math.min(r.height, window.innerHeight - 120));
+    r.left = Math.max(4, Math.min(r.left, window.innerWidth - r.width - 4));
+    r.top = Math.max(4, Math.min(r.top, window.innerHeight - 60));
+    return r;
+  }
+  // 初始位置：优先保存值，否则按原设计右侧居中
+  (function initPos() {
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem(LS_RECT) || 'null'); } catch (e) {}
+    if (r && r.left != null) {
+      sidePanel.style.right = 'auto';
+      sidePanel.style.transform = 'none';
+      applyRect(clampRect(r));
     }
+  })();
+  // ---- 拖动（标题栏）----
+  let dragState = null;
+  function panelDragStart(e) {
+    if (e.button !== 0 && e.type === 'pointerdown') return;
+    if (sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
+    if (e.target.closest('button, input, a, .ptab')) return;
+    const b = sidePanel.getBoundingClientRect();
+    sidePanel.style.left = b.left + 'px';
+    sidePanel.style.top = b.top + 'px';
+    sidePanel.style.right = 'auto';
+    sidePanel.style.transform = 'none';
+    dragState = { x: e.clientX, y: e.clientY, left: b.left, top: b.top };
+    panelTabs.style.cursor = 'grabbing';
+    try { panelTabs.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
   }
-
-  function normalizeUrl(input) {
-    let u = input.trim();
-    if (!u) return 'local://toilet';
-    if (u === 'about:home') return 'local://toilet';
-    if (u.startsWith('local://')) return u;
-    if (/^https?:\/\//i.test(u)) return u;
-
-    const knownPages = {
-      '公告': 'aboutus.html', 'about': 'aboutus.html', 'aboutus': 'aboutus.html',
-      '黄历': 'almanac.html', 'almanac': 'almanac.html',
-      '算命': 'fortune.html', 'fortune': 'fortune.html',
-      '天气': 'weather.html', 'weather': 'weather.html',
-      '计算器': 'eq.html', '解方程': 'eq.html', 'eq': 'eq.html',
-      '赛车': 'https://librecorsa.org/', 'librecorsa': 'https://librecorsa.org/',
-      '3d厕所': 'local://toilet', '厕所': 'local://toilet', 'toilet': 'local://toilet',
-      '小组件': 'local://widget', 'widget': 'local://widget'
-    };
-    const lower = u.toLowerCase();
-    if (knownPages[lower]) return knownPages[lower];
-    if (knownPages[u]) return knownPages[u];
-
-    if (u.endsWith('.html')) return u;
-    if (u.includes('.') && !u.includes(' ')) return 'https://' + u;
+  panelTabs.addEventListener('pointerdown', panelDragStart);
+  panelTabs.addEventListener('pointermove', (e) => {
+    if (!dragState) return;
+    const nl = dragState.left + (e.clientX - dragState.x);
+    const nt = dragState.top + (e.clientY - dragState.y);
+    sidePanel.style.left = Math.max(4, Math.min(nl, window.innerWidth - 120)) + 'px';
+    sidePanel.style.top = Math.max(4, Math.min(nt, window.innerHeight - 40)) + 'px';
+    e.preventDefault();
+  });
+  function endDrag(e) {
+    if (!dragState) return;
+    dragState = null;
+    panelTabs.style.cursor = '';
+    try { panelTabs.releasePointerCapture(e.pointerId); } catch (_) {}
+    saveRect();
+  }
+  panelTabs.addEventListener('pointerup', endDrag);
+  panelTabs.addEventListener('pointercancel', endDrag);
+  panelTabs.style.cursor = 'grab';
+  panelTabs.title = '按住可拖动小浏览器';
+  // ---- 缩放（四角+四边手柄，像真正浏览器窗口一样）----
+  const HANDLES = [['n',0],['s',0],['e',0],['w',0],['ne',0],['nw',0],['se',0],['sw',0]];
+  let resizeState = null;
+  HANDLES.forEach(([dir]) => {
+    const h = document.createElement('div');
+    h.className = 'panel-resize-handle prh-' + dir;
+    h.dataset.dir = dir;
+    sidePanel.appendChild(h);
+    h.addEventListener('pointerdown', (e) => {
+      if (sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
+      const b = sidePanel.getBoundingClientRect();
+      sidePanel.style.left = b.left + 'px';
+      sidePanel.style.top = b.top + 'px';
+      sidePanel.style.right = 'auto';
+      sidePanel.style.transform = 'none';
+      panelBody.style.height = panelBody.clientHeight + 'px';
+      resizeState = { dir, x: e.clientX, y: e.clientY, left: b.left, top: b.top, w: b.width, h: panelBody.clientHeight };
+      try { h.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault(); e.stopPropagation();
+    });
+    h.addEventListener('pointermove', (e) => {
+      if (!resizeState) return;
+      const d = resizeState.dir;
+      let dx = e.clientX - resizeState.x, dy = e.clientY - resizeState.y;
+      let { left, top, w, h } = resizeState;
+      if (d.includes('e')) w = resizeState.w + dx;
+      if (d.includes('s')) h = resizeState.h + dy;
+      if (d.includes('w')) { w = resizeState.w - dx; left = resizeState.left + dx; }
+      if (d.includes('n')) { h = resizeState.h - dy; top = resizeState.top + dy; }
+      const r = clampRect({ left, top, width: w, height: h });
+      sidePanel.style.width = r.width + 'px';
+      sidePanel.style.left = r.left + 'px';
+      sidePanel.style.top = r.top + 'px';
+      panelBody.style.height = r.height + 'px';
+      resizeToiletRenderer();
+      e.preventDefault();
+    });
+    const endR = (e) => { if (resizeState) { resizeState = null; saveRect(); try { h.releasePointerCapture(e.pointerId); } catch (_) {} } };
+    h.addEventListener('pointerup', endR);
+    h.addEventListener('pointercancel', endR);
+  });
+  // Ctrl + 鼠标滚轮：整体缩放窗口（像浏览器缩放一样）
+  sidePanel.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey || sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
+    e.preventDefault();
+    const b = sidePanel.getBoundingClientRect();
+    const factor = e.deltaY < 0 ? 1.08 : 0.93;
+    const r = clampRect({ left: b.left, top: b.top, width: b.width * factor, height: panelBody.clientHeight * factor });
+    sidePanel.style.left = r.left + 'px'; sidePanel.style.top = r.top + 'px';
+    sidePanel.style.width = r.width + 'px'; panelBody.style.height = r.height + 'px';
+    resizeToiletRenderer(); saveRect();
+  }, { passive: false });
+  // ---- 视图切换 ----
+  const panelViewEls = document.querySelectorAll('.panel-view');
+  const urlInput = document.getElementById('urlInput');
+  function showPanelView(v) {
+    currentView = v;
+    panelViewEls.forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
+    document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+    document.querySelectorAll('.browser-bookmarks button').forEach(b => b.classList.toggle('active', b.dataset.nav === v));
+    if (v === 'toilet') { urlInput.value = 'local://toilet'; setTimeout(resizeToiletRenderer, 30); setTimeout(resizeToiletRenderer, 200); }
+    else if (v === 'widget') urlInput.value = 'local://widget';
+    resizeToiletRenderer();
+  }
+  window.showPanelView = showPanelView;
+  // ---- 地址栏 / 书签 ----
+  function normalizeUrl(raw) {
+    let u = (raw || '').trim();
+    if (!u) return '';
+    if (u === 'about:home' || u === 'local://toilet' || u === 'local://home') return 'local://toilet';
+    if (u === 'local://widget') return 'local://widget';
+    if (/^(https?|file|blob|data):/i.test(u)) return u;
+    if (/^local:\/\//i.test(u)) return u;
+    if (/^([\w-]+\.)+[\w-]+/.test(u) && !u.includes(' ')) return 'https://' + u;
     return u;
   }
-
-  function navigateTo(rawUrl, pushHistory = true) {
-    const url = normalizeUrl(rawUrl);
-
-    if (url === 'local://toilet') {
-      currentUrl = url; urlInput.value = url;
-      showPanelView('toilet'); syncBookmarkActive(url);
-      if (pushHistory) pushHistoryState(url);
-      return;
+  const iframe = document.querySelector('#view-web iframe');
+  if (iframe) iframe.addEventListener('load', () => {
+    let ok = true;
+    try { const h = iframe.contentWindow.location.href; if (h === 'about:blank') ok = false; } catch (e) {}
+    if (!ok) friendlyPage('页面无法打开', '该页面文件（如 aboutus.html 等）未部署到当前站点。<br>可在同目录补上对应 html 文件后重试。');
+  });
+  const webHome = document.getElementById('webHome') || document.createElement('div');
+  function friendlyPage(title, msg) {
+    if (!iframe) return;
+    const doc = iframe.contentDocument;
+    if (doc) {
+      doc.open(); doc.write('<html><head><meta charset="utf-8"></head><body style="margin:0;background:#0b0e14;color:#cdbf9e;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px;box-sizing:border-box"><div><div style="font-size:34px;margin-bottom:10px">🧭</div><h3 style="color:#60a5fa">' + title + '</h3><p style="line-height:1.7;font-size:12px">' + msg + '</p></div></body></html>'); doc.close();
     }
-    if (url === 'local://widget') {
-      currentUrl = url; urlInput.value = url;
-      showPanelView('widget'); syncBookmarkActive(url);
-      if (pushHistory) pushHistoryState(url);
-      return;
-    }
-
-    currentUrl = url; urlInput.value = url;
-    showPanelView('web'); syncBookmarkActive(url);
-    webFrame.src = url;
-    if (pushHistory) pushHistoryState(url);
   }
-
-  function pushHistoryState(url) {
-    historyStack.splice(historyIndex + 1);
-    historyStack.push(url);
-    historyIndex = historyStack.length - 1;
-    updateHistoryButtons();
+  function navigateTo(raw) {
+    const u = normalizeUrl(raw);
+    if (!u) return;
+    if (u === 'local://toilet') { showPanelView('toilet'); return; }
+    if (u === 'local://widget') { showPanelView('widget'); return; }
+    panelViewEls.forEach(el => el.classList.toggle('active', el.id === 'view-web'));
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.browser-bookmarks button').forEach(b => b.classList.remove('active'));
+    urlInput.value = u;
+    if (iframe) {
+      iframe.style.display = 'block';
+      iframe.src = u;
+    }
   }
-
-  btnGo.addEventListener('click', () => navigateTo(urlInput.value));
-  urlInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); navigateTo(urlInput.value); }
-  });
-
-  btnBack.addEventListener('click', () => {
-    if (historyIndex > 0) {
-      historyIndex--;
-      navigateTo(historyStack[historyIndex], false);
-      updateHistoryButtons();
-    }
-  });
-
-  btnForward.addEventListener('click', () => {
-    if (historyIndex < historyStack.length - 1) {
-      historyIndex++;
-      navigateTo(historyStack[historyIndex], false);
-      updateHistoryButtons();
-    }
-  });
-
-  btnReload.addEventListener('click', () => {
-    if (currentView === 'web') {
-      const src = webFrame.src;
-      webFrame.src = 'about:blank';
-      setTimeout(() => { webFrame.src = src; }, 60);
-    } else if (currentView === 'toilet') {
-      resizeToiletRenderer();
-      updateToiletCamera();
-    } else {
-      renderWidget();
-    }
-  });
-
-  bookmarksBar.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-nav]');
-    if (!btn) return;
-    navigateTo(btn.dataset.nav);
-  });
-
-  document.querySelectorAll('.ptab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (isPanelMinimized) {
-        isPanelMinimized = false;
-        sidePanel.classList.remove('minimized');
-        btnMinPanel.textContent = '—';
-      }
-      if (btn.dataset.view === 'toilet') navigateTo('local://toilet');
-      else navigateTo('local://widget');
+  const btnGo = document.getElementById('btnGo');
+  if (btnGo) btnGo.onclick = () => navigateTo(urlInput.value);
+  urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') navigateTo(urlInput.value); });
+  const btnBack = document.getElementById('btnBack'), btnFwd = document.getElementById('btnForward'), btnReload = document.getElementById('btnReload');
+  function updateHistoryButtons() {
+    if (btnBack) btnBack.disabled = !(iframe && iframe.contentWindow && iframe.contentWindow.history.length > 1);
+  }
+  if (btnBack) btnBack.onclick = () => { try { iframe.contentWindow.history.back(); } catch (e) {} };
+  if (btnFwd) btnFwd.onclick = () => { try { iframe.contentWindow.history.forward(); } catch (e) {} };
+  if (btnReload) btnReload.onclick = () => { try { iframe.contentWindow.location.reload(); } catch (e) { if (iframe) iframe.src = iframe.src; } };
+  document.querySelectorAll('.browser-bookmarks button').forEach(b => {
+    b.addEventListener('click', () => {
+      const n = b.dataset.nav || '';
+      if (n === 'local://toilet') showPanelView('toilet');
+      else if (n === 'local://widget') showPanelView('widget');
+      else if (b.dataset.external === '1') navigateTo(n);
+      else navigateTo(n);
     });
   });
-
-  btnMinPanel.addEventListener('click', () => {
+  document.querySelectorAll('.ptab').forEach(t => t.addEventListener('click', () => showPanelView(t.dataset.view)));
+  // ---- 最小化 / 全屏 ----
+  const btnMin = document.getElementById('btnMinPanel'), btnFull = document.getElementById('btnFull');
+  if (btnMin) btnMin.onclick = () => {
     isPanelMinimized = !isPanelMinimized;
     sidePanel.classList.toggle('minimized', isPanelMinimized);
-    btnMinPanel.textContent = isPanelMinimized ? '+' : '—';
-    btnMinPanel.title = isPanelMinimized ? '展开' : '最小化';
-    if (!isPanelMinimized) setTimeout(resizeToiletRenderer, 260);
-  });
-
-  btnFull.addEventListener('click', () => {
-    if (currentView === 'web') {
-      const target = currentUrl;
-      if (target && target !== 'about:blank') {
-        window.open(target, '_blank', 'noopener');
-      }
-    } else {
-      isPanelMax = !isPanelMax;
-      sidePanel.classList.toggle('panel-maximized', isPanelMax);
-      btnFull.textContent = isPanelMax ? '退出全屏' : '全屏';
-      setTimeout(resizeToiletRenderer, 180);
-    }
-  });
-
-  // ================= 自定义小组件 =================
-  const DEFAULT_WIDGET = {
-    title: '今日战术便签',
-    theme: 'blue',
-    content: '## 待办清单\n- [x] 点击右上角“编辑”自定义内容\n- [ ] 支持 - [ ] 待办事项，点击可勾选\n- [ ] 支持 ## 小标题\n\n## 备注\n这里可以写每日计划、灵感、倒计时或任何想记的东西，自动保存在浏览器本地。'
+    sidePanel.classList.remove('panel-maximized');
+    if (isPanelMinimized) sidePanel.style.width = 'auto';
+    else { const r = clampRect(currentRect()); sidePanel.style.width = (r.width || 420) + 'px'; applyRect(r); }
+    setTimeout(resizeToiletRenderer, 50);
   };
-
-  let widgetData = { ...DEFAULT_WIDGET };
-  try {
-    const saved = JSON.parse(localStorage.getItem('oldxh_custom_widget'));
-    if (saved && typeof saved.content === 'string') widgetData = { ...DEFAULT_WIDGET, ...saved };
-  } catch (e) {}
-
-  const widgetCard = document.getElementById('widgetCard');
-  const widgetTitleText = document.getElementById('widgetTitleText');
-  const widgetDisplay = document.getElementById('widgetDisplay');
-  const widgetEditor = document.getElementById('widgetEditor');
-  const widgetEditToggle = document.getElementById('widgetEditToggle');
-  const widgetTitleInput = document.getElementById('widgetTitleInput');
-  const widgetThemeSelect = document.getElementById('widgetThemeSelect');
-  const widgetContentInput = document.getElementById('widgetContentInput');
-  const widgetSave = document.getElementById('widgetSave');
-  const widgetCancel = document.getElementById('widgetCancel');
-  const widgetReset = document.getElementById('widgetReset');
-  const widgetInsertTodo = document.getElementById('widgetInsertTodo');
-  const widgetInsertHead = document.getElementById('widgetInsertHead');
-
-  function saveWidget() {
-    localStorage.setItem('oldxh_custom_widget', JSON.stringify(widgetData));
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function renderWidget() {
-    widgetTitleText.textContent = widgetData.title || '自定义小组件';
-    widgetCard.className = 'widget-card theme-' + (widgetData.theme || 'blue');
-
-    const lines = (widgetData.content || '').split('\n');
-    let html = '';
-    lines.forEach((line, idx) => {
-      const trimmed = line.trim();
-      if (!trimmed) { html += '<div style="height:6px"></div>'; return; }
-      if (trimmed.startsWith('## ')) {
-        html += `<h3>${escapeHtml(trimmed.slice(3))}</h3>`;
-        return;
-      }
-      const todoMatch = trimmed.match(/^- \[( |x|X)\]\s*(.*)$/);
-      if (todoMatch) {
-        const checked = todoMatch[1].toLowerCase() === 'x';
-        html += `
-          <label class="widget-todo${checked ? ' done' : ''}" data-line="${idx}">
-            <input type="checkbox" ${checked ? 'checked' : ''} data-line="${idx}" />
-            <span>${escapeHtml(todoMatch[2])}</span>
-          </label>
-        `;
-        return;
-      }
-      if (trimmed.startsWith('- ')) {
-        html += `<p>• ${escapeHtml(trimmed.slice(2))}</p>`;
-        return;
-      }
-      html += `<p>${escapeHtml(trimmed)}</p>`;
+  if (btnFull) btnFull.onclick = () => {
+    const max = sidePanel.classList.toggle('panel-maximized');
+    if (max) { isPanelMinimized = false; sidePanel.classList.remove('minimized'); }
+    else { const r = clampRect(currentRect()); applyRect(r); }
+    setTimeout(resizeToiletRenderer, 60);
+  };
+  // 最小化条也可拖动
+  let minDrag = null;
+  if (panelTabs) {
+    panelTabs.addEventListener('pointerdown', (e) => {
+      if (!isPanelMinimized) return;
+      const b = sidePanel.getBoundingClientRect();
+      minDrag = { x: e.clientX, y: e.clientY, left: b.left, top: b.top };
+      sidePanel.style.left = b.left + 'px'; sidePanel.style.top = b.top + 'px';
+      try { panelTabs.setPointerCapture(e.pointerId); } catch (_) {}
     });
-
-    widgetDisplay.innerHTML = html;
-
-    widgetDisplay.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        const lineIdx = parseInt(cb.dataset.line, 10);
-        const arr = (widgetData.content || '').split('\n');
-        if (arr[lineIdx] !== undefined) {
-          const rest = arr[lineIdx].replace(/^- \[( |x|X)\]\s*/, '');
-          arr[lineIdx] = `- [${cb.checked ? 'x' : ' '}] ${rest}`;
-          widgetData.content = arr.join('\n');
-          saveWidget();
-          renderWidget();
-        }
-      });
+    panelTabs.addEventListener('pointermove', (e) => {
+      if (!minDrag) return;
+      sidePanel.style.left = Math.max(4, Math.min(minDrag.left + e.clientX - minDrag.x, window.innerWidth - 80)) + 'px';
+      sidePanel.style.top = Math.max(4, Math.min(minDrag.top + e.clientY - minDrag.y, window.innerHeight - 40)) + 'px';
     });
+    const em = (e) => { minDrag = null; try { panelTabs.releasePointerCapture(e.pointerId); } catch (_) {} };
+    panelTabs.addEventListener('pointerup', em); panelTabs.addEventListener('pointercancel', em);
   }
-
-  widgetEditToggle.addEventListener('click', () => {
-    const showingEditor = widgetEditor.classList.contains('show');
-    if (showingEditor) {
-      widgetEditor.classList.remove('show');
-      widgetDisplay.style.display = 'block';
-      widgetEditToggle.textContent = '编辑';
-    } else {
-      widgetTitleInput.value = widgetData.title || '';
-      widgetThemeSelect.value = widgetData.theme || 'blue';
-      widgetContentInput.value = widgetData.content || '';
-      widgetEditor.classList.add('show');
-      widgetDisplay.style.display = 'none';
-      widgetEditToggle.textContent = '返回预览';
+  window.addEventListener('resize', () => {
+    if (!sidePanel.classList.contains('panel-maximized') && !isPanelMinimized) {
+      applyRect(clampRect(currentRect()));
     }
+    resizeToiletRenderer();
   });
-
-  widgetSave.addEventListener('click', () => {
-    widgetData.title = widgetTitleInput.value.trim() || '自定义小组件';
-    widgetData.theme = widgetThemeSelect.value;
-    widgetData.content = widgetContentInput.value;
-    saveWidget();
-    widgetEditor.classList.remove('show');
-    widgetDisplay.style.display = 'block';
-    widgetEditToggle.textContent = '编辑';
-    renderWidget();
-  });
-
-  widgetCancel.addEventListener('click', () => {
-    widgetEditor.classList.remove('show');
-    widgetDisplay.style.display = 'block';
-    widgetEditToggle.textContent = '编辑';
-  });
-
-  widgetReset.addEventListener('click', () => {
-    widgetData = { ...DEFAULT_WIDGET };
-    saveWidget();
-    widgetTitleInput.value = widgetData.title;
-    widgetThemeSelect.value = widgetData.theme;
-    widgetContentInput.value = widgetData.content;
-    renderWidget();
-  });
-
-  widgetInsertTodo.addEventListener('click', () => {
-    widgetContentInput.value += '\n- [ ] 新待办事项';
-    widgetContentInput.focus();
-  });
-
-  widgetInsertHead.addEventListener('click', () => {
-    widgetContentInput.value += '\n## 新标题';
-    widgetContentInput.focus();
-  });
+  // ================= 3D 厕所 =================
 
   // ================= 3D 厕所（保持之前对齐墙 + 质感） =================
   let tScene, tCamera, tRenderer;
@@ -1950,7 +1736,6 @@
   let isToiletDragging = false, lastMouseX = 0, lastMouseY = 0;
   let tViewMode = 'persp';
   let tReady = false;
-
   function resizeToiletRenderer() {
     if (!tRenderer || !tCamera) return;
     const wrap = document.getElementById('toiletCanvasWrap');
@@ -1962,7 +1747,6 @@
     tCamera.aspect = w / h;
     tCamera.updateProjectionMatrix();
   }
-
   function makeCanvasTex(w, h, drawFn, repX = 1, repY = 1, isBump = false) {
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
@@ -1975,22 +1759,23 @@
     if (!isBump && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
-
   function initToilet3D() {
     const wrap = document.getElementById('toiletCanvasWrap');
     if (!wrap) return;
-
     if (typeof THREE === 'undefined') {
       wrap.innerHTML = '<div style="padding:18px;color:#cdbf9e;font-size:12px;line-height:1.8;">3D 引擎未加载。</div>';
       return;
     }
-
     tScene = new THREE.Scene();
     tScene.background = new THREE.Color(0x10151f);
-    tScene.fog = new THREE.Fog(0x10151f, 20, 42);
-
+    tScene.fog = new THREE.Fog(0x10151f, 34, 74);
     tCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    tRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    try {
+      tRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      wrap.innerHTML = '<div style="padding:18px;color:#cdbf9e;font-size:12px;line-height:1.8;">当前环境无法创建 WebGL，3D 厕所无法显示。<br>请用支持 WebGL 的桌面浏览器（Chrome/Edge）打开，或在浏览器设置中开启硬件加速。</div>';
+      return;
+    }
     tRenderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     tRenderer.setSize(wrap.clientWidth || 420, wrap.clientHeight || 350, false);
     if (THREE.sRGBEncoding) tRenderer.outputEncoding = THREE.sRGBEncoding;
@@ -1999,7 +1784,6 @@
     tRenderer.shadowMap.enabled = true;
     if (THREE.PCFSoftShadowMap) tRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
     wrap.appendChild(tRenderer.domElement);
-
     try {
       const pmrem = new THREE.PMREMGenerator(tRenderer);
       const cv = document.createElement('canvas');
@@ -2016,53 +1800,45 @@
       tScene.environment = pmrem.fromEquirectangular(envTex).texture;
       pmrem.dispose();
     } catch (e) {}
-
     tScene.add(new THREE.HemisphereLight(0xf0f7ff, 0x3a4354, 0.85));
     tScene.add(new THREE.AmbientLight(0xffffff, 0.35));
-
     const dir = new THREE.DirectionalLight(0xeaf2ff, 0.85);
     dir.position.set(4, 9, 6);
     dir.castShadow = true;
     if (dir.shadow && dir.shadow.mapSize) dir.shadow.mapSize.set(1024, 1024);
     tScene.add(dir);
-
     const p1 = new THREE.PointLight(0xeaf4ff, 0.95, 14);
     p1.position.set(-0.8, 2.55, -1.2); tScene.add(p1);
     const p2 = new THREE.PointLight(0xdbeafe, 0.8, 14);
     p2.position.set(0.8, 2.55, 2.0); tScene.add(p2);
-
     tRoot = new THREE.Group();
     tScene.add(tRoot);
-
     buildToiletRoom();
-
     const el = tRenderer.domElement;
-    el.addEventListener('pointerdown', (e) => {
-      isToiletDragging = true;
-      lastMouseX = e.clientX; lastMouseY = e.clientY;
-      el.setPointerCapture && el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener('pointermove', (e) => {
+    wrap.style.touchAction = 'none';
+    const tDown = (e) => { if(e.button!==0 && e.type==='pointerdown') return; isToiletDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY; };
+    const tMove = (e) => {
       if (!isToiletDragging || tViewMode === 'top') return;
       const dx = e.clientX - lastMouseX, dy = e.clientY - lastMouseY;
       lastMouseX = e.clientX; lastMouseY = e.clientY;
       tYaw -= dx * 0.008;
-      tPitch = Math.max(0.14, Math.min(1.28, tPitch + dy * 0.006));
-    });
-    el.addEventListener('pointerup', () => { isToiletDragging = false; });
-    el.addEventListener('pointercancel', () => { isToiletDragging = false; });
+      tPitch = Math.max(0.14, Math.min(1.45, tPitch + dy * 0.006));
+    };
+    const tUp = () => { isToiletDragging = false; };
+    wrap.addEventListener('pointerdown', tDown);
+    window.addEventListener('pointermove', tMove, {passive:false});
+    window.addEventListener('pointerup', tUp);
+    window.addEventListener('pointercancel', tUp);
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
       if (tViewMode === 'top') return;
       tDist = Math.max(6.8, Math.min(19, tDist + e.deltaY * 0.012));
     }, { passive: false });
-
     tReady = true;
     resizeToiletRenderer();
     updateToiletCamera();
     renderToiletLoop();
   }
-
   function addBox(parent, w, h, d, x, y, z, material, rotY = 0) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     m.position.set(x, y, z);
@@ -2071,11 +1847,9 @@
     parent.add(m);
     return m;
   }
-
   function buildToiletRoom() {
     const W = 4.6, D = 7.0, H = 2.8;
     const halfW = W / 2, halfD = D / 2, wallT = 0.16;
-
     const floorTileTex = makeCanvasTex(512, 512, (c, w, h) => {
       c.fillStyle = '#bcc7d6'; c.fillRect(0, 0, w, h);
       const tile = w / 4;
@@ -2099,7 +1873,6 @@
         c.beginPath(); c.moveTo(0, i * tile); c.lineTo(w, i * tile); c.stroke();
       }
     }, 3, 4.5);
-
     const floorBump = makeCanvasTex(256, 256, (c, w, h) => {
       c.fillStyle = '#888'; c.fillRect(0, 0, w, h);
       c.strokeStyle = '#222'; c.lineWidth = 4;
@@ -2109,7 +1882,6 @@
         c.beginPath(); c.moveTo(0, i * tile); c.lineTo(w, i * tile); c.stroke();
       }
     }, 3, 4.5, true);
-
     const wallTileTex = makeCanvasTex(512, 512, (c, w, h) => {
       c.fillStyle = '#e7eef7'; c.fillRect(0, 0, w, h);
       const cols = 6, rows = 10;
@@ -2131,7 +1903,6 @@
         c.beginPath(); c.moveTo(0, j * th); c.lineTo(w, j * th); c.stroke();
       }
     }, 2.6, 1.8);
-
     const ceramicMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff, roughness: 0.12, metalness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.08
     });
@@ -2153,41 +1924,40 @@
       color: 0x9ad4ff, roughness: 0.08, metalness: 0.1,
       transparent: true, opacity: 0.42, clearcoat: 1.0
     });
-
     const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), floorMat);
     floor.position.set(0, -0.04, 0);
     floor.receiveShadow = true;
     tRoot.add(floor);
-
     const aisleMat = new THREE.MeshStandardMaterial({ color: 0x2a3f5c, roughness: 0.75, metalness: 0.12 });
     addBox(tRoot, 1.05, 0.012, D - 0.5, 0, 0.008, 0, aisleMat);
-
-    const ceil = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), new THREE.MeshStandardMaterial({ color: 0xd7e0ec, roughness: 0.85 }));
-    ceil.position.set(0, H + 0.03, 0);
-    tRoot.add(ceil);
-
+    // 屋顶：默认拆掉（隐藏），点“屋顶”按钮可装回
+    const roofMesh = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), new THREE.MeshStandardMaterial({ color: 0xd7e0ec, roughness: 0.85, side: THREE.DoubleSide }));
+    roofMesh.position.set(0, H + 0.03, 0);
+    roofMesh.visible = false;
+    tRoot.add(roofMesh);
+    window.__roofMesh = roofMesh;
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xf3f9ff });
-    addBox(tRoot, 0.9, 0.03, 1.5, 0, H - 0.02, -1.3, lampMat);
-    addBox(tRoot, 0.9, 0.03, 1.5, 0, H - 0.02, 1.9, lampMat);
-
+    const lampRodMat = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.5, metalness: 0.6 });
+    // 吊灯（屋顶拆掉后不悬空挡视线）
+    [-1.3, 1.9].forEach(function(z){
+      addBox(tRoot, 0.026, 0.44, 0.026, 0, H - 0.22, z, lampRodMat);
+      addBox(tRoot, 0.60, 0.05, 0.60, 0, H - 0.445, z, lampMat);
+    });
     const winX1 = -0.15, winX2 = 1.25, winY1 = 1.2, winY2 = 2.25;
     addBox(tRoot, (winX1 + halfW), H, wallT, (-halfW + winX1) / 2, H / 2, -halfD, wallMat);
     addBox(tRoot, (halfW - winX2), H, wallT, (winX2 + halfW) / 2, H / 2, -halfD, wallMat);
     addBox(tRoot, (winX2 - winX1), winY1, wallT, (winX1 + winX2) / 2, winY1 / 2, -halfD, wallMat);
     addBox(tRoot, (winX2 - winX1), (H - winY2), wallT, (winX1 + winX2) / 2, (winY2 + H) / 2, -halfD, wallMat);
-
     addBox(tRoot, (winX2 - winX1) - 0.08, (winY2 - winY1) - 0.08, 0.03, (winX1 + winX2) / 2, (winY1 + winY2) / 2, -halfD, glassMat);
     addBox(tRoot, (winX2 - winX1), 0.06, wallT + 0.08, (winX1 + winX2) / 2, winY1, -halfD, darkMetalMat);
     addBox(tRoot, (winX2 - winX1), 0.06, wallT + 0.08, (winX1 + winX2) / 2, winY2, -halfD, darkMetalMat);
     addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX1, (winY1 + winY2) / 2, -halfD, darkMetalMat);
     addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX2, (winY1 + winY2) / 2, -halfD, darkMetalMat);
     addBox(tRoot, 0.045, (winY2 - winY1), wallT + 0.06, (winX1 + winX2) / 2, (winY1 + winY2) / 2, -halfD, darkMetalMat);
-
     addBox(tRoot, wallT, H, D, -halfW, H / 2, 0, wallMat);
     addBox(tRoot, wallT, H, D, halfW, H / 2, 0, wallMat);
     addBox(tRoot, 0.04, 1.05, D - 0.1, -halfW + 0.08, 0.52, 0, accentWallMat);
     addBox(tRoot, 0.04, 1.05, D - 0.1, halfW - 0.08, 0.52, 0, accentWallMat);
-
     const doorX1 = 0.02, doorX2 = 1.02, doorH = 2.1;
     addBox(tRoot, (doorX1 + halfW), H, wallT, (-halfW + doorX1) / 2, H / 2, halfD, wallMat);
     addBox(tRoot, (halfW - doorX2), H, wallT, (doorX2 + halfW) / 2, H / 2, halfD, wallMat);
@@ -2195,7 +1965,6 @@
     addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX1, doorH / 2, halfD, darkMetalMat);
     addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX2, doorH / 2, halfD, darkMetalMat);
     addBox(tRoot, doorX2 - doorX1, 0.07, wallT + 0.08, (doorX1 + doorX2) / 2, doorH, halfD, darkMetalMat);
-
     const doorW = doorX2 - doorX1;
     const doorPivot = new THREE.Group();
     doorPivot.position.set(doorX1, 0, halfD - 0.04);
@@ -2207,7 +1976,6 @@
     addBox(doorPivot, 0.34, 0.48, 0.05, doorW * 0.55, 1.48, 0, glassMat);
     addBox(doorPivot, 0.05, 0.16, 0.12, doorW - 0.16, 1.0, -0.05, chromeMat);
     doorPivot.rotation.y = -1.08;
-
     const arcPts = [];
     const arcR = doorW - 0.08;
     for (let i = 0; i <= 22; i++) {
@@ -2219,33 +1987,26 @@
       new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.75 })
     );
     tRoot.add(arcLine);
-
     // 对齐横墙
     const alignZ = 1.42;
     const alignWallH = 2.45;
     const alignWallT = 0.14;
     const corridorHalf = 0.58;
     const leftAlignW = halfW - corridorHalf;
-
     addBox(tRoot, leftAlignW, alignWallH, alignWallT, -halfW + leftAlignW / 2, alignWallH / 2, alignZ, partitionMat);
     addBox(tRoot, leftAlignW, alignWallH, alignWallT, halfW - leftAlignW / 2, alignWallH / 2, alignZ, partitionMat);
-
     addBox(tRoot, leftAlignW + 0.02, 0.06, alignWallT + 0.04, -halfW + leftAlignW / 2, alignWallH + 0.03, alignZ, chromeMat);
     addBox(tRoot, leftAlignW + 0.02, 0.06, alignWallT + 0.04, halfW - leftAlignW / 2, alignWallH + 0.03, alignZ, chromeMat);
     addBox(tRoot, leftAlignW, 0.12, alignWallT + 0.03, -halfW + leftAlignW / 2, 0.06, alignZ, darkMetalMat);
     addBox(tRoot, leftAlignW, 0.12, alignWallT + 0.03, halfW - leftAlignW / 2, 0.06, alignZ, darkMetalMat);
-
     addBox(tRoot, 0.08, alignWallH, alignWallT + 0.06, -corridorHalf, alignWallH / 2, alignZ, chromeMat);
     addBox(tRoot, 0.08, alignWallH, alignWallT + 0.06, corridorHalf, alignWallH / 2, alignZ, chromeMat);
     addBox(tRoot, corridorHalf * 2, 0.18, alignWallT + 0.04, 0, 2.18, alignZ, partitionMat);
-
     createUrinal(-1.64, 1.08, -2.98, Math.PI * 0.5, ceramicMat, ceramicShadeMat, chromeMat);
     addBox(tRoot, 0.05, 1.25, 0.52, -1.92, 1.12, -2.92, partitionMat);
-
     const urinalZ = [-2.62, -1.36, -0.10, 1.02];
     const urinalX = halfW - 0.24;
     urinalZ.forEach(z => createUrinal(urinalX, 1.08, z, -Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat));
-
     const dividerZ = [-3.22, -1.98, -0.73, 0.50, 1.35];
     dividerZ.forEach(z => {
       const div = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.32, 0.045), partitionMat);
@@ -2254,13 +2015,11 @@
       tRoot.add(div);
       addBox(tRoot, 0.60, 0.035, 0.06, halfW - 0.30, 1.895, z, chromeMat);
     });
-
     const stallZCenters = [-2.18, -0.62, 0.90];
     const stallDepthX = 1.38;
     const stallH = 1.92;
     const frontX = -halfW + stallDepthX;
     const partZ = [-2.92, -1.40, 0.14, 1.35];
-
     partZ.forEach(z => {
       addBox(tRoot, stallDepthX, stallH, 0.06, -halfW + stallDepthX / 2, stallH / 2, z, partitionMat);
       addBox(tRoot, stallDepthX + 0.02, 0.035, 0.07, -halfW + stallDepthX / 2, stallH + 0.017, z, chromeMat);
@@ -2268,7 +2027,6 @@
     [-2.92, -1.40, 0.14, 1.35].forEach(z => {
       addBox(tRoot, 0.07, stallH, 0.07, frontX, stallH / 2, z, chromeMat);
     });
-
     stallZCenters.forEach((zc, idx) => {
       addBox(tRoot, 1.02, 0.16, 1.12, -halfW + 0.56, 0.08, zc, new THREE.MeshStandardMaterial({
         color: 0xd8e2ef, roughness: 0.35, metalness: 0.15
@@ -2289,7 +2047,6 @@
       tRoot.add(tank);
       addBox(tRoot, 0.05, 0.34, 0.05, -halfW + 0.20, 0.90, zc, chromeMat);
       addBox(tRoot, 0.08, 0.06, 0.16, -halfW + 0.20, 0.80, zc, chromeMat);
-
       const dPivot = new THREE.Group();
       dPivot.position.set(frontX, 0, zc - 0.58);
       tRoot.add(dPivot);
@@ -2300,7 +2057,6 @@
       addBox(dPivot, 0.06, 0.10, 0.08, 0.03, 0.96, 0.84, chromeMat);
       dPivot.rotation.y = idx % 2 === 0 ? 0.45 : -0.45;
     });
-
     const vanityGroup = new THREE.Group();
     vanityGroup.position.set(1.55, 0, 2.45);
     tRoot.add(vanityGroup);
@@ -2314,11 +2070,9 @@
       color: 0xdff1ff, roughness: 0.04, metalness: 0.92
     }));
     addBox(vanityGroup, 0.05, 0.92, 1.08, 0.52, 1.48, 0, darkMetalMat);
-
     const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.015, 12), darkMetalMat);
     drain.position.set(0, 0.015, 0.4);
     tRoot.add(drain);
-
     const roomEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)),
       new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.2 })
@@ -2326,49 +2080,41 @@
     roomEdges.position.set(0, H / 2, 0);
     tRoot.add(roomEdges);
   }
-
   function createUrinal(x, y, z, rotY, ceramicMat, ceramicShadeMat, chromeMat) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     g.rotation.y = rotY;
-
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.82, 0.10), ceramicMat);
     back.position.set(0, 0, 0.04);
     back.castShadow = true;
     g.add(back);
-
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 16, 1, false, 0, Math.PI), ceramicMat);
     bowl.rotation.x = Math.PI / 2;
     bowl.rotation.z = Math.PI;
     bowl.position.set(0, -0.10, -0.14);
     bowl.castShadow = true;
     g.add(bowl);
-
     const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.34, 14, 1, false, 0, Math.PI), ceramicShadeMat);
     inner.rotation.x = Math.PI / 2;
     inner.rotation.z = Math.PI;
     inner.position.set(0, -0.10, -0.175);
     g.add(inner);
-
     const valve = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.09), chromeMat);
     valve.position.set(0, 0.36, -0.08);
     g.add(valve);
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 10), chromeMat);
     pipe.position.set(0, 0.42, 0.02);
     g.add(pipe);
-
     const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshBasicMaterial({ color: 0x60a5fa }));
     led.position.set(0, 0.37, -0.13);
     g.add(led);
-
     tRoot.add(g);
     return g;
   }
-
   function updateToiletCamera() {
     if (!tCamera) return;
     if (tViewMode === 'top') {
-      tCamera.position.set(0, 14.5, 0.01);
+      tCamera.position.set(0, 12.6, 0.01);
       tCamera.up.set(0, 0, -1);
       tCamera.lookAt(0, 0, 0);
       return;
@@ -2380,15 +2126,13 @@
     tCamera.position.set(cx, cy, cz);
     tCamera.lookAt(0, 0.95, 0);
   }
-
   function renderToiletLoop() {
     if (!tReady) return;
     tAnimId = requestAnimationFrame(renderToiletLoop);
-    if (currentView !== 'toilet' || isPanelMinimized) return;
+    if (currentView !== 'toilet') return;
     updateToiletCamera();
     tRenderer.render(tScene, tCamera);
   }
-
   document.getElementById('btnPerspective').onclick = () => {
     tViewMode = 'persp'; tYaw = 0.52; tPitch = 0.56; tDist = 11.6; updateToiletCamera();
   };
@@ -2398,25 +2142,160 @@
   document.getElementById('btnReset').onclick = () => {
     tViewMode = 'persp'; tYaw = 0.52; tPitch = 0.56; tDist = 11.6; updateToiletCamera();
   };
+  document.getElementById('btnRoof').onclick = () => {
+    const m = window.__roofMesh;
+    if (!m) return;
+    m.visible = !m.visible;
+    document.getElementById('btnRoof').textContent = m.visible ? '拆屋顶' : '装屋顶';
+  };
+  // ================= 小组件（自定义） =================
+  const WIDGET_KEY = 'miniBrowser.widget.v1';
+  const WIDGET_DEFAULT = {
+    title: '自定义小组件',
+    theme: 'blue',
+    content: '## 欢迎\n- [ ] 点右上角“编辑”自定义我\n- [x] 支持待办勾选\n在这里写任意文本，自动保存。'
+  };
+  function loadWidgetState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(WIDGET_KEY));
+      if (s && typeof s === 'object') return Object.assign({}, WIDGET_DEFAULT, s);
+    } catch (e) {}
+    return Object.assign({}, WIDGET_DEFAULT);
+  }
+  function saveWidgetState(st) {
+    try { localStorage.setItem(WIDGET_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  // 极简 markdown：## 标题 / - [ ] 待办 / - [x] 已完成 / 普通段落
+  function renderWidgetContent(content) {
+    const lines = String(content || '').split(/\r?\n/);
+    let html = '';
+    lines.forEach(line => {
+      const t = line.trimEnd();
+      if (!t.trim()) { html += ''; return; }
+      let m;
+      if (m = t.match(/^##\s+(.*)$/)) {
+        html += '<h3>' + escapeHtml(m[1]) + '</h3>';
+      } else if (m = t.match(/^\s*-\s\[( |x|X)\]\s*(.*)$/)) {
+        const done = m[1].toLowerCase() === 'x';
+        html += '<label class="widget-todo' + (done ? ' done' : '') + '"><input type="checkbox" ' + (done ? 'checked' : '') + '><span>' + escapeHtml(m[2]) + '</span></label>';
+      } else if (m = t.match(/^\s*[-*]\s+(.*)$/)) {
+        html += '<p>· ' + escapeHtml(m[1]) + '</p>';
+      } else {
+        html += '<p>' + escapeHtml(t) + '</p>';
+      }
+    });
+    return html || '<p style="opacity:.6">（空）</p>';
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function applyWidgetTheme(theme) {
+    const card = document.getElementById('widgetCard');
+    if (!card) return;
+    card.className = 'widget-card theme-' + (theme || 'blue');
+  }
+  function renderWidget() {
+    const st = loadWidgetState();
+    const titleEl = document.getElementById('widgetTitleText');
+    const dispEl = document.getElementById('widgetDisplay');
+    const titleInput = document.getElementById('widgetTitleInput');
+    const contentInput = document.getElementById('widgetContentInput');
+    const themeSelect = document.getElementById('widgetThemeSelect');
+    if (titleEl) titleEl.textContent = st.title || '自定义小组件';
+    if (dispEl) {
+      dispEl.innerHTML = renderWidgetContent(st.content);
+      // 待办勾选交互
+      dispEl.querySelectorAll('.widget-todo input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const cur = loadWidgetState();
+          const lines = String(cur.content || '').split(/\r?\n/);
+          let i = 0;
+          cur.content = lines.map(l => {
+            const m = l.match(/^\s*-\s\[( |x|X)\]\s*(.*)$/);
+            if (!m) return l;
+            i++;
+            const hit = (i === (function(){ let k=0,idx=-1; lines.forEach((ll,j)=>{ if(/^\s*-\s\[( |x|X)\]/.test(ll)){k++; if(ll===l&&idx<0) idx=k; } }); return idx; })());
+            return hit ? ('- [' + (cb.checked ? 'x' : ' ') + '] ' + m[2]) : l;
+          }).join('\n');
+          saveWidgetState(cur);
+          renderWidget();
+        });
+      });
+    }
+    if (titleInput) titleInput.value = st.title || '';
+    if (contentInput) contentInput.value = st.content || '';
+    if (themeSelect) themeSelect.value = st.theme || 'blue';
+    applyWidgetTheme(st.theme);
+  }
+  function initWidgetModule() {
+    const editToggle = document.getElementById('widgetEditToggle');
+    const editor = document.getElementById('widgetEditor');
+    const btnSave = document.getElementById('widgetSave');
+    const btnCancel = document.getElementById('widgetCancel');
+    const btnReset = document.getElementById('widgetReset');
+    const btnTodo = document.getElementById('widgetInsertTodo');
+    const btnHead = document.getElementById('widgetInsertHead');
+    const contentInput = document.getElementById('widgetContentInput');
+    function openEditor() { if (editor) editor.classList.add('show'); renderWidget(); }
+    function closeEditor() { if (editor) editor.classList.remove('show'); }
+    if (editToggle) editToggle.onclick = () => {
+      if (editor && editor.classList.contains('show')) closeEditor(); else openEditor();
+    };
+    if (btnSave) btnSave.onclick = () => {
+      const st = loadWidgetState();
+      const ti = document.getElementById('widgetTitleInput');
+      const ci = document.getElementById('widgetContentInput');
+      const ts = document.getElementById('widgetThemeSelect');
+      if (ti) st.title = ti.value.trim() || '自定义小组件';
+      if (ci) st.content = ci.value;
+      if (ts) st.theme = ts.value;
+      saveWidgetState(st);
+      renderWidget();
+      closeEditor();
+    };
+    if (btnCancel) btnCancel.onclick = closeEditor;
+    if (btnReset) btnReset.onclick = () => {
+      saveWidgetState(Object.assign({}, WIDGET_DEFAULT));
+      renderWidget();
+      closeEditor();
+    };
+    function insertAt(text) {
+      if (!contentInput) return;
+      const pos = contentInput.selectionStart != null ? contentInput.selectionStart : contentInput.value.length;
+      const v = contentInput.value;
+      contentInput.value = v.slice(0, pos) + text + v.slice(pos);
+      contentInput.focus();
+      contentInput.selectionStart = contentInput.selectionEnd = pos + text.length;
+    }
+    if (btnTodo) btnTodo.onclick = () => insertAt('\n- [ ] 新待办');
+    if (btnHead) btnHead.onclick = () => insertAt('\n## 小标题\n');
+    const themeSelect = document.getElementById('widgetThemeSelect');
+    if (themeSelect) themeSelect.onchange = () => applyWidgetTheme(themeSelect.value);
+  }
 
   // ================= 启动 =================
-  window.addEventListener('load', () => {
-    resizeCanvas();
-    initThreeBody();
-    drawStars();
-    requestAnimationFrame(animate);
-    setInterval(updateTime, 1000);
-    updateTime();
-
-    initToilet3D();
-    renderWidget();
-    updateHistoryButtons();
-    urlInput.value = 'local://toilet';
-
-    setTimeout(resizeToiletRenderer, 50);
-    setTimeout(resizeToiletRenderer, 300);
-  });
-
+  function bootAll(){
+    // 背景（星空/三体）
+    try{ resizeCanvas(); initThreeBody(); drawStars(); requestAnimationFrame(animate); }catch(e){}
+    // 时钟
+    try{ setInterval(updateTime, 1000); updateTime(); }catch(e){}
+    // 先切到 3D 厕所视图并初始化 3D（关键：即使其它模块报错，3D 也要能出来）
+    try{ showPanelView('toilet'); }catch(e){}
+    try{ initToilet3D(); }catch(e){ console.warn('initToilet3D failed', e); }
+    // 小组件（独立 try，缺失/报错不影响 3D）
+    try{ if (typeof initWidgetModule === 'function') initWidgetModule(); }catch(e){ console.warn('initWidgetModule failed', e); }
+    try{ if (typeof renderWidget === 'function') renderWidget(); }catch(e){ console.warn('renderWidget failed', e); }
+    try{ updateHistoryButtons(); }catch(e){}
+    [60,300,800].forEach(t=>setTimeout(()=>{ try{ resizeToiletRenderer(); }catch(e){} }, t));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAll);
+  else bootAll();
+  window.addEventListener('load', () => { setTimeout(resizeToiletRenderer, 100); setTimeout(resizeToiletRenderer, 500); });
+  // three.js CDN 加载失败兜底
+  setTimeout(() => {
+    const wrap = document.getElementById('toiletCanvasWrap');
+    if (wrap && typeof THREE === 'undefined') wrap.innerHTML = '<div style="padding:18px;color:#cdbf9e;font-size:12px;line-height:1.8;">3D 引擎加载失败（网络/CDN 问题）。<br>可联网后刷新重试，或把 three.min.js 放到同目录本地引用。</div>';
+  }, 4000);
   window.addEventListener('resize', () => {
     resizeCanvas();
     resizeToiletRenderer();

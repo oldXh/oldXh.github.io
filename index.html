@@ -591,12 +591,20 @@
         <button class="browser-icon-btn" id="btnBack" title="后退">←</button>
         <button class="browser-icon-btn" id="btnForward" title="前进">→</button>
         <button class="browser-icon-btn" id="btnReload" title="刷新">↻</button>
-        <input id="urlInput" type="text" placeholder="输入网址，或 local://toilet / local://widget" />
+        <select id="engineSelect" title="选择搜索引擎" style="max-width:72px;background:rgba(255,255,255,.06);border:1px solid rgba(96,165,250,.25);color:#cdbf9e;font-family:var(--mono);font-size:11px;padding:6px 2px;border-radius:6px;outline:none;cursor:pointer">
+          <option value="https://www.bing.com/search?q=">必应</option>
+          <option value="https://www.baidu.com/s?wd=">百度</option>
+          <option value="https://duckduckgo.com/?q=">DDG</option>
+          <option value="https://www.google.com/search?q=">谷歌</option>
+        </select>
+        <input id="urlInput" type="text" placeholder="输入网址回车前往；输入文字则搜索；local://toilet" />
         <button class="browser-go-btn" id="btnGo">前往</button>
+        <button class="browser-icon-btn" id="btnOpenExt" title="在新标签页打开当前地址">↗</button>
       </div>
       <div class="browser-bookmarks" id="bookmarksBar">
         <button data-nav="local://toilet">3D厕所</button>
         <button data-nav="local://widget">小组件</button>
+        <button data-nav="__newtab">＋新标签</button>
         <button data-nav="aboutus.html">公告📢</button>
         <button data-nav="almanac.html">黄历📜</button>
         <button data-nav="fortune.html">算命🔮</button>
@@ -694,8 +702,89 @@
     stars: [],
     planet: { x: 0, y: 0, vx: 0, vy: 0, r: 11, trail: [], heat: 0, hitShake: 0 },
     ships: [], particles: [], rings: [], deadlines: [], impacts: [],
-    lastSpawn: 0, lastImpact: 0, t: 0
+    lastSpawn: 0, lastImpact: 0, t: 0,
+    // 彩蛋：长按S毁灭三体星系
+    destroyed: false,
+    doomCharge: 0,        // 长按进度 0~1
+    doomHolding: false,
+    debris: [],           // 残骸
+    shockwaves: []        // 毁灭冲击波
   };
+  // ============ 彩蛋：长按 S 毁灭三体星系（三体III·死神永生） ============
+  const DOOM_HOLD_TIME = 0.85; // 需要长按的秒数
+  function triggerDoomsday() {
+    if (TB.destroyed) return;
+    TB.destroyed = true;
+    TB.doomCharge = 0;
+    TB.doomHolding = false;
+    TB.ships = [];
+    TB.deadlines = [];
+    TB.impacts = [];
+    TB.rings = [];
+    // 每颗恒星炸成一片残骸
+    const all = [];
+    TB.stars.forEach(s => all.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, r: s.r, colorA: s.colorA, colorB: s.colorB, isStar: true }));
+    all.push({ x: TB.planet.x, y: TB.planet.y, vx: TB.planet.vx, vy: TB.planet.vy, r: TB.planet.r, colorA: '#60a5fa', colorB: '#cfe8ff', isStar: false });
+    TB.debris = [];
+    all.forEach(body => {
+      const n = body.isStar ? 14 : 8;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 18 + Math.random() * 62;
+        const rr = body.r * (0.16 + Math.random() * 0.28);
+        TB.debris.push({
+          x: body.x + Math.cos(a) * body.r * 0.4,
+          y: body.y + Math.sin(a) * body.r * 0.4,
+          vx: body.vx * 0.4 + Math.cos(a) * spd,
+          vy: body.vy * 0.4 + Math.sin(a) * spd,
+          r: Math.max(1.5, rr),
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 3,
+          color: Math.random() < 0.5 ? body.colorA : body.colorB,
+          hot: body.isStar ? 1 : 0.4,
+          verts: makeDebrisShape()
+        });
+      }
+      // 每具残骸中心来一圈冲击波
+      TB.shockwaves.push({ x: body.x, y: body.y, r: body.r, max: body.r * 9, life: 1, color: body.colorB });
+    });
+    TB.shockwaves.push({ x: 0, y: 0, r: 10, max: 420, life: 1, color: '#ffffff' });
+    showDoomHint('☠ 三体星系已被二维打击 · 仅余残骸（按 R 重置）');
+  }
+  function makeDebrisShape() {
+    const pts = [];
+    const n = 5 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const rr = 0.6 + Math.random() * 0.5;
+      pts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr });
+    }
+    return pts;
+  }
+  function resetUniverse() {
+    TB.destroyed = false;
+    TB.doomCharge = 0;
+    TB.doomHolding = false;
+    TB.debris = [];
+    TB.shockwaves = [];
+    initThreeBody();
+    const hint = document.getElementById('doomHint');
+    if (hint) hint.style.display = 'none';
+  }
+  function showDoomHint(text) {
+    let hint = document.getElementById('doomHint');
+    if (!hint) {
+      hint = document.createElement('div');
+      hint.id = 'doomHint';
+      hint.style.cssText = 'position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:60;' +
+        'font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:#ff9d7a;' +
+        'background:rgba(20,4,2,.82);border:1px solid rgba(255,90,60,.5);border-radius:6px;' +
+        'padding:7px 14px;box-shadow:0 0 18px rgba(255,60,30,.35);pointer-events:none;text-align:center;';
+      document.getElementById('stage').appendChild(hint);
+    }
+    hint.textContent = text;
+    hint.style.display = 'block';
+  }
   function resizeCanvas() {
     const stage = document.getElementById('stage');
     width = canvas.width = tbCanvas.width = stage.clientWidth;
@@ -768,7 +857,7 @@
   // 防撞硬分离：恒星之间 / 恒星与行星之间永不重叠
   function resolveCollisions() {
     const stars = TB.stars;
-    const pad = 12;
+    const pad = 9;
     for (let i = 0; i < stars.length; i++) {
       for (let j = i + 1; j < stars.length; j++) {
         const a = stars[i], b = stars[j];
@@ -777,17 +866,32 @@
         const minD = a.r + b.r + pad;
         if (d < minD && d > 0.001) {
           const nx = dx / d, ny = dy / d;
+          // 切向单位向量
+          const tx = -ny, ty = nx;
           const overlap = (minD - d) * 0.5;
           a.x -= nx * overlap; a.y -= ny * overlap;
           b.x += nx * overlap; b.y += ny * overlap;
-          // 交换/修正法向相对速度，避免继续穿透
+          // 相对速度分解为法向/切向
           const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
           const vn = rvx * nx + rvy * ny;
+          const vt = rvx * tx + rvy * ty;
           if (vn < 0) {
-            const imp = -vn * 0.85;
+            // 弹性反弹：只反转法向接近分量（保留大部分动能）
+            const imp = -vn * 0.62;
             a.vx -= nx * imp * 0.5; a.vy -= ny * imp * 0.5;
             b.vx += nx * imp * 0.5; b.vy += ny * imp * 0.5;
           }
+          // 关键：靠近时注入切向速度形成绕转，避免引力与分离力抵消后“磕住不动”
+          const totalM = a.m + b.m;
+          const boost = Math.min(Math.abs(vt) * 0.5 + 7, 26) * (minD - d) / minD;
+          const aShare = b.m / totalM, bShare = a.m / totalM;
+          // 依据质心角动量方向决定旋转朝向，保证三体整体不塌缩
+          const cx = (a.x + b.x) * 0.5, cy = (a.y + b.y) * 0.5;
+          const L = (a.x - cx) * (a.vy) - (a.y - cy) * (a.vx)
+                  + (b.x - cx) * (b.vy) - (b.y - cy) * (b.vx);
+          const dir = L >= 0 ? 1 : -1;
+          a.vx += tx * boost * aShare * dir; a.vy += ty * boost * aShare * dir;
+          b.vx -= tx * boost * bShare * dir; b.vy -= ty * boost * bShare * dir;
         }
       }
     }
@@ -810,6 +914,38 @@
     }
   }
   function stepThreeBody(dt) {
+    // 毁灭态：只推进残骸与冲击波，不再跑三体引力
+    if (TB.destroyed) {
+      for (const d of TB.debris) {
+        d.x += d.vx * dt; d.y += d.vy * dt;
+        d.vx *= 0.992; d.vy *= 0.992;
+        d.rot += d.vr * dt;
+        d.hot *= Math.exp(-0.5 * dt);
+        const rr = Math.hypot(d.x, d.y);
+        if (rr > 320) { d.vx -= (d.x / rr) * 8 * dt; d.vy -= (d.y / rr) * 8 * dt; }
+      }
+      for (const w of TB.shockwaves) {
+        w.r += (w.max - w.r) * Math.min(1, dt * 2.2);
+        w.life -= dt * 0.9;
+      }
+      TB.shockwaves = TB.shockwaves.filter(w => w.life > 0);
+      TB.debris = TB.debris.filter(d => Math.hypot(d.x, d.y) < 360);
+      // 长按进度条衰减显示
+      if (TB.doomCharge > 0) {
+        TB.doomCharge = Math.max(0, TB.doomCharge - dt);
+        updateDoomBar();
+      }
+      return;
+    }
+    // 长按 S 充能（彩蛋）
+    if (TB.doomHolding) {
+      TB.doomCharge += dt;
+      updateDoomBar();
+      if (TB.doomCharge >= DOOM_HOLD_TIME) { triggerDoomsday(); return; }
+    } else if (TB.doomCharge > 0) {
+      TB.doomCharge = Math.max(0, TB.doomCharge - dt * 1.5);
+      updateDoomBar();
+    }
     const G = 2350;
     const eps2 = 28 * 28;
     const stars = TB.stars;
@@ -841,8 +977,15 @@
         stars[i].vx = (stars[i].vx / sp) * 95;
         stars[i].vy = (stars[i].vy / sp) * 95;
       }
-      stars[i].vx *= 0.9988;
-      stars[i].vy *= 0.9988;
+      // 极低阻尼 + 速度下限，保证三体永远不会“磕住不动”
+      stars[i].vx *= 0.9997;
+      stars[i].vy *= 0.9997;
+      const sp2 = Math.hypot(stars[i].vx, stars[i].vy);
+      if (sp2 < 8 && sp2 > 0.01) {
+        const ka = (Math.sin(stars[i].x * 12.9 + stars[i].y * 78.2 + TB.t) > 0 ? 1 : -1);
+        stars[i].vx += (-stars[i].y / (sp2 || 1)) * 6 * ka * 0.016;
+        stars[i].vy += ( stars[i].x / (sp2 || 1)) * 6 * ka * 0.016;
+      }
       stars[i].x += stars[i].vx * dt;
       stars[i].y += stars[i].vy * dt;
       stars[i].trail.push({ x: stars[i].x, y: stars[i].y });
@@ -1068,6 +1211,61 @@
     tbCtx.clearRect(0, 0, width, height);
     const cx = width / 2, cy = height / 2;
     const time = TB.t;
+    // ==== 毁灭态：只画残骸与冲击波 ====
+    if (TB.destroyed) {
+      const neb = tbCtx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.6);
+      neb.addColorStop(0, 'rgba(60,20,10,0.22)');
+      neb.addColorStop(0.5, 'rgba(20,8,6,0.10)');
+      neb.addColorStop(1, 'rgba(0,0,0,0)');
+      tbCtx.fillStyle = neb;
+      tbCtx.fillRect(0, 0, width, height);
+      // 冲击波
+      tbCtx.save();
+      tbCtx.globalCompositeOperation = 'lighter';
+      for (const w of TB.shockwaves) {
+        const sp = worldToScreen(w.x, w.y);
+        const rr = w.r * currentScale;
+        const a = Math.max(0, w.life);
+        const g = tbCtx.createRadialGradient(sp.x, sp.y, rr * 0.7, sp.x, sp.y, rr);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.7, `rgba(255,180,120,${0.28 * a})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        tbCtx.fillStyle = g;
+        tbCtx.beginPath(); tbCtx.arc(sp.x, sp.y, rr, 0, Math.PI * 2); tbCtx.fill();
+        tbCtx.strokeStyle = `rgba(255,220,180,${0.5 * a})`;
+        tbCtx.lineWidth = 1.4;
+        tbCtx.stroke();
+      }
+      tbCtx.restore();
+      // 残骸碎片
+      for (const d of TB.debris) {
+        const sp = worldToScreen(d.x, d.y);
+        const rr = Math.max(1, d.r * currentScale);
+        tbCtx.save();
+        tbCtx.translate(sp.x, sp.y);
+        tbCtx.rotate(d.rot);
+        if (d.hot > 0.05) {
+          tbCtx.shadowColor = d.color;
+          tbCtx.shadowBlur = 10 * d.hot;
+        }
+        tbCtx.beginPath();
+        const v = d.verts;
+        tbCtx.moveTo(v[0].x * rr, v[0].y * rr);
+        for (let i = 1; i < v.length; i++) tbCtx.lineTo(v[i].x * rr, v[i].y * rr);
+        tbCtx.closePath();
+        const g = tbCtx.createRadialGradient(-rr * 0.3, -rr * 0.3, rr * 0.1, 0, 0, rr);
+        g.addColorStop(0, d.hot > 0.5 ? '#fff2e0' : '#9fb2c9');
+        g.addColorStop(0.6, d.color);
+        g.addColorStop(1, '#0a0d14');
+        tbCtx.fillStyle = g;
+        tbCtx.fill();
+        tbCtx.strokeStyle = `rgba(255,255,255,${0.15 + d.hot * 0.3})`;
+        tbCtx.lineWidth = 0.6;
+        tbCtx.stroke();
+        tbCtx.restore();
+      }
+      return;
+    }
     // 深空星云底光
     const neb = tbCtx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.55);
     neb.addColorStop(0, 'rgba(30, 58, 110, 0.20)');
@@ -1243,6 +1441,88 @@
       tbCtx.ellipse(0, i * pr * 0.3, pr * 1.15, pr * 0.16, 0.15, 0, Math.PI * 2);
       tbCtx.stroke();
     }
+    // ===== 质感增强：大陆/斑块、云带、冰盖、昼夜 terminator =====
+    const hot = heat > 0.45;
+    // 确定性伪随机
+    const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+    // 大陆/熔岩斑块（相对行星固定，随自转旋转）
+    for (let i = 0; i < 14; i++) {
+      const a = hash(i + 1) * Math.PI * 2;
+      const rr = (0.25 + hash(i + 11) * 0.62) * pr;
+      const bx = Math.cos(a + time * 0.12) * rr;
+      const by = Math.sin(a + time * 0.12) * rr * 0.82;
+      const br = (0.12 + hash(i + 21) * 0.26) * pr;
+      const bg = tbCtx.createRadialGradient(bx, by, 0, bx, by, br);
+      if (hot) {
+        bg.addColorStop(0, 'rgba(255,210,120,0.32)');
+        bg.addColorStop(1, 'rgba(180,40,10,0)');
+      } else {
+        bg.addColorStop(0, hash(i + 31) > 0.45 ? 'rgba(76,160,110,0.42)' : 'rgba(30,90,70,0.38)');
+        bg.addColorStop(1, 'rgba(20,70,60,0)');
+      }
+      tbCtx.fillStyle = bg;
+      tbCtx.beginPath(); tbCtx.arc(bx, by, br, 0, Math.PI * 2); tbCtx.fill();
+    }
+    // 云带（比斑块转得稍快，形成层次）
+    tbCtx.save();
+    tbCtx.rotate(time * 0.05);
+    tbCtx.globalAlpha = hot ? 0.16 : 0.3;
+    for (let i = -3; i <= 3; i++) {
+      tbCtx.beginPath();
+      tbCtx.ellipse(Math.sin(time * 0.2 + i) * pr * 0.15, i * pr * 0.26, pr * 1.2, pr * (0.06 + hash(i + 5) * 0.07), 0.1, 0, Math.PI * 2);
+      tbCtx.strokeStyle = hot ? '#ffd9b0' : '#ffffff';
+      tbCtx.lineWidth = 1.6;
+      tbCtx.stroke();
+    }
+    tbCtx.restore();
+    // 极冠（非炽热态）
+    if (!hot) {
+      for (const sy of [-1, 1]) {
+        const cg = tbCtx.createRadialGradient(0, sy * pr * 0.92, 0, 0, sy * pr * 0.92, pr * 0.5);
+        cg.addColorStop(0, 'rgba(235,245,255,0.85)');
+        cg.addColorStop(1, 'rgba(235,245,255,0)');
+        tbCtx.fillStyle = cg;
+        tbCtx.beginPath(); tbCtx.ellipse(0, sy * pr * 0.92, pr * 0.55, pr * 0.32, 0, 0, Math.PI * 2); tbCtx.fill();
+      }
+    }
+    tbCtx.restore();
+    // 昼夜明暗面：以最近恒星的方向作为光照方向
+    if (TB.stars && TB.stars.length) {
+      let sx = 0, sy = 0, best = Infinity;
+      for (const s of TB.stars) {
+        const sp = worldToScreen(s.x, s.y);
+        const d = Math.hypot(sp.x - px, sp.y - py);
+        if (d < best) { best = d; sx = sp.x; sy = sp.y; }
+      }
+      const Lx = px - sx, Ly = py - sy;
+      const Ld = Math.hypot(Lx, Ly) || 1;
+      const lx = Lx / Ld, ly = Ly / Ld;
+      const term = tbCtx.createLinearGradient(px + lx * pr, py + ly * pr, px - lx * pr, py - ly * pr);
+      term.addColorStop(0, 'rgba(255,248,230,0.28)');
+      term.addColorStop(0.45, 'rgba(0,0,0,0)');
+      term.addColorStop(1, 'rgba(0,2,10,0.72)');
+      tbCtx.save();
+      tbCtx.beginPath(); tbCtx.arc(px, py, pr, 0, Math.PI * 2);
+      tbCtx.fillStyle = term; tbCtx.fill();
+      tbCtx.restore();
+    }
+    // 边缘大气亮环（limb）
+    tbCtx.save();
+    const rim = tbCtx.createRadialGradient(px, py, pr * 0.82, px, py, pr * 1.06);
+    rim.addColorStop(0, 'rgba(0,0,0,0)');
+    rim.addColorStop(0.7, `rgba(${atmoColor},0.30)`);
+    rim.addColorStop(1, 'rgba(0,0,0,0)');
+    tbCtx.fillStyle = rim;
+    tbCtx.beginPath(); tbCtx.arc(px, py, pr * 1.06, 0, Math.PI * 2); tbCtx.fill();
+    tbCtx.restore();
+    // 球面高光
+    tbCtx.save();
+    tbCtx.globalCompositeOperation = 'lighter';
+    const hl = tbCtx.createRadialGradient(px - pr * 0.38, py - pr * 0.38, 0, px - pr * 0.38, py - pr * 0.38, pr * 0.7);
+    hl.addColorStop(0, hot ? 'rgba(255,230,190,0.30)' : 'rgba(200,230,255,0.26)');
+    hl.addColorStop(1, 'rgba(0,0,0,0)');
+    tbCtx.fillStyle = hl;
+    tbCtx.beginPath(); tbCtx.arc(px, py, pr, 0, Math.PI * 2); tbCtx.fill();
     tbCtx.restore();
     if (mouseActive) {
       const wm = screenToWorld(mouseX, mouseY);
@@ -1637,8 +1917,21 @@
     if (/^(https?|file|blob|data):/i.test(u)) return u;
     if (/^local:\/\//i.test(u)) return u;
     if (/^([\w-]+\.)+[\w-]+/.test(u) && !u.includes(' ')) return 'https://' + u;
+    // 不是网址：当作关键词，用选定的搜索引擎搜索
+    const eng = document.getElementById('engineSelect');
+    if (eng && eng.value && u && !u.startsWith('local:')) return eng.value + encodeURIComponent(u);
     return u;
   }
+  // 新标签页打开（真正跳转到外部网页）
+  function openExternal(u) {
+    const target = (u && u.trim()) ? u.trim() : (iframe && iframe.src && iframe.src !== 'about:blank' ? iframe.src : '');
+    if (!target || target.startsWith('local://')) return;
+    let href = normalizeUrl(target);
+    if (href.startsWith('local:')) return;
+    window.open(href, '_blank', 'noopener');
+  }
+  const btnOpenExt = document.getElementById('btnOpenExt');
+  if (btnOpenExt) btnOpenExt.onclick = () => openExternal(urlInput ? urlInput.value : '');
   const iframe = document.querySelector('#view-web iframe');
   if (iframe) iframe.addEventListener('load', () => {
     let ok = true;
@@ -1670,6 +1963,51 @@
   const btnGo = document.getElementById('btnGo');
   if (btnGo) btnGo.onclick = () => navigateTo(urlInput.value);
   urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') navigateTo(urlInput.value); });
+
+  // ===== 彩蛋：长按 S 毁灭三体星系 / R 重置 =====
+  function updateDoomBar() {
+    let bar = document.getElementById('doomBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'doomBar';
+      bar.style.cssText = 'position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:60;' +
+        'width:180px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);' +
+        'border:1px solid rgba(255,90,60,.4);overflow:hidden;pointer-events:none;display:none;';
+      const fill = document.createElement('div');
+      fill.id = 'doomBarFill';
+      fill.style.cssText = 'height:100%;width:0%;background:linear-gradient(90deg,#ff5a3c,#ffb347);box-shadow:0 0 10px rgba(255,80,40,.7);';
+      bar.appendChild(fill);
+      document.getElementById('stage').appendChild(bar);
+    }
+    const pct = Math.max(0, Math.min(1, TB.doomCharge / DOOM_HOLD_TIME)) * 100;
+    bar.style.display = TB.doomHolding || TB.doomCharge > 0 ? 'block' : 'none';
+    document.getElementById('doomBarFill').style.width = pct + '%';
+  }
+  function isTypingTarget(t) {
+    return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+  }
+  window.addEventListener('keydown', (e) => {
+    if (isTypingTarget(e.target)) return;
+    const k = e.key.toLowerCase();
+    if (k === 's' && !TB.destroyed && !TB.doomHolding) {
+      TB.doomHolding = true;
+      if (TB.doomCharge <= 0) TB.doomCharge = 0.001;
+      updateDoomBar();
+    }
+    if (k === 'r' && TB.destroyed) { resetUniverse(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (isTypingTarget(e.target)) return;
+    if (e.key.toLowerCase() === 's') {
+      TB.doomHolding = false;
+      if (!TB.destroyed && TB.doomCharge < DOOM_HOLD_TIME) {
+        // 未满则回落到 0
+        TB.doomCharge = 0;
+        updateDoomBar();
+      }
+    }
+  });
+  // 在动画循环里累积长按进度
   const btnBack = document.getElementById('btnBack'), btnFwd = document.getElementById('btnForward'), btnReload = document.getElementById('btnReload');
   function updateHistoryButtons() {
     if (btnBack) btnBack.disabled = !(iframe && iframe.contentWindow && iframe.contentWindow.history.length > 1);
@@ -1680,9 +2018,14 @@
   document.querySelectorAll('.browser-bookmarks button').forEach(b => {
     b.addEventListener('click', () => {
       const n = b.dataset.nav || '';
+      if (n === '__newtab') {
+        const u = prompt('输入要跳转的网址或关键词');
+        if (u && u.trim()) { const full = normalizeUrl(u.trim()); if (/^https?:/i.test(full)) openExternal(full); else navigateTo(u.trim()); }
+        return;
+      }
       if (n === 'local://toilet') showPanelView('toilet');
       else if (n === 'local://widget') showPanelView('widget');
-      else if (b.dataset.external === '1') navigateTo(n);
+      else if (b.dataset.external === '1') openExternal(n);   // 外部网站在新标签页真正跳转
       else navigateTo(n);
     });
   });
@@ -1939,35 +2282,54 @@
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xf3f9ff });
     const lampRodMat = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.5, metalness: 0.6 });
     // 吊灯（屋顶拆掉后不悬空挡视线）
-    [-1.3, 1.9].forEach(function(z){
+    [-1.3, 1.9].forEach(function (z) {
       addBox(tRoot, 0.026, 0.44, 0.026, 0, H - 0.22, z, lampRodMat);
       addBox(tRoot, 0.60, 0.05, 0.60, 0, H - 0.445, z, lampMat);
     });
-    const winX1 = -0.15, winX2 = 1.25, winY1 = 1.2, winY2 = 2.25;
-    addBox(tRoot, (winX1 + halfW), H, wallT, (-halfW + winX1) / 2, H / 2, -halfD, wallMat);
-    addBox(tRoot, (halfW - winX2), H, wallT, (winX2 + halfW) / 2, H / 2, -halfD, wallMat);
-    addBox(tRoot, (winX2 - winX1), winY1, wallT, (winX1 + winX2) / 2, winY1 / 2, -halfD, wallMat);
-    addBox(tRoot, (winX2 - winX1), (H - winY2), wallT, (winX1 + winX2) / 2, (winY2 + H) / 2, -halfD, wallMat);
-    addBox(tRoot, (winX2 - winX1) - 0.08, (winY2 - winY1) - 0.08, 0.03, (winX1 + winX2) / 2, (winY1 + winY2) / 2, -halfD, glassMat);
-    addBox(tRoot, (winX2 - winX1), 0.06, wallT + 0.08, (winX1 + winX2) / 2, winY1, -halfD, darkMetalMat);
-    addBox(tRoot, (winX2 - winX1), 0.06, wallT + 0.08, (winX1 + winX2) / 2, winY2, -halfD, darkMetalMat);
-    addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX1, (winY1 + winY2) / 2, -halfD, darkMetalMat);
-    addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX2, (winY1 + winY2) / 2, -halfD, darkMetalMat);
-    addBox(tRoot, 0.045, (winY2 - winY1), wallT + 0.06, (winX1 + winX2) / 2, (winY1 + winY2) / 2, -halfD, darkMetalMat);
+
+    // ================= 布局：T 字型通道 =================
+    // 坐标：x 左右(-2.3~2.3)，z 前后(-3.4 后墙=窗户 ~ +3.5 前墙=门)
+    // 进门(前) → 两排坐便(左) + 小便池(右) → 中央通道 → T字路口 → 左小便池/右小便池 → 尽头窗户
+    const WALL_H = 2.8;
+    const zWin = -3.40;                          // 后墙（窗户）
+    const zDoor = halfD;                         // 前墙（门）3.5
+    const zT = -0.30;                            // T字路口横档位置（两排便器到此结束，通道向窗户延伸）
+    const xLeftOut = -2.30, xLeftIn = -1.98;     // 左外墙/内面
+    const xRightOut = 2.30;                      // 右外墙
+    const xToiIn = -0.62;                        // 左侧便器区朝过道一侧前沿
+    const xUrnBack = 1.98;                       // 右侧小便池靠墙面
+    const aisleHalf = 0.62;                      // 中央通道半宽
+    const stallH = 1.95;
+
+    // ---------- 外墙 ----------
+    // 后墙（窗户墙）
+    const winX1 = -0.85, winX2 = 0.85, winY1 = 1.2, winY2 = 2.25;
+    addBox(tRoot, (winX1 + halfW), H, wallT, (-halfW + winX1) / 2, H / 2, zWin, wallMat);
+    addBox(tRoot, (halfW - winX2), H, wallT, (winX2 + halfW) / 2, H / 2, zWin, wallMat);
+    addBox(tRoot, (winX2 - winX1), winY1, wallT, (winX1 + winX2) / 2, winY1 / 2, zWin, wallMat);
+    addBox(tRoot, (winX2 - winX1), (H - winY2), wallT, (winX1 + winX2) / 2, (winY2 + H) / 2, zWin, wallMat);
+    addBox(tRoot, (winX2 - winX1) - 0.08, (winY2 - winY1) - 0.08, 0.03, (winX1 + winX2) / 2, (winY1 + winY2) / 2, zWin, glassMat);
+    addBox(tRoot, (winX2 - winX1), 0.06, wallT + 0.08, (winX1 + winX2) / 2, winY1, zWin, darkMetalMat);
+    addBox(tRoot, (winX2 - winX1), 0.06, wallT + 0.08, (winX1 + winX2) / 2, winY2, zWin, darkMetalMat);
+    addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX1, (winY1 + winY2) / 2, zWin, darkMetalMat);
+    addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX2, (winY1 + winY2) / 2, zWin, darkMetalMat);
+    addBox(tRoot, 0.045, (winY2 - winY1), wallT + 0.06, (winX1 + winX2) / 2, (winY1 + winY2) / 2, zWin, darkMetalMat);
+    // 左右纵墙（整条）
     addBox(tRoot, wallT, H, D, -halfW, H / 2, 0, wallMat);
     addBox(tRoot, wallT, H, D, halfW, H / 2, 0, wallMat);
     addBox(tRoot, 0.04, 1.05, D - 0.1, -halfW + 0.08, 0.52, 0, accentWallMat);
     addBox(tRoot, 0.04, 1.05, D - 0.1, halfW - 0.08, 0.52, 0, accentWallMat);
-    const doorX1 = 0.02, doorX2 = 1.02, doorH = 2.1;
-    addBox(tRoot, (doorX1 + halfW), H, wallT, (-halfW + doorX1) / 2, H / 2, halfD, wallMat);
-    addBox(tRoot, (halfW - doorX2), H, wallT, (doorX2 + halfW) / 2, H / 2, halfD, wallMat);
-    addBox(tRoot, (doorX2 - doorX1), (H - doorH), wallT, (doorX1 + doorX2) / 2, (doorH + H) / 2, halfD, wallMat);
-    addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX1, doorH / 2, halfD, darkMetalMat);
-    addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX2, doorH / 2, halfD, darkMetalMat);
-    addBox(tRoot, doorX2 - doorX1, 0.07, wallT + 0.08, (doorX1 + doorX2) / 2, doorH, halfD, darkMetalMat);
+    // 前墙（门）
+    const doorX1 = -0.5, doorX2 = 0.5, doorH = 2.1;
+    addBox(tRoot, (doorX1 + halfW), H, wallT, (-halfW + doorX1) / 2, H / 2, zDoor, wallMat);
+    addBox(tRoot, (halfW - doorX2), H, wallT, (doorX2 + halfW) / 2, H / 2, zDoor, wallMat);
+    addBox(tRoot, (doorX2 - doorX1), (H - doorH), wallT, (doorX1 + doorX2) / 2, (doorH + H) / 2, zDoor, wallMat);
+    addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX1, doorH / 2, zDoor, darkMetalMat);
+    addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX2, doorH / 2, zDoor, darkMetalMat);
+    addBox(tRoot, doorX2 - doorX1, 0.07, wallT + 0.08, (doorX1 + doorX2) / 2, doorH, zDoor, darkMetalMat);
     const doorW = doorX2 - doorX1;
     const doorPivot = new THREE.Group();
-    doorPivot.position.set(doorX1, 0, halfD - 0.04);
+    doorPivot.position.set(doorX1, 0, zDoor - 0.04);
     tRoot.add(doorPivot);
     const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.06, doorH - 0.08, 0.045), doorMat);
     doorLeaf.position.set((doorW - 0.06) / 2, (doorH - 0.08) / 2 + 0.03, 0);
@@ -1980,96 +2342,76 @@
     const arcR = doorW - 0.08;
     for (let i = 0; i <= 22; i++) {
       const a = Math.PI * 0.5 - (i / 22) * 1.08;
-      arcPts.push(new THREE.Vector3(doorX1 + Math.cos(a) * arcR, 0.025, halfD - 0.08 - Math.sin(a) * arcR));
+      arcPts.push(new THREE.Vector3(doorX1 + Math.cos(a) * arcR, 0.025, zDoor - 0.08 - Math.sin(a) * arcR));
     }
     const arcLine = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(arcPts),
       new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.75 })
     );
     tRoot.add(arcLine);
-    // 对齐横墙
-    const alignZ = 1.42;
-    const alignWallH = 2.45;
-    const alignWallT = 0.14;
-    const corridorHalf = 0.58;
-    const leftAlignW = halfW - corridorHalf;
-    addBox(tRoot, leftAlignW, alignWallH, alignWallT, -halfW + leftAlignW / 2, alignWallH / 2, alignZ, partitionMat);
-    addBox(tRoot, leftAlignW, alignWallH, alignWallT, halfW - leftAlignW / 2, alignWallH / 2, alignZ, partitionMat);
-    addBox(tRoot, leftAlignW + 0.02, 0.06, alignWallT + 0.04, -halfW + leftAlignW / 2, alignWallH + 0.03, alignZ, chromeMat);
-    addBox(tRoot, leftAlignW + 0.02, 0.06, alignWallT + 0.04, halfW - leftAlignW / 2, alignWallH + 0.03, alignZ, chromeMat);
-    addBox(tRoot, leftAlignW, 0.12, alignWallT + 0.03, -halfW + leftAlignW / 2, 0.06, alignZ, darkMetalMat);
-    addBox(tRoot, leftAlignW, 0.12, alignWallT + 0.03, halfW - leftAlignW / 2, 0.06, alignZ, darkMetalMat);
-    addBox(tRoot, 0.08, alignWallH, alignWallT + 0.06, -corridorHalf, alignWallH / 2, alignZ, chromeMat);
-    addBox(tRoot, 0.08, alignWallH, alignWallT + 0.06, corridorHalf, alignWallH / 2, alignZ, chromeMat);
-    addBox(tRoot, corridorHalf * 2, 0.18, alignWallT + 0.04, 0, 2.18, alignZ, partitionMat);
-    createUrinal(-1.64, 1.08, -2.98, Math.PI * 0.5, ceramicMat, ceramicShadeMat, chromeMat);
-    addBox(tRoot, 0.05, 1.25, 0.52, -1.92, 1.12, -2.92, partitionMat);
-    const urinalZ = [-2.62, -1.36, -0.10, 1.02];
-    const urinalX = halfW - 0.24;
-    urinalZ.forEach(z => createUrinal(urinalX, 1.08, z, -Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat));
-    const dividerZ = [-3.22, -1.98, -0.73, 0.50, 1.35];
-    dividerZ.forEach(z => {
-      const div = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.32, 0.045), partitionMat);
-      div.position.set(halfW - 0.30, 1.22, z);
-      div.castShadow = true;
-      tRoot.add(div);
-      addBox(tRoot, 0.60, 0.035, 0.06, halfW - 0.30, 1.895, z, chromeMat);
-    });
-    const stallZCenters = [-2.18, -0.62, 0.90];
-    const stallDepthX = 1.38;
-    const stallH = 1.92;
-    const frontX = -halfW + stallDepthX;
-    const partZ = [-2.92, -1.40, 0.14, 1.35];
+
+    // ---------- T字横墙：两排便器区在 zT 处封口，中间留通道开口 ----------
+    // 左段（封住左侧便器区后端）
+    addBox(tRoot, (xToiIn - (-halfW + wallT)), WALL_H, wallT, (-halfW + wallT + xToiIn) / 2, WALL_H / 2, zT, wallMat);
+    // 右段（封住右侧小便池区后端）
+    addBox(tRoot, (halfW - wallT - (aisleHalf)), WALL_H, wallT, (aisleHalf + halfW - wallT) / 2, WALL_H / 2, zT, wallMat);
+
+    // ---------- 左侧：两排坐便（隔间，背靠左墙，门朝过道）----------
+    const stallDepthX = Math.abs(xToiIn - xLeftIn);   // 1.36
+    const stallX0 = xLeftIn;
+    const frontX = xToiIn;
+    // 两个坐便隔间：z 从 zT 往门方向排
+    const stallCZ = [zT + 0.72, zT + 2.02];           // 两格中心
+    const partZ = [zT, zT + 1.37, zT + 2.74];         // 隔墙：后端 + 中间 + 前端
     partZ.forEach(z => {
-      addBox(tRoot, stallDepthX, stallH, 0.06, -halfW + stallDepthX / 2, stallH / 2, z, partitionMat);
-      addBox(tRoot, stallDepthX + 0.02, 0.035, 0.07, -halfW + stallDepthX / 2, stallH + 0.017, z, chromeMat);
-    });
-    [-2.92, -1.40, 0.14, 1.35].forEach(z => {
+      addBox(tRoot, stallDepthX, stallH, 0.06, stallX0 + stallDepthX / 2, stallH / 2, z, partitionMat);
+      addBox(tRoot, stallDepthX + 0.02, 0.035, 0.07, stallX0 + stallDepthX / 2, stallH + 0.017, z, chromeMat);
       addBox(tRoot, 0.07, stallH, 0.07, frontX, stallH / 2, z, chromeMat);
     });
-    stallZCenters.forEach((zc, idx) => {
-      addBox(tRoot, 1.02, 0.16, 1.12, -halfW + 0.56, 0.08, zc, new THREE.MeshStandardMaterial({
-        color: 0xd8e2ef, roughness: 0.35, metalness: 0.15
-      }));
-      const pan = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.055, 0.86), ceramicMat);
-      pan.position.set(-halfW + 0.54, 0.185, zc);
-      pan.castShadow = true;
-      tRoot.add(pan);
-      const hole = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.07, 0.58), new THREE.MeshStandardMaterial({
-        color: 0x1e293b, roughness: 0.6, metalness: 0.2
-      }));
-      hole.position.set(-halfW + 0.52, 0.205, zc);
-      tRoot.add(hole);
-      addBox(tRoot, 0.15, 0.03, 0.72, -halfW + 0.78, 0.208, zc, chromeMat);
-      addBox(tRoot, 0.15, 0.03, 0.72, -halfW + 0.28, 0.208, zc, chromeMat);
-      const tank = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.56), ceramicMat);
-      tank.position.set(-halfW + 0.20, 0.58, zc);
-      tRoot.add(tank);
-      addBox(tRoot, 0.05, 0.34, 0.05, -halfW + 0.20, 0.90, zc, chromeMat);
-      addBox(tRoot, 0.08, 0.06, 0.16, -halfW + 0.20, 0.80, zc, chromeMat);
+    stallCZ.forEach((zc, idx) => {
+      // 坐便器（陶瓷水箱 + 座圈）
+      addBox(tRoot, 0.40, 0.42, 0.20, stallX0 + 0.36, 0.21, zc - 0.42, ceramicMat);   // 水箱
+      const bowl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.30, 0.52), ceramicMat);
+      bowl.position.set(stallX0 + 0.36, 0.19, zc + 0.06);
+      bowl.castShadow = true;
+      tRoot.add(bowl);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.42), ceramicShadeMat);
+      seat.position.set(stallX0 + 0.36, 0.36, zc + 0.06);
+      tRoot.add(seat);
+      addBox(tRoot, 0.05, 0.14, 0.05, stallX0 + 0.36, 0.44, zc - 0.14, chromeMat);     // 冲水按钮
+      // 隔间门（朝过道）
       const dPivot = new THREE.Group();
-      dPivot.position.set(frontX, 0, zc - 0.58);
+      dPivot.position.set(frontX, 0, zc - 0.68);
       tRoot.add(dPivot);
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.68, 0.96), doorMat);
-      leaf.position.set(0, 0.90, 0.48);
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.68, 1.30), doorMat);
+      leaf.position.set(0, 0.90, 0.65);
       leaf.castShadow = true;
       dPivot.add(leaf);
-      addBox(dPivot, 0.06, 0.10, 0.08, 0.03, 0.96, 0.84, chromeMat);
-      dPivot.rotation.y = idx % 2 === 0 ? 0.45 : -0.45;
+      addBox(dPivot, 0.06, 0.10, 0.08, 0.03, 0.96, 1.20, chromeMat);
+      dPivot.rotation.y = idx % 2 === 0 ? 0.42 : -0.42;
     });
-    const vanityGroup = new THREE.Group();
-    vanityGroup.position.set(1.55, 0, 2.45);
-    tRoot.add(vanityGroup);
-    addBox(vanityGroup, 1.1, 0.07, 0.48, 0, 0.82, 0, ceramicMat);
-    addBox(vanityGroup, 1.05, 0.72, 0.42, 0, 0.42, 0, partitionMat);
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.15, 0.10, 16), ceramicMat);
-    basin.position.set(0, 0.88, 0);
-    vanityGroup.add(basin);
-    addBox(vanityGroup, 0.08, 0.16, 0.12, 0, 0.98, -0.16, chromeMat);
-    addBox(vanityGroup, 0.03, 0.85, 1.0, 0.54, 1.48, 0, new THREE.MeshStandardMaterial({
-      color: 0xdff1ff, roughness: 0.04, metalness: 0.92
-    }));
-    addBox(vanityGroup, 0.05, 0.92, 1.08, 0.52, 1.48, 0, darkMetalMat);
+
+    // ---------- 右侧：小便池一排（靠右墙，面朝过道）----------
+    const xUrinal = 1.80;
+    const xDiv = 1.48;
+    const urinalZ = [zT + 0.55, zT + 1.70, zT + 2.85];
+    urinalZ.forEach(z => createUrinal(xUrinal, 1.08, z, -Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat));
+    const dividerZ = [zT + 0.02, zT + 1.13, zT + 2.28, zT + 3.36];
+    dividerZ.forEach(z => {
+      const div = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.32, 0.045), partitionMat);
+      div.position.set(xDiv, 1.22, z);
+      div.castShadow = true;
+      tRoot.add(div);
+      addBox(tRoot, 0.60, 0.035, 0.06, xDiv, 1.895, z, chromeMat);
+    });
+
+    // ---------- T字路口：尽头主干路两侧各一个小便池 ----------
+    // 主干路 = 中央通道从 zT 延伸到窗户 zWin；左右各放一个便池（贴 T横墙背面）
+    createUrinal(-0.42, 1.08, zT - 0.52, Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat);   // 左
+    createUrinal(0.42, 1.08, zT - 0.52, -Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat);   // 右
+    addBox(tRoot, 0.05, 1.32, 0.46, -aisleHalf + 0.02, 1.22, zT - 0.52, partitionMat);           // 左隔板
+    addBox(tRoot, 0.05, 1.32, 0.46, aisleHalf - 0.02, 1.22, zT - 0.52, partitionMat);            // 右隔板
+
     const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.015, 12), darkMetalMat);
     drain.position.set(0, 0.015, 0.4);
     tRoot.add(drain);
@@ -2080,6 +2422,7 @@
     roomEdges.position.set(0, H / 2, 0);
     tRoot.add(roomEdges);
   }
+
   function createUrinal(x, y, z, rotY, ceramicMat, ceramicShadeMat, chromeMat) {
     const g = new THREE.Group();
     g.position.set(x, y, z);

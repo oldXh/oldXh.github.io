@@ -1,1 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>手速测试 · SPEED TEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --accent: #60a5fa;
+    --accent-deep: #2563eb;
+    --gold: #f2ead8;
+    --gold-dim: #cdbf9e;
+    --gold-faint: rgba(205,191,158,.42);
+    --muted: #8a8a96;
+    --line: rgba(242,234,216,.12);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --display: "ZCOOL KuaiLe", "Hiragino Sans GB", "PingFang SC", sans-serif;
+  }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 100%; min-height: 100%; background: var(--bg); }
+
+  body {
+    color: var(--gold);
+    font-family: var(--mono);
+    padding: 84px 16px 56px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background: radial-gradient(circle at 50% 38%, #161a26, #050508 74%);
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(96,165,250,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96,165,250,.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 76%);
+    mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 76%);
+  }
+
+  /* 顶部导航 */
+  .topbar {
+    position: fixed; top: 0; left: 0; width: 100%; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; z-index: 100;
+    background: linear-gradient(180deg, rgba(10,10,14,.94), rgba(10,10,14,.6));
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12px; letter-spacing: .26em; color: var(--gold-faint);
+  }
+  .brand .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 10px var(--accent);
+  }
+  .topbar a.back {
+    color: var(--gold-dim); text-decoration: none;
+    font-size: 13px; letter-spacing: .14em;
+    padding: 7px 14px; border: 1px solid rgba(242,234,216,.22);
+    border-radius: 999px; transition: all .25s;
+  }
+  .topbar a.back:hover {
+    background: var(--gold-dim); color: #08090c; border-color: var(--gold-dim);
+  }
+
+  .header {
+    text-align: center; margin-bottom: 22px; z-index: 1;
+    animation: rise .6s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .kicker {
+    font-size: 11px; letter-spacing: .34em; color: var(--accent); margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: var(--display); font-weight: normal;
+    font-size: clamp(28px, 4.6vw, 40px);
+    letter-spacing: .08em; color: var(--gold);
+    text-shadow: 0 0 28px rgba(96,165,250,.22);
+  }
+  .header p {
+    margin-top: 10px; font-size: 12px; color: var(--muted);
+    letter-spacing: .06em; line-height: 1.7;
+  }
+
+  /* 主面板 */
+  .panel {
+    width: 100%; max-width: 720px;
+    background: linear-gradient(180deg, rgba(14,18,28,.92), rgba(7,9,14,.96));
+    border: 1px solid rgba(96,165,250,.22);
+    border-radius: 20px;
+    padding: 26px 24px 26px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04);
+    position: relative; z-index: 1;
+    animation: rise .6s .08s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  /* 设置区 */
+  .setup {
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  .dur-label {
+    font-size: 11px; letter-spacing: .24em; color: var(--muted);
+  }
+  .dur-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; width: 100%; max-width: 460px;
+  }
+  .dur-btn {
+    padding: 12px 6px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(242,234,216,.16);
+    border-radius: 12px;
+    color: var(--gold-dim);
+    font-family: inherit; font-size: 14px;
+    cursor: pointer; transition: all .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dur-btn:hover { border-color: var(--accent); color: #fff; }
+  .dur-btn.active {
+    border-color: var(--accent);
+    background: rgba(96,165,250,.18);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(96,165,250,.25);
+  }
+  .custom-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px; color: var(--muted);
+  }
+  #customSec {
+    width: 92px;
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(96,165,250,.3);
+    border-radius: 8px;
+    color: #fff; padding: 8px 10px;
+    font-family: inherit; font-size: 14px;
+    text-align: center; outline: none;
+  }
+  #customSec:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(96,165,250,.18); }
+  .start-btn {
+    margin-top: 4px;
+    padding: 16px 46px;
+    font-size: 15px; letter-spacing: .24em; font-weight: 700;
+    border: none; border-radius: 12px;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    color: #fff; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(37,99,235,.4);
+    transition: transform .15s, box-shadow .2s;
+    font-family: inherit;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(59,130,246,.55); }
+  .start-btn:active { transform: scale(.97); }
+  .best-row { font-size: 11.5px; color: var(--muted); letter-spacing: .06em; }
+  .best-row b { color: var(--gold); }
+
+  /* 测试区 */
+  .testing {
+    display: none; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .hud-row {
+    display: flex; gap: 12px; width: 100%; max-width: 520px; justify-content: center;
+  }
+  .hud-cell {
+    flex: 1;
+    text-align: center;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(242,234,216,.1);
+    border-radius: 12px;
+    padding: 9px 6px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .hud-cell span { font-size: 10px; letter-spacing: .2em; color: var(--muted); }
+  .hud-cell b {
+    font-size: 22px; font-weight: 700; color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-cell b.danger {
+    color: #ef4444;
+    text-shadow: 0 0 14px rgba(239,68,68,.7);
+    animation: pulseRed .45s infinite alternate;
+  }
+  @keyframes pulseRed { from { opacity: 1; } to { opacity: .55; } }
+
+  .click-area {
+    position: relative;
+    width: min(74vw, 380px, 54vh);
+    height: min(74vw, 380px, 54vh);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 34%, rgba(96,165,250,.20), rgba(37,99,235,.09) 45%, rgba(10,14,24,.96) 74%),
+      #0a0e18;
+    border: 1px solid rgba(96,165,250,.48);
+    box-shadow:
+      0 0 0 10px rgba(96,165,250,.05),
+      0 0 50px rgba(37,99,235,.25),
+      inset 0 0 60px rgba(96,165,250,.14);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; align-items: center; justify-content: center;
+    will-change: transform;
+  }
+  .click-area:hover {
+    border-color: rgba(147,197,253,.75);
+    box-shadow:
+      0 0 0 12px rgba(96,165,250,.07),
+      0 0 70px rgba(59,130,246,.35),
+      inset 0 0 70px rgba(96,165,250,.18);
+  }
+
+  .fx-layer {
+    position: absolute; inset: 0;
+    pointer-events: none; overflow: visible;
+  }
+
+  .ring {
+    position: absolute; inset: 7%;
+    border-radius: 50%;
+    border: 1px dashed rgba(96,165,250,.24);
+    animation: ringSpin 18s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes ringSpin { to { transform: rotate(360deg); } }
+
+  .core {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    pointer-events: none;
+  }
+  .combo {
+    font-size: 14px; font-weight: 800;
+    color: #ffb347; letter-spacing: .1em;
+    opacity: 0; transform: translateY(6px);
+    transition: all .15s;
+    min-height: 20px;
+    text-shadow: 0 0 12px rgba(255,170,60,.65);
+  }
+  .combo.show { opacity: 1; transform: translateY(0); }
+  .cps-big {
+    font-size: clamp(42px, 11vw, 70px);
+    font-weight: 800; line-height: 1;
+    color: #fff; font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 30px rgba(96,165,250,.45);
+  }
+  .cps-unit {
+    margin-top: 4px; font-size: 11px; letter-spacing: .4em;
+    color: var(--accent); opacity: .85;
+  }
+  .area-hint {
+    position: absolute; bottom: 11%; left: 0; right: 0;
+    text-align: center; font-size: 10px; letter-spacing: .22em;
+    color: rgba(255,255,255,.32); pointer-events: none;
+  }
+
+  /* 特效 */
+  .particle {
+    position: absolute; border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: particleFly .5s cubic-bezier(.2,.7,.3,1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes particleFly {
+    0%   { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3); }
+  }
+
+  .ripple {
+    position: absolute; width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(96,165,250,.8);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: rippleOut .45s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    0%   { opacity: .9; transform: translate(-50%,-50%) scale(.5); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(4.5); }
+  }
+  .ripple.crit {
+    border-color: rgba(255,200,90,.95);
+    border-width: 3px;
+  }
+
+  .plus-one {
+    position: absolute; font-size: 15px; font-weight: 800;
+    color: #93c5fd; pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: plusUp .45s ease-out forwards;
+    text-shadow: 0 0 10px rgba(96,165,250,.8);
+  }
+  .plus-one.crit {
+    color: #ffd166; font-size: 18px;
+    text-shadow: 0 0 14px rgba(255,190,70,.9);
+  }
+  @keyframes plusUp {
+    0%   { opacity: 1; transform: translate(-50%,-50%) translateY(0) scale(.8); }
+    100% { opacity: 0; transform: translate(-50%,-50%) translateY(-34px) scale(1.25); }
+  }
+
+  .flash {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(147,197,253,.35), transparent 70%);
+    pointer-events: none;
+    animation: flashOut .18s ease-out forwards;
+  }
+  .flash.crit {
+    background: radial-gradient(circle at center, rgba(255,210,110,.5), transparent 72%);
+  }
+  @keyframes flashOut { from { opacity: 1; } to { opacity: 0; } }
+
+  /* 结果区 */
+  .result {
+    display: none; flex-direction: column; align-items: center; gap: 12px;
+    animation: fadeUp .4s ease both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .res-kicker { font-size: 11px; letter-spacing: .32em; color: var(--accent); }
+  .res-cps {
+    font-size: clamp(46px, 12vw, 78px);
+    font-weight: 800; line-height: 1;
+    color: #fff; font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 40px rgba(96,165,250,.4);
+  }
+  .res-cps small {
+    font-size: 14px; font-weight: 600; letter-spacing: .2em;
+    color: var(--accent); margin-left: 8px;
+  }
+  .res-grade {
+    font-family: var(--display);
+    font-size: 24px; letter-spacing: .08em;
+  }
+  .g1 { color: #9ca3af; }
+  .g2 { color: #93c5fd; }
+  .g3 { color: #5eead4; }
+  .g4 { color: #f0b134; }
+  .g5 { color: #c084fc; }
+  .g6 { color: #f87171; }
+
+  .res-desc {
+    font-size: 12px; color: var(--muted);
+    text-align: center; line-height: 1.7; max-width: 420px;
+  }
+  .res-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; width: 100%; margin-top: 8px;
+  }
+  .res-grid > div {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(242,234,216,.1);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .res-grid span { font-size: 10px; letter-spacing: .16em; color: var(--muted); }
+  .res-grid b { font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+
+  .res-new {
+    display: none;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(240,177,52,.15);
+    border: 1px solid rgba(240,177,52,.5);
+    color: #f0b134;
+    font-size: 12px; letter-spacing: .1em;
+  }
+  .res-new.show {
+    display: block;
+    animation: popIn .4s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes popIn { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .res-actions {
+    display: flex; gap: 10px; margin-top: 6px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .res-actions button {
+    font-family: inherit; font-size: 13px; letter-spacing: .14em;
+    padding: 12px 26px; border-radius: 10px; cursor: pointer;
+    transition: all .2s;
+  }
+  .res-actions .primary {
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    border: none; color: #fff; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(37,99,235,.4);
+  }
+  .res-actions .primary:hover { transform: translateY(-2px); }
+  .res-actions .ghost {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(242,234,216,.2);
+    color: var(--gold-dim);
+  }
+  .res-actions .ghost:hover { border-color: var(--accent); color: #fff; }
+
+  @media (max-width: 560px) {
+    body { padding: 74px 12px 40px; }
+    .panel { padding: 20px 14px 22px; }
+    .dur-grid { grid-template-columns: repeat(2, 1fr); }
+    .res-grid { grid-template-columns: repeat(2, 1fr); }
+    .brand { display: none; }
+    .hud-cell b { font-size: 18px; }
+    .click-area { width: min(78vw, 320px, 46vh); height: min(78vw, 320px, 46vh); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>OLDXH · SPEED TEST</div>
+  <a class="back" href="index.html">← 返回首页</a>
+</div>
+
+<div class="header">
+  <div class="kicker">SPEED TEST · 手速测试</div>
+  <h1>极限点击测试</h1>
+  <p>选择时长，疯狂点击。PC 可用鼠标或空格，移动端直接触摸。</p>
+</div>
+
+<div class="panel" id="panel">
+
+  <!-- 设置 -->
+  <div class="setup" id="setupView">
+    <div class="dur-label">选择测试时长</div>
+    <div class="dur-grid">
+      <button class="dur-btn" data-sec="5">5 秒</button>
+      <button class="dur-btn active" data-sec="10">10 秒</button>
+      <button class="dur-btn" data-sec="15">15 秒</button>
+      <button class="dur-btn" data-sec="30">30 秒</button>
+    </div>
+    <div class="custom-row">
+      <label for="customSec">自定义</label>
+      <input id="customSec" type="number" min="1" max="120" step="1" value="10">
+      <span>秒</span>
+    </div>
+    <button class="start-btn" id="startBtn">开始测试</button>
+    <div class="best-row">历史最佳：<b id="bestText">--</b></div>
+  </div>
+
+  <!-- 测试 -->
+  <div class="testing" id="testingView">
+    <div class="hud-row">
+      <div class="hud-cell"><span>剩余时间</span><b id="timeLeft">10.0</b></div>
+      <div class="hud-cell"><span>点击次数</span><b id="clickCount">0</b></div>
+      <div class="hud-cell"><span>实时 CPS</span><b id="liveCps">0.0</b></div>
+    </div>
+
+    <div class="click-area" id="clickArea">
+      <div class="fx-layer" id="fxLayer"></div>
+      <div class="ring"></div>
+      <div class="core" id="core">
+        <div class="combo" id="comboText"></div>
+        <div class="cps-big" id="bigCps">0.0</div>
+        <div class="cps-unit">CPS</div>
+      </div>
+      <div class="area-hint">点击 / 触摸 / 空格</div>
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="result" id="resultView">
+    <div class="res-kicker">测试完成</div>
+    <div class="res-cps"><span id="resCps">0.0</span><small>CPS</small></div>
+    <div class="res-grade" id="resGrade">正常手速</div>
+    <div class="res-desc" id="resDesc"></div>
+    <div class="res-grid">
+      <div><span>总点击</span><b id="resClicks">0</b></div>
+      <div><span>峰值 CPS</span><b id="resPeak">0.0</b></div>
+      <div><span>测试时长</span><b id="resDur">10s</b></div>
+      <div><span>历史最佳</span><b id="resBest">--</b></div>
+    </div>
+    <div class="res-new" id="resNew">🎉 新纪录！</div>
+    <div class="res-actions">
+      <button class="primary" id="againBtn">再来一次</button>
+      <button class="ghost" id="changeBtn">更换时长</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ================= DOM =================
+  const panel = document.getElementById('panel');
+  const setupView = document.getElementById('setupView');
+  const testingView = document.getElementById('testingView');
+  const resultView = document.getElementById('resultView');
+
+  const durBtns = document.querySelectorAll('.dur-btn');
+  const customSec = document.getElementById('customSec');
+  const startBtn = document.getElementById('startBtn');
+  const bestText = document.getElementById('bestText');
+
+  const timeLeftEl = document.getElementById('timeLeft');
+  const clickCountEl = document.getElementById('clickCount');
+  const liveCpsEl = document.getElementById('liveCps');
+  const bigCpsEl = document.getElementById('bigCps');
+  const comboTextEl = document.getElementById('comboText');
+  const clickArea = document.getElementById('clickArea');
+  const fxLayer = document.getElementById('fxLayer');
+  const coreEl = document.getElementById('core');
+
+  const resCps = document.getElementById('resCps');
+  const resGrade = document.getElementById('resGrade');
+  const resDesc = document.getElementById('resDesc');
+  const resClicks = document.getElementById('resClicks');
+  const resPeak = document.getElementById('resPeak');
+  const resDur = document.getElementById('resDur');
+  const resBest = document.getElementById('resBest');
+  const resNew = document.getElementById('resNew');
+  const againBtn = document.getElementById('againBtn');
+  const changeBtn = document.getElementById('changeBtn');
+
+  // ================= 状态 =================
+  const state = {
+    phase: 'idle',       // idle | running | done
+    duration: 10,
+    clicks: 0,
+    startTime: 0,
+    timestamps: [],
+    raf: 0,
+    combo: 0,
+    lastClickTime: 0
+  };
+  let comboTimer = null;
+
+  // ================= 音效 =================
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playClickSound(combo, crit) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    const base = 620 + Math.min(combo, 24) * 14 + (crit ? 220 : 0);
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.35, t + 0.025);
+    gain.gain.setValueAtTime(crit ? 0.2 : 0.13, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.08);
+
+    const thump = audioCtx.createOscillator();
+    const tg = audioCtx.createGain();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(140, t);
+    thump.frequency.exponentialRampToValueAtTime(60, t + 0.05);
+    tg.gain.setValueAtTime(0.12, t);
+    tg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    thump.connect(tg).connect(audioCtx.destination);
+    thump.start(t); thump.stop(t + 0.07);
+  }
+
+  function playStartSound() {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    [440, 660].forEach((f, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.001, t + i * 0.08);
+      g.gain.exponentialRampToValueAtTime(0.14, t + i * 0.08 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.22);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.26);
+    });
+  }
+
+  function playEndSound() {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.001, t + i * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.15, t + i * 0.09 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.25);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.3);
+    });
+  }
+
+  // ================= 设置区联动 =================
+  function syncDurButtons() {
+    const v = parseInt(customSec.value, 10);
+    durBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.sec, 10) === v));
+  }
+
+  durBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      durBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      customSec.value = btn.dataset.sec;
+    });
+  });
+
+  customSec.addEventListener('input', () => {
+    let v = parseInt(customSec.value, 10);
+    if (isNaN(v)) return;
+    if (v < 1) v = 1;
+    if (v > 120) v = 120;
+    syncDurButtons();
+  });
+  customSec.addEventListener('blur', () => {
+    let v = parseInt(customSec.value, 10);
+    if (isNaN(v)) v = 10;
+    v = Math.max(1, Math.min(120, v));
+    customSec.value = v;
+    syncDurButtons();
+  });
+
+  // ================= 最佳记录 =================
+  function getBest() {
+    try { return JSON.parse(localStorage.getItem('oldxh_speedtest_best') || 'null'); }
+    catch (e) { return null; }
+  }
+  function saveBest(b) {
+    try { localStorage.setItem('oldxh_speedtest_best', JSON.stringify(b)); } catch (e) {}
+  }
+  function refreshBestText() {
+    const b = getBest();
+    if (b && typeof b.cps === 'number') {
+      bestText.textContent = `${b.cps.toFixed(2)} CPS · ${b.clicks} 次 / ${b.duration}s`;
+    } else {
+      bestText.textContent = '暂无记录';
+    }
+  }
+
+  // ================= 开始测试 =================
+  function startTest() {
+    ensureAudio();
+    clearTimeout(comboTimer);
+    cancelAnimationFrame(state.raf);
+
+    let sec = parseInt(customSec.value, 10);
+    if (isNaN(sec)) sec = 10;
+    sec = Math.max(1, Math.min(120, sec));
+    customSec.value = sec;
+
+    state.phase = 'running';
+    state.duration = sec;
+    state.clicks = 0;
+    state.timestamps = [];
+    state.combo = 0;
+    state.lastClickTime = 0;
+    state.startTime = performance.now();
+
+    clickCountEl.textContent = '0';
+    liveCpsEl.textContent = '0.0';
+    bigCpsEl.textContent = '0.0';
+    timeLeftEl.textContent = sec.toFixed(1);
+    timeLeftEl.classList.remove('danger');
+    comboTextEl.classList.remove('show');
+    comboTextEl.textContent = '';
+
+    setupView.style.display = 'none';
+    resultView.style.display = 'none';
+    testingView.style.display = 'flex';
+
+    playStartSound();
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  // ================= 计时循环 =================
+  function tick() {
+    if (state.phase !== 'running') return;
+    const now = performance.now();
+    const elapsed = (now - state.startTime) / 1000;
+    const remain = Math.max(0, state.duration - elapsed);
+
+    timeLeftEl.textContent = remain.toFixed(1);
+    if (remain <= 3) timeLeftEl.classList.add('danger');
+    else timeLeftEl.classList.remove('danger');
+
+    const cps = elapsed > 0.15 ? state.clicks / elapsed : 0;
+    liveCpsEl.textContent = cps.toFixed(1);
+    bigCpsEl.textContent = cps.toFixed(1);
+
+    if (remain <= 0) {
+      finishTest();
+      return;
+    }
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  // ================= 点击处理 =================
+  function handleClick(clientX, clientY, isSpace) {
+    if (state.phase !== 'running') return;
+
+    const now = performance.now();
+    state.clicks++;
+    state.timestamps.push(now);
+    clickCountEl.textContent = state.clicks;
+
+    const gap = now - state.lastClickTime;
+    if (gap < 320 && state.lastClickTime > 0) state.combo++;
+    else state.combo = 1;
+    state.lastClickTime = now;
+
+    updateCombo();
+
+    const rect = clickArea.getBoundingClientRect();
+    let x, y;
+    if (isSpace || clientX == null) {
+      x = rect.width / 2;
+      y = rect.height / 2;
+    } else {
+      x = clientX - rect.left;
+      y = clientY - rect.top;
+    }
+
+    const crit = state.combo > 0 && state.combo % 10 === 0;
+
+    flashButton(crit);
+    spawnRipple(x, y, crit);
+    spawnPlus(x, y, crit);
+    spawnParticles(x, y, crit ? 9 : 4, crit);
+    playClickSound(state.combo, crit);
+
+    if (crit) shakePanel();
+
+    // 核心数字轻微跳动
+    if (coreEl && coreEl.animate) {
+      coreEl.animate(
+        [{ transform: 'scale(1.05)' }, { transform: 'scale(1)' }],
+        { duration: 80, easing: 'ease-out' }
+      );
+    }
+  }
+
+  function updateCombo() {
+    clearTimeout(comboTimer);
+    if (state.combo >= 3) {
+      comboTextEl.textContent = '×' + state.combo + (state.combo >= 10 ? ' 🔥' : '');
+      comboTextEl.classList.add('show');
+    } else {
+      comboTextEl.classList.remove('show');
+    }
+    comboTimer = setTimeout(() => {
+      state.combo = 0;
+      comboTextEl.classList.remove('show');
+    }, 600);
+  }
+
+  // ================= 特效 =================
+  function flashButton(crit) {
+    if (clickArea.animate) {
+      clickArea.animate(
+        [{ transform: 'scale(0.95)' }, { transform: 'scale(1)' }],
+        { duration: 90, easing: 'ease-out' }
+      );
+    }
+    const f = document.createElement('div');
+    f.className = 'flash' + (crit ? ' crit' : '');
+    fxLayer.appendChild(f);
+    setTimeout(() => f.remove(), 180);
+  }
+
+  function spawnRipple(x, y, crit) {
+    const r = document.createElement('span');
+    r.className = 'ripple' + (crit ? ' crit' : '');
+    r.style.left = x + 'px';
+    r.style.top = y + 'px';
+    fxLayer.appendChild(r);
+    setTimeout(() => r.remove(), 480);
+  }
+
+  function spawnPlus(x, y, crit) {
+    const el = document.createElement('span');
+    el.className = 'plus-one' + (crit ? ' crit' : '');
+    el.textContent = crit ? '+1!' : '+1';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 480);
+  }
+
+  function spawnParticles(x, y, count, crit) {
+    const colors = crit
+      ? ['#ffe08a', '#ffb347', '#fff7cc']
+      : ['#93c5fd', '#60a5fa', '#dbeafe'];
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'particle';
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = (crit ? 70 : 40) + Math.random() * (crit ? 70 : 50);
+      p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+      p.style.background = colors[i % colors.length];
+      const size = (crit ? 5 : 3.5) + Math.random() * 3;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      fxLayer.appendChild(p);
+      setTimeout(() => p.remove(), 520);
+    }
+  }
+
+  function shakePanel() {
+    if (!panel.animate) return;
+    panel.animate([
+      { transform: 'translate(0,0)' },
+      { transform: 'translate(-3px,2px)' },
+      { transform: 'translate(3px,-2px)' },
+      { transform: 'translate(-2px,-1px)' },
+      { transform: 'translate(2px,1px)' },
+      { transform: 'translate(0,0)' }
+    ], { duration: 180 });
+  }
+
+  // ================= 结束与统计 =================
+  function computePeak(timestamps) {
+    let best = 0, j = 0;
+    for (let i = 0; i < timestamps.length; i++) {
+      while (timestamps[i] - timestamps[j] >= 1000) j++;
+      if (i - j + 1 > best) best = i - j + 1;
+    }
+    return best;
+  }
+
+  function gradeOf(cps) {
+    if (cps < 4)  return { name: '慢速启动', desc: '手指还在热身，再试一次会更快。', cls: 'g1' };
+    if (cps < 6)  return { name: '正常手速', desc: '稳稳的正常人水平，稍微加速就能起飞。', cls: 'g2' };
+    if (cps < 8)  return { name: '手速不错', desc: '已经比大多数人快了，注意保持节奏。', cls: 'g3' };
+    if (cps < 10) return { name: '电竞潜力', desc: '反应和频率都很在线，MOBA/FPS 欢迎你。', cls: 'g4' };
+    if (cps < 13) return { name: '职业选手', desc: '这手速已经能打职业了，小心鼠标点坏。', cls: 'g5' };
+    return { name: '非人类领域', desc: '建议检查一下是不是用了连点器（笑）。', cls: 'g6' };
+  }
+
+  function finishTest() {
+    state.phase = 'done';
+    cancelAnimationFrame(state.raf);
+    clearTimeout(comboTimer);
+    timeLeftEl.textContent = '0.0';
+    timeLeftEl.classList.remove('danger');
+    comboTextEl.classList.remove('show');
+
+    const duration = state.duration;
+    const clicks = state.clicks;
+    const cps = clicks / duration;
+    const peak = computePeak(state.timestamps);
+    const grade = gradeOf(cps);
+
+    const prevBest = getBest();
+    let isNew = false;
+    if (!prevBest || cps > prevBest.cps + 1e-9) {
+      saveBest({ cps, clicks, duration, date: Date.now() });
+      isNew = true;
+    }
+    const bestNow = getBest();
+
+    resCps.textContent = cps.toFixed(2);
+    resGrade.textContent = grade.name;
+    resGrade.className = 'res-grade ' + grade.cls;
+    resDesc.textContent = grade.desc;
+    resClicks.textContent = clicks;
+    resPeak.textContent = peak.toFixed(1);
+    resDur.textContent = duration + 's';
+    resBest.textContent = bestNow ? bestNow.cps.toFixed(2) + ' CPS' : '--';
+
+    resNew.classList.toggle('show', isNew);
+
+    testingView.style.display = 'none';
+    resultView.style.display = 'flex';
+
+    playEndSound();
+    refreshBestText();
+  }
+
+  // ================= 输入事件 =================
+  clickArea.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    if (state.phase !== 'running') return;
+    handleClick(e.clientX, e.clientY, false);
+  });
+
+  clickArea.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // 空格键
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+    if (e.repeat) return;
+
+    if (state.phase === 'running') {
+      handleClick(null, null, true);
+    } else if (state.phase === 'idle' || state.phase === 'done') {
+      startTest();
+    }
+  });
+
+  // 按钮
+  startBtn.addEventListener('click', () => {
+    ensureAudio();
+    startTest();
+  });
+
+  againBtn.addEventListener('click', () => {
+    ensureAudio();
+    startTest();
+  });
+
+  changeBtn.addEventListener('click', () => {
+    state.phase = 'idle';
+    resultView.style.display = 'none';
+    setupView.style.display = 'flex';
+    refreshBestText();
+  });
+
+  // ================= 初始化 =================
+  syncDurButtons();
+  refreshBestText();
+</script>
+</body>
+</html>

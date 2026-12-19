@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -148,7 +147,6 @@
     display: flex; align-items: center; gap: 16px;
   }
   .subtitle-date span { color: var(--accent); font-size: 14px; opacity: 0.8; }
-  /* 右侧迷你浏览器 / 面板 */
   .side-panel {
     position: absolute;
     right: clamp(20px, 4vw, 48px);
@@ -513,23 +511,23 @@
     .panel-body { height: 240px; }
   }
 
-/* ===== 修复版补充样式 ===== */
-.panel-resize-handle{position:absolute;z-index:30;touch-action:none;}
-.prh-n{top:-3px;left:10px;right:10px;height:8px;cursor:ns-resize;}
-.prh-s{bottom:-3px;left:10px;right:10px;height:8px;cursor:ns-resize;}
-.prh-e{top:10px;right:-3px;bottom:10px;width:8px;cursor:ew-resize;}
-.prh-w{top:10px;left:-3px;bottom:10px;width:8px;cursor:ew-resize;}
-.prh-ne{top:-3px;right:-3px;width:14px;height:14px;cursor:nesw-resize;}
-.prh-nw{top:-3px;left:-3px;width:14px;height:14px;cursor:nwse-resize;}
-.prh-se{bottom:-3px;right:-3px;width:14px;height:14px;cursor:nwse-resize;}
-.prh-sw{bottom:-3px;left:-3px;width:14px;height:14px;cursor:nesw-resize;}
-.side-panel.panel-maximized .panel-resize-handle{display:none;}
-#sidePanel{min-width:300px;}
-#sidePanel.panel-maximized{left:0!important;top:0!important;width:auto!important;}
-#sidePanel.panel-maximized .panel-body{height:auto!important;}
-.panel-tabs{touch-action:none;user-select:none;}
-#view-web .web-fallback{display:none;}
-#toiletCanvasWrap{touch-action:none;}
+  /* ===== 修复版补充样式 ===== */
+  .panel-resize-handle{position:absolute;z-index:30;touch-action:none;}
+  .prh-n{top:-3px;left:10px;right:10px;height:8px;cursor:ns-resize;}
+  .prh-s{bottom:-3px;left:10px;right:10px;height:8px;cursor:ns-resize;}
+  .prh-e{top:10px;right:-3px;bottom:10px;width:8px;cursor:ew-resize;}
+  .prh-w{top:10px;left:-3px;bottom:10px;width:8px;cursor:ew-resize;}
+  .prh-ne{top:-3px;right:-3px;width:14px;height:14px;cursor:nesw-resize;}
+  .prh-nw{top:-3px;left:-3px;width:14px;height:14px;cursor:nwse-resize;}
+  .prh-se{bottom:-3px;right:-3px;width:14px;height:14px;cursor:nwse-resize;}
+  .prh-sw{bottom:-3px;left:-3px;width:14px;height:14px;cursor:nesw-resize;}
+  .side-panel.panel-maximized .panel-resize-handle{display:none;}
+  #sidePanel{min-width:300px;}
+  #sidePanel.panel-maximized{left:0!important;top:0!important;width:auto!important;}
+  #sidePanel.panel-maximized .panel-body{height:auto!important;}
+  .panel-tabs{touch-action:none;user-select:none;}
+  #view-web .web-fallback{display:none;}
+  #toiletCanvasWrap{touch-action:none;}
 </style>
 </head>
 <body>
@@ -555,6 +553,7 @@
         <ul class="dropdown-menu">
           <li><a href="weather.html">天气预报 ☁️</a></li>
           <li><a href="eq.html">解方程+计算器 🧮</a></li>
+          <li><a href="speedtest.html">手速测试 ⚡</a></li>
         </ul>
       </div>
       <a href="https://librecorsa.org/" target="_blank" rel="noopener">赛车🏎️</a>
@@ -569,7 +568,6 @@
         <span id="date-display">加载中...</span>
       </div>
     </div>
-    <!-- 右侧迷你浏览器 + 3D厕所 + 自定义小组件 -->
     <div class="side-panel" id="sidePanel">
       <div class="panel-tabs">
         <div class="panel-tab-btns">
@@ -610,6 +608,7 @@
         <button data-nav="fortune.html">算命🔮</button>
         <button data-nav="weather.html">天气☁️</button>
         <button data-nav="eq.html">计算器🧮</button>
+        <button data-nav="speedtest.html">手速测试⚡</button>
         <button data-nav="https://librecorsa.org/" data-external="1">赛车🏎️</button>
       </div>
       <div class="panel-body">
@@ -695,7 +694,6 @@
   let stars = [], mouseX = -9999, mouseY = -9999, mouseActive = false;
   let currentScale = 1, targetScale = 1;
   const TILT_Y = 0.68;
-  // ★ 飞船整体缩放（Shift + 滚轮调节），默认比之前小一点
   let shipScale = 0.66;
   let targetShipScale = 0.66;
   const TB = {
@@ -703,15 +701,13 @@
     planet: { x: 0, y: 0, vx: 0, vy: 0, r: 11, trail: [], heat: 0, hitShake: 0 },
     ships: [], particles: [], rings: [], deadlines: [], impacts: [],
     lastSpawn: 0, lastImpact: 0, t: 0,
-    // 彩蛋：长按S毁灭三体星系
     destroyed: false,
-    doomCharge: 0,        // 长按进度 0~1
+    doomCharge: 0,
     doomHolding: false,
-    debris: [],           // 残骸
-    shockwaves: []        // 毁灭冲击波
+    debris: [],
+    shockwaves: []
   };
-  // ============ 彩蛋：长按 S 毁灭三体星系（三体III·死神永生） ============
-  const DOOM_HOLD_TIME = 0.85; // 需要长按的秒数
+  const DOOM_HOLD_TIME = 0.85;
   function triggerDoomsday() {
     if (TB.destroyed) return;
     TB.destroyed = true;
@@ -721,7 +717,6 @@
     TB.deadlines = [];
     TB.impacts = [];
     TB.rings = [];
-    // 每颗恒星炸成一片残骸
     const all = [];
     TB.stars.forEach(s => all.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, r: s.r, colorA: s.colorA, colorB: s.colorB, isStar: true }));
     all.push({ x: TB.planet.x, y: TB.planet.y, vx: TB.planet.vx, vy: TB.planet.vy, r: TB.planet.r, colorA: '#60a5fa', colorB: '#cfe8ff', isStar: false });
@@ -745,7 +740,6 @@
           verts: makeDebrisShape()
         });
       }
-      // 每具残骸中心来一圈冲击波
       TB.shockwaves.push({ x: body.x, y: body.y, r: body.r, max: body.r * 9, life: 1, color: body.colorB });
     });
     TB.shockwaves.push({ x: 0, y: 0, r: 10, max: 420, life: 1, color: '#ffffff' });
@@ -834,7 +828,6 @@
     requestAnimationFrame(drawStars);
   }
   function initThreeBody() {
-    // 半径加大，防撞更稳；初始位置分散避免一开始就重叠
     TB.stars = [
       { x: -128, y: -62, vx: 16, vy: 22, m: 1.22, r: 23, colorA: '#ff4d2e', colorB: '#ffd0a6', trail: [] },
       { x: 118, y: -72, vx: -20, vy: 14, m: 1.02, r: 20, colorA: '#60a5fa', colorB: '#dbeafe', trail: [] },
@@ -854,7 +847,6 @@
   function screenToWorld(sx, sy) {
     return { x: (sx - width / 2) / currentScale, y: (sy - height / 2) / (currentScale * TILT_Y) };
   }
-  // 防撞硬分离：恒星之间 / 恒星与行星之间永不重叠
   function resolveCollisions() {
     const stars = TB.stars;
     const pad = 9;
@@ -866,26 +858,21 @@
         const minD = a.r + b.r + pad;
         if (d < minD && d > 0.001) {
           const nx = dx / d, ny = dy / d;
-          // 切向单位向量
           const tx = -ny, ty = nx;
           const overlap = (minD - d) * 0.5;
           a.x -= nx * overlap; a.y -= ny * overlap;
           b.x += nx * overlap; b.y += ny * overlap;
-          // 相对速度分解为法向/切向
           const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
           const vn = rvx * nx + rvy * ny;
           const vt = rvx * tx + rvy * ty;
           if (vn < 0) {
-            // 弹性反弹：只反转法向接近分量（保留大部分动能）
             const imp = -vn * 0.62;
             a.vx -= nx * imp * 0.5; a.vy -= ny * imp * 0.5;
             b.vx += nx * imp * 0.5; b.vy += ny * imp * 0.5;
           }
-          // 关键：靠近时注入切向速度形成绕转，避免引力与分离力抵消后“磕住不动”
           const totalM = a.m + b.m;
           const boost = Math.min(Math.abs(vt) * 0.5 + 7, 26) * (minD - d) / minD;
           const aShare = b.m / totalM, bShare = a.m / totalM;
-          // 依据质心角动量方向决定旋转朝向，保证三体整体不塌缩
           const cx = (a.x + b.x) * 0.5, cy = (a.y + b.y) * 0.5;
           const L = (a.x - cx) * (a.vy) - (a.y - cy) * (a.vx)
                   + (b.x - cx) * (b.vy) - (b.y - cy) * (b.vx);
@@ -895,7 +882,6 @@
         }
       }
     }
-    // 行星 vs 恒星：只推开行星
     const p = TB.planet;
     for (const s of stars) {
       let dx = p.x - s.x, dy = p.y - s.y;
@@ -914,7 +900,6 @@
     }
   }
   function stepThreeBody(dt) {
-    // 毁灭态：只推进残骸与冲击波，不再跑三体引力
     if (TB.destroyed) {
       for (const d of TB.debris) {
         d.x += d.vx * dt; d.y += d.vy * dt;
@@ -930,14 +915,12 @@
       }
       TB.shockwaves = TB.shockwaves.filter(w => w.life > 0);
       TB.debris = TB.debris.filter(d => Math.hypot(d.x, d.y) < 360);
-      // 长按进度条衰减显示
       if (TB.doomCharge > 0) {
         TB.doomCharge = Math.max(0, TB.doomCharge - dt);
         updateDoomBar();
       }
       return;
     }
-    // 长按 S 充能（彩蛋）
     if (TB.doomHolding) {
       TB.doomCharge += dt;
       updateDoomBar();
@@ -949,7 +932,6 @@
     const G = 2350;
     const eps2 = 28 * 28;
     const stars = TB.stars;
-    // 先做一次分离，确保上一帧没有穿透
     resolveCollisions();
     for (let i = 0; i < stars.length; i++) {
       let ax = 0, ay = 0;
@@ -962,7 +944,6 @@
         ax += G * stars[j].m * dx * inv;
         ay += G * stars[j].m * dy * inv;
       }
-      // 软中心约束
       const r = Math.hypot(stars[i].x, stars[i].y);
       if (r > 145) {
         const pull = (r - 145) * 0.52;
@@ -971,13 +952,11 @@
       }
       stars[i].vx += ax * dt;
       stars[i].vy += ay * dt;
-      // 速度上限避免数值飞掉
       const sp = Math.hypot(stars[i].vx, stars[i].vy);
       if (sp > 95) {
         stars[i].vx = (stars[i].vx / sp) * 95;
         stars[i].vy = (stars[i].vy / sp) * 95;
       }
-      // 极低阻尼 + 速度下限，保证三体永远不会“磕住不动”
       stars[i].vx *= 0.9997;
       stars[i].vy *= 0.9997;
       const sp2 = Math.hypot(stars[i].vx, stars[i].vy);
@@ -1024,7 +1003,6 @@
     p.heat += (targetHeat - p.heat) * Math.min(1, dt * 3);
     p.hitShake *= Math.exp(-8 * dt);
   }
-  // ================= 逃亡飞船 =================
   const SHIP_TYPES = [
     { type: 'normal', w: 0.44 },
     { type: 'ark',    w: 0.28 },
@@ -1089,7 +1067,6 @@
       color: 'rgba(255,255,255,'
     });
     if (isLight) {
-      // 曲速死线破裂 → 黑域
       TB.rings.push({ x: ship.x, y: ship.y, r: 4, maxR: 128, life: 1.25, maxLife: 1.25, color: 'rgba(18,6,38,' });
       TB.rings.push({ x: ship.x, y: ship.y, r: 2, maxR: 90, life: 0.95, maxLife: 0.95, color: 'rgba(96,165,250,' });
       for (let i = 0; i < 16; i++) {
@@ -1205,13 +1182,11 @@
       if (dPlanet < TB.planet.r + 7) triggerMeteorImpact();
     }
   }
-  // ================= 绘制三体星系（高级感） =================
   function renderThreeBody() {
     if (!tbCtx) return;
     tbCtx.clearRect(0, 0, width, height);
     const cx = width / 2, cy = height / 2;
     const time = TB.t;
-    // ==== 毁灭态：只画残骸与冲击波 ====
     if (TB.destroyed) {
       const neb = tbCtx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.6);
       neb.addColorStop(0, 'rgba(60,20,10,0.22)');
@@ -1219,7 +1194,6 @@
       neb.addColorStop(1, 'rgba(0,0,0,0)');
       tbCtx.fillStyle = neb;
       tbCtx.fillRect(0, 0, width, height);
-      // 冲击波
       tbCtx.save();
       tbCtx.globalCompositeOperation = 'lighter';
       for (const w of TB.shockwaves) {
@@ -1237,7 +1211,6 @@
         tbCtx.stroke();
       }
       tbCtx.restore();
-      // 残骸碎片
       for (const d of TB.debris) {
         const sp = worldToScreen(d.x, d.y);
         const rr = Math.max(1, d.r * currentScale);
@@ -1266,14 +1239,12 @@
       }
       return;
     }
-    // 深空星云底光
     const neb = tbCtx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.55);
     neb.addColorStop(0, 'rgba(30, 58, 110, 0.20)');
     neb.addColorStop(0.45, 'rgba(20, 30, 60, 0.08)');
     neb.addColorStop(1, 'rgba(0,0,0,0)');
     tbCtx.fillStyle = neb;
     tbCtx.fillRect(0, 0, width, height);
-    // 轨道平面参考环
     tbCtx.save();
     tbCtx.translate(cx, cy);
     tbCtx.scale(currentScale, currentScale * TILT_Y);
@@ -1286,7 +1257,6 @@
       tbCtx.stroke();
     }
     tbCtx.restore();
-    // 曲速死线 / 慢雾
     tbCtx.globalCompositeOperation = 'source-over';
     for (const d of TB.deadlines) {
       const sp = worldToScreen(d.x, d.y);
@@ -1302,7 +1272,6 @@
       tbCtx.arc(sp.x, sp.y, rad, 0, Math.PI * 2);
       tbCtx.fill();
     }
-    // 恒星拖尾（渐变软化）
     for (const s of TB.stars) {
       if (s.trail.length > 1) {
         for (let i = 1; i < s.trail.length; i++) {
@@ -1320,14 +1289,12 @@
         tbCtx.globalAlpha = 1;
       }
     }
-    // 恒星（加法发光质感）
     TB.stars.forEach((s, idx) => {
       const sp = worldToScreen(s.x, s.y);
       const pulse = 1 + Math.sin(time * 2.4 + idx * 1.9) * 0.04;
       const r = s.r * currentScale * pulse;
       tbCtx.save();
       tbCtx.globalCompositeOperation = 'lighter';
-      // 外层光晕
       const halo = tbCtx.createRadialGradient(sp.x, sp.y, r * 0.35, sp.x, sp.y, r * 5.2);
       halo.addColorStop(0, s.colorB);
       halo.addColorStop(0.22, s.colorA);
@@ -1338,7 +1305,6 @@
       tbCtx.beginPath();
       tbCtx.arc(sp.x, sp.y, r * 5.2, 0, Math.PI * 2);
       tbCtx.fill();
-      // 中层日冕
       const corona = tbCtx.createRadialGradient(sp.x, sp.y, r * 0.6, sp.x, sp.y, r * 2.3);
       corona.addColorStop(0, '#ffffff');
       corona.addColorStop(0.35, s.colorB);
@@ -1348,7 +1314,6 @@
       tbCtx.beginPath();
       tbCtx.arc(sp.x, sp.y, r * 2.3, 0, Math.PI * 2);
       tbCtx.fill();
-      // 等离子体表面环
       tbCtx.globalAlpha = 0.55;
       tbCtx.strokeStyle = s.colorB;
       tbCtx.lineWidth = 1.2;
@@ -1358,7 +1323,6 @@
         tbCtx.arc(sp.x, sp.y, r * (0.72 + k * 0.16), a0, a0 + 1.1);
         tbCtx.stroke();
       }
-      // 核心
       tbCtx.globalAlpha = 1;
       const core = tbCtx.createRadialGradient(sp.x - r * 0.2, sp.y - r * 0.2, r * 0.05, sp.x, sp.y, r);
       core.addColorStop(0, '#ffffff');
@@ -1368,7 +1332,6 @@
       tbCtx.beginPath();
       tbCtx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
       tbCtx.fill();
-      // 日珥
       tbCtx.globalAlpha = 0.5;
       tbCtx.strokeStyle = s.colorA;
       tbCtx.lineWidth = 1.6;
@@ -1380,7 +1343,6 @@
       }
       tbCtx.restore();
     });
-    // 三体星
     const p = TB.planet;
     const pPos = worldToScreen(p.x, p.y);
     const shakeX = p.hitShake ? (Math.random() - 0.5) * p.hitShake * 1.5 : 0;
@@ -1401,7 +1363,6 @@
     const px = pPos.x + shakeX, py = pPos.y + shakeY;
     const heat = p.heat;
     const atmoColor = heat > 0.45 ? '255,125,70' : '96,165,250';
-    // 大气光晕
     tbCtx.save();
     tbCtx.globalCompositeOperation = 'lighter';
     const atmo = tbCtx.createRadialGradient(px, py, pr * 0.72, px, py, pr * 2.8);
@@ -1412,7 +1373,6 @@
     tbCtx.arc(px, py, pr * 2.8, 0, Math.PI * 2);
     tbCtx.fill();
     tbCtx.restore();
-    // 行星本体
     const pg = tbCtx.createRadialGradient(px - pr * 0.36, py - pr * 0.36, pr * 0.1, px, py, pr);
     if (heat > 0.45) {
       pg.addColorStop(0, '#ffe0c7');
@@ -1427,7 +1387,6 @@
     tbCtx.beginPath();
     tbCtx.arc(px, py, pr, 0, Math.PI * 2);
     tbCtx.fill();
-    // 行星表面旋转纹路
     tbCtx.save();
     tbCtx.beginPath();
     tbCtx.arc(px, py, pr, 0, Math.PI * 2);
@@ -1441,11 +1400,8 @@
       tbCtx.ellipse(0, i * pr * 0.3, pr * 1.15, pr * 0.16, 0.15, 0, Math.PI * 2);
       tbCtx.stroke();
     }
-    // ===== 质感增强：大陆/斑块、云带、冰盖、昼夜 terminator =====
     const hot = heat > 0.45;
-    // 确定性伪随机
     const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
-    // 大陆/熔岩斑块（相对行星固定，随自转旋转）
     for (let i = 0; i < 14; i++) {
       const a = hash(i + 1) * Math.PI * 2;
       const rr = (0.25 + hash(i + 11) * 0.62) * pr;
@@ -1463,7 +1419,6 @@
       tbCtx.fillStyle = bg;
       tbCtx.beginPath(); tbCtx.arc(bx, by, br, 0, Math.PI * 2); tbCtx.fill();
     }
-    // 云带（比斑块转得稍快，形成层次）
     tbCtx.save();
     tbCtx.rotate(time * 0.05);
     tbCtx.globalAlpha = hot ? 0.16 : 0.3;
@@ -1475,7 +1430,6 @@
       tbCtx.stroke();
     }
     tbCtx.restore();
-    // 极冠（非炽热态）
     if (!hot) {
       for (const sy of [-1, 1]) {
         const cg = tbCtx.createRadialGradient(0, sy * pr * 0.92, 0, 0, sy * pr * 0.92, pr * 0.5);
@@ -1486,7 +1440,6 @@
       }
     }
     tbCtx.restore();
-    // 昼夜明暗面：以最近恒星的方向作为光照方向
     if (TB.stars && TB.stars.length) {
       let sx = 0, sy = 0, best = Infinity;
       for (const s of TB.stars) {
@@ -1506,7 +1459,6 @@
       tbCtx.fillStyle = term; tbCtx.fill();
       tbCtx.restore();
     }
-    // 边缘大气亮环（limb）
     tbCtx.save();
     const rim = tbCtx.createRadialGradient(px, py, pr * 0.82, px, py, pr * 1.06);
     rim.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1515,7 +1467,6 @@
     tbCtx.fillStyle = rim;
     tbCtx.beginPath(); tbCtx.arc(px, py, pr * 1.06, 0, Math.PI * 2); tbCtx.fill();
     tbCtx.restore();
-    // 球面高光
     tbCtx.save();
     tbCtx.globalCompositeOperation = 'lighter';
     const hl = tbCtx.createRadialGradient(px - pr * 0.38, py - pr * 0.38, 0, px - pr * 0.38, py - pr * 0.38, pr * 0.7);
@@ -1534,7 +1485,6 @@
         tbCtx.stroke();
       }
     }
-    // 陨石撞击
     for (const im of TB.impacts) {
       const sp = worldToScreen(im.x, im.y);
       const alpha = Math.max(0, im.life / im.maxLife);
@@ -1549,7 +1499,6 @@
       tbCtx.arc(sp.x, sp.y, Math.max(1, 3 * alpha), 0, Math.PI * 2);
       tbCtx.fill();
     }
-    // ★ 逃亡飞船（更小 + 更科幻 + Shift+滚轮缩放）
     for (const s of TB.ships) {
       if (s.dead) continue;
       const sp = worldToScreen(s.x, s.y);
@@ -1558,7 +1507,6 @@
       tbCtx.translate(sp.x, sp.y);
       tbCtx.rotate(s.angle);
       if (s.type === 'light') {
-        // 曲率泡
         const bubble = tbCtx.createRadialGradient(0, 0, sr * 0.2, 0, 0, sr * 2.6);
         bubble.addColorStop(0, 'rgba(192,132,252,0.35)');
         bubble.addColorStop(0.55, 'rgba(96,165,250,0.14)');
@@ -1572,7 +1520,6 @@
         tbCtx.beginPath();
         tbCtx.ellipse(0, 0, sr * 2.0, sr * 0.85, 0, 0, Math.PI * 2);
         tbCtx.stroke();
-        // 曲速尾迹
         const trail = tbCtx.createLinearGradient(-sr * 0.8, 0, -sr * 7.5, 0);
         trail.addColorStop(0, 'rgba(216,180,254,0.85)');
         trail.addColorStop(0.45, 'rgba(96,165,250,0.35)');
@@ -1584,7 +1531,6 @@
         tbCtx.lineTo(-sr * 0.6, -sr * 0.16);
         tbCtx.closePath();
         tbCtx.fill();
-        // 针形船身
         tbCtx.fillStyle = '#f0f9ff';
         tbCtx.beginPath();
         tbCtx.moveTo(sr * 1.85, 0);
@@ -1595,13 +1541,11 @@
         tbCtx.lineTo(sr * 0.45, -sr * 0.34);
         tbCtx.closePath();
         tbCtx.fill();
-        // 紫色核心灯
         tbCtx.fillStyle = '#c084fc';
         tbCtx.beginPath();
         tbCtx.arc(sr * 0.2, 0, sr * 0.14, 0, Math.PI * 2);
         tbCtx.fill();
       } else if (s.type === 'ark') {
-        // 引擎光
         const eg = tbCtx.createRadialGradient(-sr * 1.25, 0, 0, -sr * 1.25, 0, sr * 1.3);
         eg.addColorStop(0, 'rgba(255,200,110,0.9)');
         eg.addColorStop(1, 'rgba(255,120,40,0)');
@@ -1609,7 +1553,6 @@
         tbCtx.beginPath();
         tbCtx.arc(-sr * 1.25, 0, sr * 1.3, 0, Math.PI * 2);
         tbCtx.fill();
-        // 主体舰身
         tbCtx.fillStyle = '#cbd5e1';
         tbCtx.beginPath();
         tbCtx.moveTo(sr * 1.35, 0);
@@ -1621,14 +1564,11 @@
         tbCtx.lineTo(sr * 0.55, -sr * 0.62);
         tbCtx.closePath();
         tbCtx.fill();
-        // 侧舱
         tbCtx.fillStyle = '#64748b';
         tbCtx.fillRect(-sr * 0.55, sr * 0.42, sr * 1.0, sr * 0.24);
         tbCtx.fillRect(-sr * 0.55, -sr * 0.66, sr * 1.0, sr * 0.24);
-        // 蓝色舰桥灯带
         tbCtx.fillStyle = '#60a5fa';
         tbCtx.fillRect(-sr * 0.15, -sr * 0.11, sr * 0.85, sr * 0.22);
-        // 引擎喷口
         tbCtx.fillStyle = '#ffb055';
         tbCtx.beginPath();
         tbCtx.moveTo(-sr * 1.2, sr * 0.3);
@@ -1643,7 +1583,6 @@
         tbCtx.closePath();
         tbCtx.fill();
       } else {
-        // 普通逃亡舰：楔形隐身舰
         const eg = tbCtx.createRadialGradient(-sr * 0.95, 0, 0, -sr * 0.95, 0, sr * 1.1);
         eg.addColorStop(0, 'rgba(120,200,255,0.95)');
         eg.addColorStop(1, 'rgba(60,140,255,0)');
@@ -1651,7 +1590,6 @@
         tbCtx.beginPath();
         tbCtx.arc(-sr * 0.95, 0, sr * 1.1, 0, Math.PI * 2);
         tbCtx.fill();
-        // 尾焰
         tbCtx.fillStyle = 'rgba(96,165,250,0.8)';
         tbCtx.beginPath();
         tbCtx.moveTo(-sr * 0.75, sr * 0.18);
@@ -1659,7 +1597,6 @@
         tbCtx.lineTo(-sr * 0.75, -sr * 0.18);
         tbCtx.closePath();
         tbCtx.fill();
-        // 主机身
         tbCtx.fillStyle = '#e2ecff';
         tbCtx.beginPath();
         tbCtx.moveTo(sr * 1.65, 0);
@@ -1670,7 +1607,6 @@
         tbCtx.lineTo(sr * 0.35, -sr * 0.46);
         tbCtx.closePath();
         tbCtx.fill();
-        // 机翼线
         tbCtx.strokeStyle = '#60a5fa';
         tbCtx.lineWidth = 1;
         tbCtx.beginPath();
@@ -1681,7 +1617,6 @@
         tbCtx.moveTo(sr * 0.4, -sr * 0.42);
         tbCtx.lineTo(sr * 0.1, -sr * 0.12);
         tbCtx.stroke();
-        // 驾驶舱
         tbCtx.fillStyle = '#7dd3fc';
         tbCtx.beginPath();
         tbCtx.moveTo(sr * 0.95, 0);
@@ -1692,7 +1627,6 @@
       }
       tbCtx.restore();
     }
-    // 冲击环
     for (const rg of TB.rings) {
       const sp = worldToScreen(rg.x, rg.y);
       const alpha = Math.max(0, rg.life / rg.maxLife);
@@ -1703,7 +1637,6 @@
       tbCtx.arc(sp.x, sp.y, rr, 0, Math.PI * 2);
       tbCtx.stroke();
     }
-    // 粒子（发光）
     tbCtx.save();
     tbCtx.globalCompositeOperation = 'lighter';
     for (const pt of TB.particles) {
@@ -1716,13 +1649,11 @@
       tbCtx.fill();
     }
     tbCtx.restore();
-    // 三体星标签
     const pLabel = worldToScreen(TB.planet.x, TB.planet.y);
     tbCtx.font = '10px ui-monospace, monospace';
     tbCtx.fillStyle = 'rgba(205,191,158,0.55)';
     tbCtx.fillText('三体星', pLabel.x + 14, pLabel.y - 10);
   }
-  // 滚轮：普通缩放星系；Shift+滚轮缩放逃亡飞船
   const stage = document.getElementById('stage');
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -1766,14 +1697,12 @@
     }
     document.getElementById('date-display').textContent = `${dateStr} · ${lunarStr}`;
   }
-  // ================= 修复版：面板拖动 / 缩放 / 默认3D厕所 =================
   const sidePanel = document.getElementById('sidePanel');
   const panelTabs = sidePanel.querySelector('.panel-tabs');
   const panelBody = sidePanel.querySelector('.panel-body');
   const LS_RECT = 'oldxh_panel_rect';
   let isPanelMinimized = false;
   let currentView = 'toilet';
-  // ---- 恢复保存的位置/尺寸 ----
   function applyRect(r) {
     if (!r) return;
     sidePanel.style.left = r.left + 'px';
@@ -1797,7 +1726,6 @@
     r.top = Math.max(4, Math.min(r.top, window.innerHeight - 60));
     return r;
   }
-  // 初始位置：优先保存值，否则按原设计右侧居中
   (function initPos() {
     let r = null;
     try { r = JSON.parse(localStorage.getItem(LS_RECT) || 'null'); } catch (e) {}
@@ -1807,7 +1735,6 @@
       applyRect(clampRect(r));
     }
   })();
-  // ---- 拖动（标题栏）----
   let dragState = null;
   function panelDragStart(e) {
     if (e.button !== 0 && e.type === 'pointerdown') return;
@@ -1843,7 +1770,6 @@
   panelTabs.addEventListener('pointercancel', endDrag);
   panelTabs.style.cursor = 'grab';
   panelTabs.title = '按住可拖动小浏览器';
-  // ---- 缩放（四角+四边手柄，像真正浏览器窗口一样）----
   const HANDLES = [['n',0],['s',0],['e',0],['w',0],['ne',0],['nw',0],['se',0],['sw',0]];
   let resizeState = null;
   HANDLES.forEach(([dir]) => {
@@ -1884,7 +1810,6 @@
     h.addEventListener('pointerup', endR);
     h.addEventListener('pointercancel', endR);
   });
-  // Ctrl + 鼠标滚轮：整体缩放窗口（像浏览器缩放一样）
   sidePanel.addEventListener('wheel', (e) => {
     if (!e.ctrlKey || sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
     e.preventDefault();
@@ -1895,7 +1820,6 @@
     sidePanel.style.width = r.width + 'px'; panelBody.style.height = r.height + 'px';
     resizeToiletRenderer(); saveRect();
   }, { passive: false });
-  // ---- 视图切换 ----
   const panelViewEls = document.querySelectorAll('.panel-view');
   const urlInput = document.getElementById('urlInput');
   function showPanelView(v) {
@@ -1908,7 +1832,6 @@
     resizeToiletRenderer();
   }
   window.showPanelView = showPanelView;
-  // ---- 地址栏 / 书签 ----
   function normalizeUrl(raw) {
     let u = (raw || '').trim();
     if (!u) return '';
@@ -1917,12 +1840,25 @@
     if (/^(https?|file|blob|data):/i.test(u)) return u;
     if (/^local:\/\//i.test(u)) return u;
     if (/^([\w-]+\.)+[\w-]+/.test(u) && !u.includes(' ')) return 'https://' + u;
-    // 不是网址：当作关键词，用选定的搜索引擎搜索
+    const knownPages = {
+      '公告': 'aboutus.html', 'about': 'aboutus.html', 'aboutus': 'aboutus.html',
+      '黄历': 'almanac.html', 'almanac': 'almanac.html',
+      '算命': 'fortune.html', 'fortune': 'fortune.html',
+      '天气': 'weather.html', 'weather': 'weather.html',
+      '计算器': 'eq.html', '解方程': 'eq.html', 'eq': 'eq.html',
+      '手速测试': 'speedtest.html', '手速': 'speedtest.html', 'speedtest': 'speedtest.html',
+      '赛车': 'https://librecorsa.org/', 'librecorsa': 'https://librecorsa.org/',
+      '3d厕所': 'local://toilet', '厕所': 'local://toilet', 'toilet': 'local://toilet',
+      '小组件': 'local://widget', 'widget': 'local://widget'
+    };
+    const lower = u.toLowerCase();
+    if (knownPages[lower]) return knownPages[lower];
+    if (knownPages[u]) return knownPages[u];
+    if (u.endsWith('.html')) return u;
     const eng = document.getElementById('engineSelect');
     if (eng && eng.value && u && !u.startsWith('local:')) return eng.value + encodeURIComponent(u);
     return u;
   }
-  // 新标签页打开（真正跳转到外部网页）
   function openExternal(u) {
     const target = (u && u.trim()) ? u.trim() : (iframe && iframe.src && iframe.src !== 'about:blank' ? iframe.src : '');
     if (!target || target.startsWith('local://')) return;
@@ -1938,7 +1874,6 @@
     try { const h = iframe.contentWindow.location.href; if (h === 'about:blank') ok = false; } catch (e) {}
     if (!ok) friendlyPage('页面无法打开', '该页面文件（如 aboutus.html 等）未部署到当前站点。<br>可在同目录补上对应 html 文件后重试。');
   });
-  const webHome = document.getElementById('webHome') || document.createElement('div');
   function friendlyPage(title, msg) {
     if (!iframe) return;
     const doc = iframe.contentDocument;
@@ -1963,8 +1898,6 @@
   const btnGo = document.getElementById('btnGo');
   if (btnGo) btnGo.onclick = () => navigateTo(urlInput.value);
   urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') navigateTo(urlInput.value); });
-
-  // ===== 彩蛋：长按 S 毁灭三体星系 / R 重置 =====
   function updateDoomBar() {
     let bar = document.getElementById('doomBar');
     if (!bar) {
@@ -2001,13 +1934,11 @@
     if (e.key.toLowerCase() === 's') {
       TB.doomHolding = false;
       if (!TB.destroyed && TB.doomCharge < DOOM_HOLD_TIME) {
-        // 未满则回落到 0
         TB.doomCharge = 0;
         updateDoomBar();
       }
     }
   });
-  // 在动画循环里累积长按进度
   const btnBack = document.getElementById('btnBack'), btnFwd = document.getElementById('btnForward'), btnReload = document.getElementById('btnReload');
   function updateHistoryButtons() {
     if (btnBack) btnBack.disabled = !(iframe && iframe.contentWindow && iframe.contentWindow.history.length > 1);
@@ -2025,12 +1956,11 @@
       }
       if (n === 'local://toilet') showPanelView('toilet');
       else if (n === 'local://widget') showPanelView('widget');
-      else if (b.dataset.external === '1') openExternal(n);   // 外部网站在新标签页真正跳转
+      else if (b.dataset.external === '1') openExternal(n);
       else navigateTo(n);
     });
   });
   document.querySelectorAll('.ptab').forEach(t => t.addEventListener('click', () => showPanelView(t.dataset.view)));
-  // ---- 最小化 / 全屏 ----
   const btnMin = document.getElementById('btnMinPanel'), btnFull = document.getElementById('btnFull');
   if (btnMin) btnMin.onclick = () => {
     isPanelMinimized = !isPanelMinimized;
@@ -2046,7 +1976,6 @@
     else { const r = clampRect(currentRect()); applyRect(r); }
     setTimeout(resizeToiletRenderer, 60);
   };
-  // 最小化条也可拖动
   let minDrag = null;
   if (panelTabs) {
     panelTabs.addEventListener('pointerdown', (e) => {
@@ -2070,9 +1999,6 @@
     }
     resizeToiletRenderer();
   });
-  // ================= 3D 厕所 =================
-
-  // ================= 3D 厕所（保持之前对齐墙 + 质感） =================
   let tScene, tCamera, tRenderer;
   let tRoot, tYaw = 0.52, tPitch = 0.56, tDist = 11.6;
   let tAnimId = null;
@@ -2273,7 +2199,6 @@
     tRoot.add(floor);
     const aisleMat = new THREE.MeshStandardMaterial({ color: 0x2a3f5c, roughness: 0.75, metalness: 0.12 });
     addBox(tRoot, 1.05, 0.012, D - 0.5, 0, 0.008, 0, aisleMat);
-    // 屋顶：默认拆掉（隐藏），点“屋顶”按钮可装回
     const roofMesh = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), new THREE.MeshStandardMaterial({ color: 0xd7e0ec, roughness: 0.85, side: THREE.DoubleSide }));
     roofMesh.position.set(0, H + 0.03, 0);
     roofMesh.visible = false;
@@ -2281,28 +2206,20 @@
     window.__roofMesh = roofMesh;
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xf3f9ff });
     const lampRodMat = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.5, metalness: 0.6 });
-    // 吊灯（屋顶拆掉后不悬空挡视线）
     [-1.3, 1.9].forEach(function (z) {
       addBox(tRoot, 0.026, 0.44, 0.026, 0, H - 0.22, z, lampRodMat);
       addBox(tRoot, 0.60, 0.05, 0.60, 0, H - 0.445, z, lampMat);
     });
-
-    // ================= 布局：T 字型通道 =================
-    // 坐标：x 左右(-2.3~2.3)，z 前后(-3.4 后墙=窗户 ~ +3.5 前墙=门)
-    // 进门(前) → 两排坐便(左) + 小便池(右) → 中央通道 → T字路口 → 左小便池/右小便池 → 尽头窗户
     const WALL_H = 2.8;
-    const zWin = -3.40;                          // 后墙（窗户）
-    const zDoor = halfD;                         // 前墙（门）3.5
-    const zT = -0.30;                            // T字路口横档位置（两排便器到此结束，通道向窗户延伸）
-    const xLeftOut = -2.30, xLeftIn = -1.98;     // 左外墙/内面
-    const xRightOut = 2.30;                      // 右外墙
-    const xToiIn = -0.62;                        // 左侧便器区朝过道一侧前沿
-    const xUrnBack = 1.98;                       // 右侧小便池靠墙面
-    const aisleHalf = 0.62;                      // 中央通道半宽
+    const zWin = -3.40;
+    const zDoor = halfD;
+    const zT = -0.30;
+    const xLeftOut = -2.30, xLeftIn = -1.98;
+    const xRightOut = 2.30;
+    const xToiIn = -0.62;
+    const xUrnBack = 1.98;
+    const aisleHalf = 0.62;
     const stallH = 1.95;
-
-    // ---------- 外墙 ----------
-    // 后墙（窗户墙）
     const winX1 = -0.85, winX2 = 0.85, winY1 = 1.2, winY2 = 2.25;
     addBox(tRoot, (winX1 + halfW), H, wallT, (-halfW + winX1) / 2, H / 2, zWin, wallMat);
     addBox(tRoot, (halfW - winX2), H, wallT, (winX2 + halfW) / 2, H / 2, zWin, wallMat);
@@ -2314,335 +2231,7 @@
     addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX1, (winY1 + winY2) / 2, zWin, darkMetalMat);
     addBox(tRoot, 0.06, (winY2 - winY1), wallT + 0.08, winX2, (winY1 + winY2) / 2, zWin, darkMetalMat);
     addBox(tRoot, 0.045, (winY2 - winY1), wallT + 0.06, (winX1 + winX2) / 2, (winY1 + winY2) / 2, zWin, darkMetalMat);
-    // 左右纵墙（整条）
     addBox(tRoot, wallT, H, D, -halfW, H / 2, 0, wallMat);
     addBox(tRoot, wallT, H, D, halfW, H / 2, 0, wallMat);
     addBox(tRoot, 0.04, 1.05, D - 0.1, -halfW + 0.08, 0.52, 0, accentWallMat);
-    addBox(tRoot, 0.04, 1.05, D - 0.1, halfW - 0.08, 0.52, 0, accentWallMat);
-    // 前墙（门）
-    const doorX1 = -0.5, doorX2 = 0.5, doorH = 2.1;
-    addBox(tRoot, (doorX1 + halfW), H, wallT, (-halfW + doorX1) / 2, H / 2, zDoor, wallMat);
-    addBox(tRoot, (halfW - doorX2), H, wallT, (doorX2 + halfW) / 2, H / 2, zDoor, wallMat);
-    addBox(tRoot, (doorX2 - doorX1), (H - doorH), wallT, (doorX1 + doorX2) / 2, (doorH + H) / 2, zDoor, wallMat);
-    addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX1, doorH / 2, zDoor, darkMetalMat);
-    addBox(tRoot, 0.07, doorH, wallT + 0.08, doorX2, doorH / 2, zDoor, darkMetalMat);
-    addBox(tRoot, doorX2 - doorX1, 0.07, wallT + 0.08, (doorX1 + doorX2) / 2, doorH, zDoor, darkMetalMat);
-    const doorW = doorX2 - doorX1;
-    const doorPivot = new THREE.Group();
-    doorPivot.position.set(doorX1, 0, zDoor - 0.04);
-    tRoot.add(doorPivot);
-    const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.06, doorH - 0.08, 0.045), doorMat);
-    doorLeaf.position.set((doorW - 0.06) / 2, (doorH - 0.08) / 2 + 0.03, 0);
-    doorLeaf.castShadow = true;
-    doorPivot.add(doorLeaf);
-    addBox(doorPivot, 0.34, 0.48, 0.05, doorW * 0.55, 1.48, 0, glassMat);
-    addBox(doorPivot, 0.05, 0.16, 0.12, doorW - 0.16, 1.0, -0.05, chromeMat);
-    doorPivot.rotation.y = -1.08;
-    const arcPts = [];
-    const arcR = doorW - 0.08;
-    for (let i = 0; i <= 22; i++) {
-      const a = Math.PI * 0.5 - (i / 22) * 1.08;
-      arcPts.push(new THREE.Vector3(doorX1 + Math.cos(a) * arcR, 0.025, zDoor - 0.08 - Math.sin(a) * arcR));
-    }
-    const arcLine = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(arcPts),
-      new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.75 })
-    );
-    tRoot.add(arcLine);
-
-    // ---------- T字横墙：两排便器区在 zT 处封口，中间留通道开口 ----------
-    // 左段（封住左侧便器区后端）
-    addBox(tRoot, (xToiIn - (-halfW + wallT)), WALL_H, wallT, (-halfW + wallT + xToiIn) / 2, WALL_H / 2, zT, wallMat);
-    // 右段（封住右侧小便池区后端）
-    addBox(tRoot, (halfW - wallT - (aisleHalf)), WALL_H, wallT, (aisleHalf + halfW - wallT) / 2, WALL_H / 2, zT, wallMat);
-
-    // ---------- 左侧：两排坐便（隔间，背靠左墙，门朝过道）----------
-    const stallDepthX = Math.abs(xToiIn - xLeftIn);   // 1.36
-    const stallX0 = xLeftIn;
-    const frontX = xToiIn;
-    // 两个坐便隔间：z 从 zT 往门方向排
-    const stallCZ = [zT + 0.72, zT + 2.02];           // 两格中心
-    const partZ = [zT, zT + 1.37, zT + 2.74];         // 隔墙：后端 + 中间 + 前端
-    partZ.forEach(z => {
-      addBox(tRoot, stallDepthX, stallH, 0.06, stallX0 + stallDepthX / 2, stallH / 2, z, partitionMat);
-      addBox(tRoot, stallDepthX + 0.02, 0.035, 0.07, stallX0 + stallDepthX / 2, stallH + 0.017, z, chromeMat);
-      addBox(tRoot, 0.07, stallH, 0.07, frontX, stallH / 2, z, chromeMat);
-    });
-    stallCZ.forEach((zc, idx) => {
-      // 坐便器（陶瓷水箱 + 座圈）
-      addBox(tRoot, 0.40, 0.42, 0.20, stallX0 + 0.36, 0.21, zc - 0.42, ceramicMat);   // 水箱
-      const bowl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.30, 0.52), ceramicMat);
-      bowl.position.set(stallX0 + 0.36, 0.19, zc + 0.06);
-      bowl.castShadow = true;
-      tRoot.add(bowl);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.42), ceramicShadeMat);
-      seat.position.set(stallX0 + 0.36, 0.36, zc + 0.06);
-      tRoot.add(seat);
-      addBox(tRoot, 0.05, 0.14, 0.05, stallX0 + 0.36, 0.44, zc - 0.14, chromeMat);     // 冲水按钮
-      // 隔间门（朝过道）
-      const dPivot = new THREE.Group();
-      dPivot.position.set(frontX, 0, zc - 0.68);
-      tRoot.add(dPivot);
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.68, 1.30), doorMat);
-      leaf.position.set(0, 0.90, 0.65);
-      leaf.castShadow = true;
-      dPivot.add(leaf);
-      addBox(dPivot, 0.06, 0.10, 0.08, 0.03, 0.96, 1.20, chromeMat);
-      dPivot.rotation.y = idx % 2 === 0 ? 0.42 : -0.42;
-    });
-
-    // ---------- 右侧：小便池一排（靠右墙，面朝过道）----------
-    const xUrinal = 1.80;
-    const xDiv = 1.48;
-    const urinalZ = [zT + 0.55, zT + 1.70, zT + 2.85];
-    urinalZ.forEach(z => createUrinal(xUrinal, 1.08, z, -Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat));
-    const dividerZ = [zT + 0.02, zT + 1.13, zT + 2.28, zT + 3.36];
-    dividerZ.forEach(z => {
-      const div = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.32, 0.045), partitionMat);
-      div.position.set(xDiv, 1.22, z);
-      div.castShadow = true;
-      tRoot.add(div);
-      addBox(tRoot, 0.60, 0.035, 0.06, xDiv, 1.895, z, chromeMat);
-    });
-
-    // ---------- T字路口：尽头主干路两侧各一个小便池 ----------
-    // 主干路 = 中央通道从 zT 延伸到窗户 zWin；左右各放一个便池（贴 T横墙背面）
-    createUrinal(-0.42, 1.08, zT - 0.52, Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat);   // 左
-    createUrinal(0.42, 1.08, zT - 0.52, -Math.PI / 2, ceramicMat, ceramicShadeMat, chromeMat);   // 右
-    addBox(tRoot, 0.05, 1.32, 0.46, -aisleHalf + 0.02, 1.22, zT - 0.52, partitionMat);           // 左隔板
-    addBox(tRoot, 0.05, 1.32, 0.46, aisleHalf - 0.02, 1.22, zT - 0.52, partitionMat);            // 右隔板
-
-    const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.015, 12), darkMetalMat);
-    drain.position.set(0, 0.015, 0.4);
-    tRoot.add(drain);
-    const roomEdges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)),
-      new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.2 })
-    );
-    roomEdges.position.set(0, H / 2, 0);
-    tRoot.add(roomEdges);
-  }
-
-  function createUrinal(x, y, z, rotY, ceramicMat, ceramicShadeMat, chromeMat) {
-    const g = new THREE.Group();
-    g.position.set(x, y, z);
-    g.rotation.y = rotY;
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.82, 0.10), ceramicMat);
-    back.position.set(0, 0, 0.04);
-    back.castShadow = true;
-    g.add(back);
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 16, 1, false, 0, Math.PI), ceramicMat);
-    bowl.rotation.x = Math.PI / 2;
-    bowl.rotation.z = Math.PI;
-    bowl.position.set(0, -0.10, -0.14);
-    bowl.castShadow = true;
-    g.add(bowl);
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.34, 14, 1, false, 0, Math.PI), ceramicShadeMat);
-    inner.rotation.x = Math.PI / 2;
-    inner.rotation.z = Math.PI;
-    inner.position.set(0, -0.10, -0.175);
-    g.add(inner);
-    const valve = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.09), chromeMat);
-    valve.position.set(0, 0.36, -0.08);
-    g.add(valve);
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 10), chromeMat);
-    pipe.position.set(0, 0.42, 0.02);
-    g.add(pipe);
-    const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshBasicMaterial({ color: 0x60a5fa }));
-    led.position.set(0, 0.37, -0.13);
-    g.add(led);
-    tRoot.add(g);
-    return g;
-  }
-  function updateToiletCamera() {
-    if (!tCamera) return;
-    if (tViewMode === 'top') {
-      tCamera.position.set(0, 12.6, 0.01);
-      tCamera.up.set(0, 0, -1);
-      tCamera.lookAt(0, 0, 0);
-      return;
-    }
-    tCamera.up.set(0, 1, 0);
-    const cx = Math.sin(tYaw) * Math.cos(tPitch) * tDist;
-    const cy = Math.sin(tPitch) * tDist + 1.5;
-    const cz = Math.cos(tYaw) * Math.cos(tPitch) * tDist;
-    tCamera.position.set(cx, cy, cz);
-    tCamera.lookAt(0, 0.95, 0);
-  }
-  function renderToiletLoop() {
-    if (!tReady) return;
-    tAnimId = requestAnimationFrame(renderToiletLoop);
-    if (currentView !== 'toilet') return;
-    updateToiletCamera();
-    tRenderer.render(tScene, tCamera);
-  }
-  document.getElementById('btnPerspective').onclick = () => {
-    tViewMode = 'persp'; tYaw = 0.52; tPitch = 0.56; tDist = 11.6; updateToiletCamera();
-  };
-  document.getElementById('btnTop').onclick = () => {
-    tViewMode = 'top'; updateToiletCamera();
-  };
-  document.getElementById('btnReset').onclick = () => {
-    tViewMode = 'persp'; tYaw = 0.52; tPitch = 0.56; tDist = 11.6; updateToiletCamera();
-  };
-  document.getElementById('btnRoof').onclick = () => {
-    const m = window.__roofMesh;
-    if (!m) return;
-    m.visible = !m.visible;
-    document.getElementById('btnRoof').textContent = m.visible ? '拆屋顶' : '装屋顶';
-  };
-  // ================= 小组件（自定义） =================
-  const WIDGET_KEY = 'miniBrowser.widget.v1';
-  const WIDGET_DEFAULT = {
-    title: '自定义小组件',
-    theme: 'blue',
-    content: '## 欢迎\n- [ ] 点右上角“编辑”自定义我\n- [x] 支持待办勾选\n在这里写任意文本，自动保存。'
-  };
-  function loadWidgetState() {
-    try {
-      const s = JSON.parse(localStorage.getItem(WIDGET_KEY));
-      if (s && typeof s === 'object') return Object.assign({}, WIDGET_DEFAULT, s);
-    } catch (e) {}
-    return Object.assign({}, WIDGET_DEFAULT);
-  }
-  function saveWidgetState(st) {
-    try { localStorage.setItem(WIDGET_KEY, JSON.stringify(st)); } catch (e) {}
-  }
-  // 极简 markdown：## 标题 / - [ ] 待办 / - [x] 已完成 / 普通段落
-  function renderWidgetContent(content) {
-    const lines = String(content || '').split(/\r?\n/);
-    let html = '';
-    lines.forEach(line => {
-      const t = line.trimEnd();
-      if (!t.trim()) { html += ''; return; }
-      let m;
-      if (m = t.match(/^##\s+(.*)$/)) {
-        html += '<h3>' + escapeHtml(m[1]) + '</h3>';
-      } else if (m = t.match(/^\s*-\s\[( |x|X)\]\s*(.*)$/)) {
-        const done = m[1].toLowerCase() === 'x';
-        html += '<label class="widget-todo' + (done ? ' done' : '') + '"><input type="checkbox" ' + (done ? 'checked' : '') + '><span>' + escapeHtml(m[2]) + '</span></label>';
-      } else if (m = t.match(/^\s*[-*]\s+(.*)$/)) {
-        html += '<p>· ' + escapeHtml(m[1]) + '</p>';
-      } else {
-        html += '<p>' + escapeHtml(t) + '</p>';
-      }
-    });
-    return html || '<p style="opacity:.6">（空）</p>';
-  }
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-  function applyWidgetTheme(theme) {
-    const card = document.getElementById('widgetCard');
-    if (!card) return;
-    card.className = 'widget-card theme-' + (theme || 'blue');
-  }
-  function renderWidget() {
-    const st = loadWidgetState();
-    const titleEl = document.getElementById('widgetTitleText');
-    const dispEl = document.getElementById('widgetDisplay');
-    const titleInput = document.getElementById('widgetTitleInput');
-    const contentInput = document.getElementById('widgetContentInput');
-    const themeSelect = document.getElementById('widgetThemeSelect');
-    if (titleEl) titleEl.textContent = st.title || '自定义小组件';
-    if (dispEl) {
-      dispEl.innerHTML = renderWidgetContent(st.content);
-      // 待办勾选交互
-      dispEl.querySelectorAll('.widget-todo input[type=checkbox]').forEach(cb => {
-        cb.addEventListener('change', () => {
-          const cur = loadWidgetState();
-          const lines = String(cur.content || '').split(/\r?\n/);
-          let i = 0;
-          cur.content = lines.map(l => {
-            const m = l.match(/^\s*-\s\[( |x|X)\]\s*(.*)$/);
-            if (!m) return l;
-            i++;
-            const hit = (i === (function(){ let k=0,idx=-1; lines.forEach((ll,j)=>{ if(/^\s*-\s\[( |x|X)\]/.test(ll)){k++; if(ll===l&&idx<0) idx=k; } }); return idx; })());
-            return hit ? ('- [' + (cb.checked ? 'x' : ' ') + '] ' + m[2]) : l;
-          }).join('\n');
-          saveWidgetState(cur);
-          renderWidget();
-        });
-      });
-    }
-    if (titleInput) titleInput.value = st.title || '';
-    if (contentInput) contentInput.value = st.content || '';
-    if (themeSelect) themeSelect.value = st.theme || 'blue';
-    applyWidgetTheme(st.theme);
-  }
-  function initWidgetModule() {
-    const editToggle = document.getElementById('widgetEditToggle');
-    const editor = document.getElementById('widgetEditor');
-    const btnSave = document.getElementById('widgetSave');
-    const btnCancel = document.getElementById('widgetCancel');
-    const btnReset = document.getElementById('widgetReset');
-    const btnTodo = document.getElementById('widgetInsertTodo');
-    const btnHead = document.getElementById('widgetInsertHead');
-    const contentInput = document.getElementById('widgetContentInput');
-    function openEditor() { if (editor) editor.classList.add('show'); renderWidget(); }
-    function closeEditor() { if (editor) editor.classList.remove('show'); }
-    if (editToggle) editToggle.onclick = () => {
-      if (editor && editor.classList.contains('show')) closeEditor(); else openEditor();
-    };
-    if (btnSave) btnSave.onclick = () => {
-      const st = loadWidgetState();
-      const ti = document.getElementById('widgetTitleInput');
-      const ci = document.getElementById('widgetContentInput');
-      const ts = document.getElementById('widgetThemeSelect');
-      if (ti) st.title = ti.value.trim() || '自定义小组件';
-      if (ci) st.content = ci.value;
-      if (ts) st.theme = ts.value;
-      saveWidgetState(st);
-      renderWidget();
-      closeEditor();
-    };
-    if (btnCancel) btnCancel.onclick = closeEditor;
-    if (btnReset) btnReset.onclick = () => {
-      saveWidgetState(Object.assign({}, WIDGET_DEFAULT));
-      renderWidget();
-      closeEditor();
-    };
-    function insertAt(text) {
-      if (!contentInput) return;
-      const pos = contentInput.selectionStart != null ? contentInput.selectionStart : contentInput.value.length;
-      const v = contentInput.value;
-      contentInput.value = v.slice(0, pos) + text + v.slice(pos);
-      contentInput.focus();
-      contentInput.selectionStart = contentInput.selectionEnd = pos + text.length;
-    }
-    if (btnTodo) btnTodo.onclick = () => insertAt('\n- [ ] 新待办');
-    if (btnHead) btnHead.onclick = () => insertAt('\n## 小标题\n');
-    const themeSelect = document.getElementById('widgetThemeSelect');
-    if (themeSelect) themeSelect.onchange = () => applyWidgetTheme(themeSelect.value);
-  }
-
-  // ================= 启动 =================
-  function bootAll(){
-    // 背景（星空/三体）
-    try{ resizeCanvas(); initThreeBody(); drawStars(); requestAnimationFrame(animate); }catch(e){}
-    // 时钟
-    try{ setInterval(updateTime, 1000); updateTime(); }catch(e){}
-    // 先切到 3D 厕所视图并初始化 3D（关键：即使其它模块报错，3D 也要能出来）
-    try{ showPanelView('toilet'); }catch(e){}
-    try{ initToilet3D(); }catch(e){ console.warn('initToilet3D failed', e); }
-    // 小组件（独立 try，缺失/报错不影响 3D）
-    try{ if (typeof initWidgetModule === 'function') initWidgetModule(); }catch(e){ console.warn('initWidgetModule failed', e); }
-    try{ if (typeof renderWidget === 'function') renderWidget(); }catch(e){ console.warn('renderWidget failed', e); }
-    try{ updateHistoryButtons(); }catch(e){}
-    [60,300,800].forEach(t=>setTimeout(()=>{ try{ resizeToiletRenderer(); }catch(e){} }, t));
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAll);
-  else bootAll();
-  window.addEventListener('load', () => { setTimeout(resizeToiletRenderer, 100); setTimeout(resizeToiletRenderer, 500); });
-  // three.js CDN 加载失败兜底
-  setTimeout(() => {
-    const wrap = document.getElementById('toiletCanvasWrap');
-    if (wrap && typeof THREE === 'undefined') wrap.innerHTML = '<div style="padding:18px;color:#cdbf9e;font-size:12px;line-height:1.8;">3D 引擎加载失败（网络/CDN 问题）。<br>可联网后刷新重试，或把 three.min.js 放到同目录本地引用。</div>';
-  }, 4000);
-  window.addEventListener('resize', () => {
-    resizeCanvas();
-    resizeToiletRenderer();
-  });
-</script>
-</body>
-</html>
+   

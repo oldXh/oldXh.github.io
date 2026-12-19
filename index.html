@@ -48,7 +48,6 @@
   .subtitle-date{margin-top:16px;font-family:var(--mono);font-size:20px;white-space:nowrap;letter-spacing:.15em;color:var(--muted);text-shadow:0 0 10px rgba(0,0,0,.8);display:flex;align-items:center;gap:16px}
   .subtitle-date span{color:var(--accent);font-size:14px;opacity:.8}
 
-  /* 右侧面板 */
   .side-panel{position:absolute;right:clamp(20px,4vw,48px);top:50%;transform:translateY(-50%);width:clamp(360px,34vw,520px);min-width:300px;z-index:20;background:linear-gradient(180deg,rgba(13,16,24,.96),rgba(6,8,12,.98));border:1px solid rgba(96,165,250,.32);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(10px);overflow:hidden;display:flex;flex-direction:column;transition:width .25s ease,border-color .25s ease,transform .25s ease}
   .side-panel.minimized{width:auto;top:auto;bottom:86px;transform:none;border-color:rgba(96,165,250,.45)}
   .side-panel.minimized .panel-body,.side-panel.minimized .panel-note,.side-panel.minimized .browser-bar,.side-panel.minimized .browser-bookmarks{display:none}
@@ -1025,7 +1024,6 @@ function clearInlinePos() {
 }
 if (savedRect && savedRect.left != null) applyRect(savedRect);
 
-/* 拖动 */
 let drag = null;
 panelTabs.addEventListener('pointerdown', e => {
   if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button,input,a,.ptab')) return;
@@ -1050,7 +1048,6 @@ function endDrag(e) {
 panelTabs.addEventListener('pointerup', endDrag);
 panelTabs.addEventListener('pointercancel', endDrag);
 
-/* 缩放手柄 */
 let rs = null;
 ['n','s','e','w','ne','nw','se','sw'].forEach(dir => {
   const h = document.createElement('div');
@@ -1098,7 +1095,6 @@ sidePanel.addEventListener('wheel', e => {
   resizeToiletRenderer(); saveRect();
 }, { passive: false });
 
-/* 视图 */
 function showPanelView(v) {
   currentView = v;
   [viewToilet, viewWidget, viewWeb].forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
@@ -1459,7 +1455,6 @@ function buildToiletRoom() {
   }
   tRoot.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts), new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: .75 })));
 
-  // 两道对齐横墙
   const alignH = 2.45, alignT = .14, corridorHalf = .58, leftW = halfW - corridorHalf;
   addBox(tRoot, leftW, alignH, alignT, -halfW + leftW / 2, alignH / 2, zAlign, partition);
   addBox(tRoot, leftW, alignH, alignT, halfW - leftW / 2, alignH / 2, zAlign, partition);
@@ -1471,11 +1466,9 @@ function buildToiletRoom() {
   addBox(tRoot, .08, alignH, alignT + .06, corridorHalf, alignH / 2, zAlign, chrome);
   addBox(tRoot, corridorHalf * 2, .18, alignT + .04, 0, 2.18, zAlign, partition);
 
-  // 左上小便池
   createUrinal(-1.64, 1.08, -2.98, Math.PI * .5, ceramic, ceramicDk, chrome);
   addBox(tRoot, .05, 1.25, .52, -1.92, 1.12, -2.92, partition);
 
-  // 右墙 4 小便池 + 隔板
   [-2.62, -1.36, -.10, 1.02].forEach(z => createUrinal(halfW - .24, 1.08, z, -Math.PI / 2, ceramic, ceramicDk, chrome));
   [-3.22, -1.98, -.73, .50, 1.35].forEach(z => {
     const d = new THREE.Mesh(new THREE.BoxGeometry(.58, 1.32, .045), partition);
@@ -1483,7 +1476,6 @@ function buildToiletRoom() {
     addBox(tRoot, .60, .035, .06, halfW - .30, 1.895, z, chrome);
   });
 
-  // 左侧 3 蹲坑
   const stallZ = [-2.18, -.62, .90], stallDepthX = 1.38, stallH = 1.92, frontX = -halfW + stallDepthX;
   [-2.92, -1.40, .14, 1.35].forEach(z => {
     addBox(tRoot, stallDepthX, stallH, .06, -halfW + stallDepthX / 2, stallH / 2, z, partition);
@@ -1510,7 +1502,6 @@ function buildToiletRoom() {
     dp.rotation.y = idx % 2 === 0 ? .45 : -.45;
   });
 
-  // 洗手台
   const vanity = new THREE.Group(); vanity.position.set(1.55, 0, 2.45); tRoot.add(vanity);
   addBox(vanity, 1.1, .07, .48, 0, .82, 0, ceramic);
   addBox(vanity, 1.05, .72, .42, 0, .42, 0, partition);

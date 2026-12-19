@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <style>
   :root {
     --bg: #050508;
@@ -14,6 +15,8 @@
     --accent-deep: #2563eb;
     --text: #eef1f6;
     --muted: #8a8a96;
+    --gold: #f2ead8;
+    --gold-dim: #cdbf9e;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
 
@@ -38,97 +41,14 @@
     z-index: 0; pointer-events: none;
   }
 
-  .solar-system {
-    position: absolute; top: 50%; left: 50%;
-    width: 0; height: 0; z-index: 1;
-    transform: translate(-50%, -50%) scaleY(0.4);
-    transition: transform 0.1s ease-out;
-    filter: drop-shadow(0 0 40px rgba(37,99,235,0.1));
+  /* 三体星系 Canvas */
+  #threeBodyCanvas {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1; pointer-events: none;
   }
 
-  .sun {
-    position: absolute; top: 50%; left: 50%;
-    width: 140px; height: 140px;
-    transform: translate(-50%, -50%) scaleY(2.5);
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fff5cc 10%, #ffb300 35%, #ff3d00 65%, #7a0000 100%);
-    box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 60px #ffb300, 0 0 150px rgba(255,61,0,0.6), 0 0 250px rgba(255,61,0,0.3);
-    animation: sunPulse 4s infinite alternate;
-  }
-  .sun::after {
-    content: ''; position: absolute; inset: -10px; border-radius: 50%;
-    border: 2px dashed rgba(255, 255, 255, 0.15);
-    animation: spin 20s linear infinite;
-  }
-
-  @keyframes sunPulse {
-    0% { box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 60px #ffb300, 0 0 150px rgba(255,61,0,0.6), 0 0 250px rgba(255,61,0,0.3); }
-    100% { box-shadow: inset -15px -15px 30px rgba(100,0,0,0.9), inset 5px 5px 20px rgba(255,255,255,0.5), 0 0 90px #ffda00, 0 0 200px rgba(255,61,0,0.8), 0 0 350px rgba(255,61,0,0.4); }
-  }
-  @keyframes spin { 100% { transform: rotate(360deg); } }
-
-  .orbit {
-    position: absolute; top: 50%; left: 50%;
-    border: 1px dashed rgba(255,255,255,0.08);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .planet {
-    position: absolute; top: 50%; left: 50%;
-    border-radius: 50%;
-    transform: translate(-50%, -50%) scaleY(2.5);
-    box-shadow: inset -8px -8px 18px rgba(0,0,0,0.95);
-  }
-  .planet::before {
-    content: ''; position: absolute; top: 10%; left: 10%;
-    width: 45%; height: 45%;
-    background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
-    border-radius: 50%; pointer-events: none; z-index: 2;
-  }
-
-  .mercury { width: 16px; height: 16px; background: radial-gradient(circle at 30% 30%, #b0b0b0, #3a3a3a 80%); }
-  .venus { width: 24px; height: 24px; background: radial-gradient(circle at 30% 30%, #fff5cc, #d49a47 50%, #4a2600 100%); }
-  .earth { width: 28px; height: 28px; background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.4) 5%, transparent 25%), radial-gradient(circle at 25% 35%, #2ecc71 10%, #27ae60 20%, transparent 25%), radial-gradient(circle at 75% 65%, #2ecc71 15%, #27ae60 25%, transparent 35%), radial-gradient(circle at 30% 30%, #6bb9ff, #1d6eaa 60%, #021021 100%); box-shadow: inset -8px -8px 18px rgba(0,0,0,0.95), 0 0 15px rgba(79,163,255,0.8); }
-  .mars { width: 20px; height: 20px; background: radial-gradient(circle at 30% 30%, #ff9b73, #b03010 60%, #2e0500 100%); }
-  .jupiter { width: 70px; height: 70px; background: radial-gradient(circle at 30% 30%, transparent 20%, rgba(0,0,0,0.7) 90%), linear-gradient(to bottom, #d4c4a8 5%, #b89270 15%, #e8d5b5 25%, #a87755 35%, #e8d5b5 45%, #b89270 55%, #e8d5b5 65%, #a87755 75%, #d4c4a8 85%, #b89270 95%); box-shadow: inset -10px -10px 25px rgba(0,0,0,0.95); }
-  .saturn { width: 60px; height: 60px; background: radial-gradient(circle at 30% 30%, #f7e4b5, #c7a366 60%, #422b05 100%); box-shadow: inset -10px -10px 25px rgba(0,0,0,0.95); z-index: 2; }
-  .uranus { width: 42px; height: 42px; background: radial-gradient(circle at 30% 30%, #c4fdfb, #3d9e9b 60%, #062321 100%); }
-  .neptune { width: 40px; height: 40px; background: radial-gradient(circle at 30% 30%, #85aaff, #2b55ba 60%, #030b26 100%); }
-
-  .saturn-ring {
-    position: absolute; top: 50%; left: 50%;
-    width: 140px; height: 140px;
-    border: 6px solid rgba(210,180,140,0.5); border-radius: 50%;
-    transform: translate(-50%, -50%) rotate(-20deg) scaleY(0.15);
-    z-index: -1; box-shadow: 0 0 10px rgba(210,180,140,0.2); pointer-events: none;
-  }
-  .saturn::after {
-    content: ''; position: absolute; top: 50%; left: 50%;
-    width: 140px; height: 140px;
-    border: 6px solid rgba(210,180,140,0.9); border-radius: 50%;
-    transform: translate(-50%, -50%) rotate(-20deg) scaleY(0.15);
-    z-index: 3; clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.5); pointer-events: none;
-  }
-
-  .moon-orbit {
-    position: absolute; top: 50%; left: 50%;
-    width: 50px; height: 50px;
-    border: 1px dashed rgba(255,255,255,0.2); border-radius: 50%;
-    transform: translate(-50%, -50%);
-    animation: spinMoon 4s linear infinite;
-    pointer-events: none;
-  }
-  .moon {
-    position: absolute; top: 0; left: 50%;
-    width: 8px; height: 8px;
-    background: radial-gradient(circle at 30% 30%, #fff, #666); border-radius: 50%;
-    transform: translate(-50%, -50%) scaleY(0.4);
-    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.9);
-  }
-  @keyframes spinMoon { from { transform: translate(-50%, -50%) rotateZ(0deg); } to { transform: translate(-50%, -50%) rotateZ(360deg); } }
-
+  /* HUD 网格与边角 */
   .hud-grid {
     position: absolute; inset: 0; pointer-events: none; z-index: 5;
     background-image:
@@ -148,6 +68,7 @@
   .corner.bl { bottom: 24px; left: 24px; border-right: 0; border-top: 0; }
   .corner.br { bottom: 24px; right: 24px; border-left: 0; border-top: 0; }
 
+  /* 导航栏 */
   .topbar {
     position: absolute; left: 0; top: clamp(20px, 8vh, 60px);
     width: 100%; height: 42px;
@@ -172,8 +93,8 @@
     color: #fff; text-shadow: 0 0 16px rgba(96,165,250,0.8);
   }
 
-  .topbar > a { margin: 0 28px; }
-  .dropdown { position: relative; display: inline-block; margin: 0 28px; }
+  .topbar > a { margin: 0 26px; }
+  .dropdown { position: relative; display: inline-block; margin: 0 26px; }
   .dropdown::after {
     content: ''; position: absolute; left: 0; top: 100%;
     width: 100%; height: 15px;
@@ -205,6 +126,7 @@
     background: rgba(96,165,250,0.15); transform: none;
   }
 
+  /* 中央时间 */
   .at {
     position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -50%);
@@ -251,6 +173,95 @@
   }
   .subtitle-date span { color: var(--accent); font-size: 14px; opacity: 0.8; }
 
+  /* 右侧建模/赛车面板 */
+  .side-panel {
+    position: absolute;
+    right: clamp(20px, 4vw, 48px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(330px, 31vw, 460px);
+    z-index: 20;
+    background: linear-gradient(180deg, rgba(13,16,24,.92), rgba(6,8,12,.96));
+    border: 1px solid rgba(96,165,250,.28);
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  .panel-tabs {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(242,234,216,.1);
+    gap: 8px;
+  }
+  .panel-tab-btns { display: flex; gap: 6px; }
+  .ptab {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(242,234,216,.16);
+    color: var(--gold-dim);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    letter-spacing: .06em;
+    transition: all .2s;
+  }
+  .ptab.active {
+    color: #fff;
+    border-color: var(--accent);
+    background: rgba(96,165,250,.18);
+  }
+
+  .panel-actions { display: flex; gap: 6px; }
+  .panel-actions button {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(242,234,216,.18);
+    color: var(--gold-dim);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .panel-actions button:hover {
+    border-color: var(--accent); color: #fff; background: rgba(96,165,250,.12);
+  }
+
+  .panel-body {
+    position: relative;
+    height: 320px;
+    background: #050508;
+  }
+  .panel-view {
+    position: absolute; inset: 0;
+    display: none;
+  }
+  .panel-view.active { display: block; }
+  .panel-view iframe {
+    width: 100%; height: 100%; border: 0; display: block;
+  }
+  #toiletCanvasWrap {
+    width: 100%; height: 100%;
+    cursor: grab;
+    position: relative;
+  }
+  #toiletCanvasWrap:active { cursor: grabbing; }
+  #toiletCanvasWrap canvas { display: block; width: 100%; height: 100%; }
+
+  .panel-note {
+    padding: 9px 13px;
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--muted);
+    border-top: 1px solid rgba(242,234,216,.08);
+  }
+  .panel-note b { color: var(--gold-dim); }
+
+  /* 底部 HUD */
   .bottom-hud {
     position: absolute; bottom: 32px; left: 40px; right: 40px;
     display: flex; justify-content: space-between; align-items: flex-end;
@@ -298,108 +309,9 @@
     box-shadow: 0 0 15px rgba(52,199,89,0.2);
   }
 
-  /* ===== 伟大建筑盘点：图标 + 下拉（新增，未改动原有样式） ===== */
-  .bldg-wrap { position: relative; pointer-events: auto; }
-  .bldg-icon {
-    width: 30px; height: 30px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(96,165,250,0.3);
-    color: var(--accent);
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-  }
-  .bldg-icon:hover {
-    background: rgba(96,165,250,0.15);
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-  /* 悬停气泡文字 */
-  .bldg-icon::after {
-    content: attr(data-tip);
-    position: absolute; bottom: 130%; left: 50%;
-    transform: translateX(-50%) translateY(6px);
-    white-space: nowrap;
-    font-size: 11px; letter-spacing: 0.15em;
-    color: #dfe8ff;
-    background: rgba(13,16,24,0.95);
-    border: 1px solid rgba(96,165,250,0.3);
-    padding: 5px 10px; border-radius: 4px;
-    opacity: 0; visibility: hidden;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.7);
-    pointer-events: none;
-  }
-  .bldg-icon:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-
-  .bldg-menu {
-    position: absolute; bottom: 130%; left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    background: rgba(13,16,24,0.95);
-    border: 1px solid rgba(96,165,250,0.3); border-radius: 4px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
-    backdrop-filter: blur(12px);
-    list-style: none; padding: 8px 0; min-width: 150px;
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-    z-index: 101;
-  }
-  .bldg-wrap:hover .bldg-menu {
-    opacity: 1; visibility: visible;
-    transform: translateX(-50%) translateY(0);
-  }
-  .bldg-menu li {
-    padding: 10px 20px; font-size: 12px; letter-spacing: 0.1em;
-    text-align: center; white-space: nowrap; color: #dfe8ff; cursor: pointer;
-    transition: background 0.2s ease;
-  }
-  .bldg-menu li:hover { background: rgba(96,165,250,0.15); }
-
-  /* ===== 建模弹窗（桌面摆件） ===== */
-  .model-modal {
-    position: fixed; inset: 0; z-index: 200;
-    display: none; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 40%, rgba(10,14,22,0.6), rgba(3,4,7,0.92));
-    backdrop-filter: blur(6px);
-  }
-  .model-modal.show { display: flex; }
-  .model-panel {
-    position: relative;
-    width: min(78vw, 720px); height: min(78vh, 620px);
-    background: rgba(10,13,20,0.9);
-    border: 1px solid rgba(96,165,250,0.35);
-    border-radius: 8px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.06);
-    overflow: hidden;
-  }
-  .model-head {
-    position: absolute; top: 0; left: 0; width: 100%;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; z-index: 2;
-    font-size: 12px; letter-spacing: 0.2em; color: var(--accent);
-    background: linear-gradient(180deg, rgba(10,13,20,0.9), transparent);
-    pointer-events: none;
-  }
-  .model-head .m-title { display: flex; align-items: center; gap: 8px; }
-  .model-close {
-    pointer-events: auto;
-    width: 28px; height: 28px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(96,165,250,0.4); border-radius: 4px;
-    color: #dfe8ff; font-size: 14px;
-    background: rgba(255,255,255,0.03);
-    transition: all 0.2s ease;
-  }
-  .model-close:hover { background: rgba(248,113,113,0.15); border-color: #f87171; color: #fff; }
-  #modelCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
-  #modelCanvas:active { cursor: grabbing; }
-  .model-tip {
-    position: absolute; bottom: 12px; left: 0; width: 100%;
-    text-align: center; font-size: 10px; letter-spacing: 0.2em;
-    color: rgba(255,255,255,0.35); pointer-events: none;
+  @media (max-width: 1200px) {
+    .side-panel { width: 350px; }
+    .panel-body { height: 280px; }
   }
 
   @media (max-width: 900px) {
@@ -412,24 +324,26 @@
     .corner { display: none; }
     .hud-label-top::before, .hud-label-top::after { display: none; }
     .live-dot { width: 8px; height: 8px; margin-right: 10px; margin-top: 10px; }
-    .model-panel { width: 92vw; height: 70vh; }
+
+    .side-panel {
+      left: 14px; right: 14px; top: auto; bottom: 96px;
+      width: auto; transform: none;
+    }
+    .panel-body { height: 220px; }
   }
 </style>
 </head>
 <body>
   <div class="stage" id="stage">
     <canvas id="starfield"></canvas>
+    <!-- 三体星系 -->
+    <canvas id="threeBodyCanvas"></canvas>
 
     <div class="hud-grid"></div>
     <span class="corner tl"></span>
     <span class="corner tr"></span>
     <span class="corner bl"></span>
     <span class="corner br"></span>
-
-    <div class="solar-system" id="solarSystem">
-      <div class="sun"></div>
-      <div id="planetContainer"></div>
-    </div>
 
     <!-- 顶部导航 -->
     <div class="topbar">
@@ -448,10 +362,12 @@
           <li><a href="eq.html">解方程+计算器 🧮</a></li>
         </ul>
       </div>
+      <a href="https://librecorsa.org/" target="_blank" rel="noopener">赛车🏎️</a>
     </div>
 
+    <!-- 中央时间 -->
     <div class="at">
-      <div class="hud-label-top">SYSTEM TIME</div>
+      <div class="hud-label-top">SYSTEM TIME · TRISOLARIS</div>
       <div class="title-time" id="time-display">
         <div class="live-dot"></div>
         <span>--:--:--</span>
@@ -461,40 +377,53 @@
       </div>
     </div>
 
-    <div class="bottom-hud">
-      <div class="sys-status">SYSTEM READY · SECTOR 07</div>
-      <div class="bottom-right-group">
-        <!-- 伟大建筑盘点：小图标 + 悬停文字 + 下拉（新增） -->
-        <div class="bldg-wrap">
-          <div class="bldg-icon" data-tip="伟大建筑盘点">🏛️</div>
-          <ul class="bldg-menu">
-            <li data-model="maomao">榫卯厕所</li>
-          </ul>
+    <!-- 右侧：3D厕所 / 赛车 -->
+    <div class="side-panel">
+      <div class="panel-tabs">
+        <div class="panel-tab-btns">
+          <button class="ptab active" data-view="toilet">3D厕所</button>
+          <button class="ptab" data-view="racing">赛车</button>
         </div>
+        <div class="panel-actions" id="toiletActions">
+          <button id="btnPerspective">透视</button>
+          <button id="btnTop">俯视</button>
+          <button id="btnReset">重置</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="panel-view active" id="view-toilet">
+          <div id="toiletCanvasWrap"></div>
+        </div>
+        <div class="panel-view" id="view-racing">
+          <iframe
+            src="https://librecorsa.org/play?drive"
+            title="LibreCorsa Racing Simulator"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+
+      <div class="panel-note" id="panelNote">
+        按草图重做：<b>1 窗</b> · <b>5 小便池</b>（左上1 + 右墙4） · <b>4 小便池隔板</b> · <b>3 蹲坑小隔间</b> · <b>1 向内开的门</b>。拖拽旋转、滚轮缩放。
+      </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="bottom-hud">
+      <div class="sys-status">TRISOLARIS SYSTEM · CHAOTIC ERA</div>
+      <div class="bottom-right-group">
         <button class="music-btn" id="music-toggle">
           <span id="music-icon">🔇</span> <span id="music-text">BGM OFF</span>
         </button>
-        <div class="zoom-tip"><b>MOUSE</b> 探索星系 <b>SCROLL</b> 缩放</div>
+        <div class="zoom-tip"><b>MOUSE</b> 触碰三体星/飞船 <b>SCROLL</b> 缩放</div>
       </div>
     </div>
   </div>
 
-  <!-- 建模弹窗（桌面摆件，新增） -->
-  <div class="model-modal" id="modelModal">
-    <div class="model-panel">
-      <div class="model-head">
-        <div class="m-title">🏛️ <span id="modelTitle">伟大建筑盘点</span></div>
-        <div class="model-close" id="modelClose">✕</div>
-      </div>
-      <canvas id="modelCanvas"></canvas>
-      <div class="model-tip">拖拽旋转 · 滚轮缩放 · 右键平移</div>
-    </div>
-  </div>
-
-<!-- Three.js（建模用） -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
+  // ================= 背景音乐 =================
   const bgm = new Audio('Nevada(Slowed+Reverb)(1).mp3');
   bgm.loop = true;
   bgm.volume = 0.4;
@@ -519,14 +448,35 @@
     isPlaying = !isPlaying;
   });
 
+  // ================= 星空背景 + 三体星系 =================
   const canvas = document.getElementById('starfield');
   const ctx = canvas.getContext('2d');
-  let width, height, stars = [], mouseX = 0, mouseY = 0;
+  const tbCanvas = document.getElementById('threeBodyCanvas');
+  const tbCtx = tbCanvas.getContext('2d');
+
+  let width = 0, height = 0;
+  let stars = [], mouseX = -9999, mouseY = -9999, mouseActive = false;
+  let currentScale = 1, targetScale = 1;
+  const TILT_Y = 0.72;
+
+  // 三体星系状态
+  const TB = {
+    stars: [],
+    planet: { x: 0, y: 0, vx: 0, vy: 0, r: 12, trail: [], heat: 0, hitShake: 0 },
+    ships: [],
+    particles: [],
+    rings: [],
+    deadlines: [],
+    impacts: [],
+    lastSpawn: 0,
+    lastImpact: 0,
+    t: 0
+  };
 
   function resizeCanvas() {
     const stage = document.getElementById('stage');
-    width = canvas.width = stage.clientWidth;
-    height = canvas.height = stage.clientHeight;
+    width = canvas.width = tbCanvas.width = stage.clientWidth;
+    height = canvas.height = tbCanvas.height = stage.clientHeight;
     initStars();
   }
 
@@ -548,6 +498,10 @@
     const rect = document.getElementById('stage').getBoundingClientRect();
     mouseX = e.clientX - rect.left;
     mouseY = e.clientY - rect.top;
+    mouseActive = true;
+  });
+  document.getElementById('stage').addEventListener('mouseleave', () => {
+    mouseX = -9999; mouseY = -9999; mouseActive = false;
   });
 
   function drawStars() {
@@ -570,80 +524,663 @@
     requestAnimationFrame(drawStars);
   }
 
-  const planetData = [
-    { id: 'mercury', rx: 160, speed: 0.015 },
-    { id: 'venus', rx: 240, speed: 0.01 },
-    { id: 'earth', rx: 330, speed: 0.008, hasMoon: true },
-    { id: 'mars', rx: 420, speed: 0.006 },
-    { id: 'jupiter', rx: 600, speed: 0.004 },
-    { id: 'saturn', rx: 780, speed: 0.003, hasRing: true },
-    { id: 'uranus', rx: 950, speed: 0.002 },
-    { id: 'neptune', rx: 1120, speed: 0.0015 }
+  // ================= 三体物理初始化 =================
+  function initThreeBody() {
+    TB.stars = [
+      { x: -120, y: -55, vx: 18, vy: 26, m: 1.25, r: 26, colorA: '#ff4d2e', colorB: '#ffb37a', trail: [] },
+      { x: 115, y: -65, vx: -22, vy: 16, m: 1.0, r: 22, colorA: '#60a5fa', colorB: '#dbeafe', trail: [] },
+      { x: 15, y: 125, vx: 4, vy: -30, m: 0.9, r: 19, colorA: '#ffb300', colorB: '#fff7cc', trail: [] }
+    ];
+    TB.planet.x = -30; TB.planet.y = 65;
+    TB.planet.vx = 22; TB.planet.vy = -16;
+    TB.planet.r = 12;
+    TB.planet.trail = [];
+    TB.planet.heat = 0;
+    TB.ships = []; TB.particles = []; TB.rings = []; TB.deadlines = []; TB.impacts = [];
+    TB.lastSpawn = 0; TB.lastImpact = 0;
+  }
+
+  function worldToScreen(wx, wy) {
+    return {
+      x: width / 2 + wx * currentScale,
+      y: height / 2 + wy * currentScale * TILT_Y
+    };
+  }
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - width / 2) / currentScale,
+      y: (sy - height / 2) / (currentScale * TILT_Y)
+    };
+  }
+
+  // 三体引力 + 软约束，保持混沌但不飞出去
+  function stepThreeBody(dt) {
+    const G = 2600;
+    const eps2 = 26 * 26;
+    const stars = TB.stars;
+
+    for (let i = 0; i < stars.length; i++) {
+      let ax = 0, ay = 0;
+      for (let j = 0; j < stars.length; j++) {
+        if (i === j) continue;
+        const dx = stars[j].x - stars[i].x;
+        const dy = stars[j].y - stars[i].y;
+        const d2 = dx * dx + dy * dy + eps2;
+        const inv = 1 / Math.pow(d2, 1.5);
+        ax += G * stars[j].m * dx * inv;
+        ay += G * stars[j].m * dy * inv;
+      }
+      // 软中心势，避免恒星彻底逃逸
+      const r = Math.hypot(stars[i].x, stars[i].y);
+      if (r > 130) {
+        const pull = (r - 130) * 0.45;
+        ax -= (stars[i].x / r) * pull;
+        ay -= (stars[i].y / r) * pull;
+      }
+      // 近距离排斥防止数值爆炸
+      for (let j = 0; j < stars.length; j++) {
+        if (i === j) continue;
+        const dx = stars[i].x - stars[j].x;
+        const dy = stars[i].y - stars[j].y;
+        const d = Math.hypot(dx, dy);
+        const minD = stars[i].r + stars[j].r + 12;
+        if (d < minD && d > 0.01) {
+          const push = (minD - d) * 6;
+          ax += (dx / d) * push;
+          ay += (dy / d) * push;
+        }
+      }
+      stars[i].vx += ax * dt;
+      stars[i].vy += ay * dt;
+      stars[i].vx *= 0.9992;
+      stars[i].vy *= 0.9992;
+      stars[i].x += stars[i].vx * dt;
+      stars[i].y += stars[i].vy * dt;
+
+      stars[i].trail.push({ x: stars[i].x, y: stars[i].y });
+      if (stars[i].trail.length > 42) stars[i].trail.shift();
+    }
+
+    // 三体星（受三颗恒星引力 + 弱系绳 + 阻尼）
+    const p = TB.planet;
+    let pax = 0, pay = 0;
+    for (const s of stars) {
+      const dx = s.x - p.x;
+      const dy = s.y - p.y;
+      const d2 = dx * dx + dy * dy + 18 * 18;
+      const inv = 1 / Math.pow(d2, 1.5);
+      pax += 1200 * s.m * dx * inv;
+      pay += 1200 * s.m * dy * inv;
+    }
+    // 中心软约束
+    const pr = Math.hypot(p.x, p.y);
+    if (pr > 170) {
+      const pull = (pr - 170) * 0.8;
+      pax -= (p.x / pr) * pull;
+      pay -= (p.y / pr) * pull;
+    }
+    p.vx += pax * dt;
+    p.vy += pay * dt;
+    p.vx *= 0.996;
+    p.vy *= 0.996;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    p.trail.push({ x: p.x, y: p.y });
+    if (p.trail.length > 70) p.trail.shift();
+
+    // 计算最近恒星距离 → 乱纪元/恒纪元发热
+    let minDist = 9999;
+    for (const s of stars) {
+      minDist = Math.min(minDist, Math.hypot(s.x - p.x, s.y - p.y));
+    }
+    const targetHeat = Math.max(0, Math.min(1, 1 - (minDist - 40) / 120));
+    p.heat += (targetHeat - p.heat) * Math.min(1, dt * 3);
+    p.hitShake *= Math.exp(-8 * dt);
+  }
+
+  // ================= 逃亡飞船生成与类型 =================
+  const SHIP_TYPES = [
+    { type: 'normal', w: 0.42, minR: 8, maxR: 11 },
+    { type: 'ark',    w: 0.28, minR: 10, maxR: 13 },
+    { type: 'light',  w: 0.30, minR: 9, maxR: 12 }
   ];
 
-  const container = document.getElementById('planetContainer');
-  const planets = [];
-
-  planetData.forEach(data => {
-    const orbit = document.createElement('div');
-    orbit.className = 'orbit';
-    orbit.style.width = `${data.rx * 2}px`;
-    orbit.style.height = `${data.rx * 2}px`;
-    container.appendChild(orbit);
-
-    const planet = document.createElement('div');
-    planet.className = `planet ${data.id}`;
-
-    if (data.hasRing) {
-      const ring = document.createElement('div');
-      ring.className = 'saturn-ring';
-      planet.appendChild(ring);
+  function pickShipType() {
+    const r = Math.random();
+    let acc = 0;
+    for (const t of SHIP_TYPES) {
+      acc += t.w;
+      if (r <= acc) return t.type;
     }
-    if (data.hasMoon) {
-      const moonOrbit = document.createElement('div');
-      moonOrbit.className = 'moon-orbit';
-      const moon = document.createElement('div');
-      moon.className = 'moon';
-      moonOrbit.appendChild(moon);
-      planet.appendChild(moonOrbit);
+    return 'normal';
+  }
+
+  function spawnShip(now) {
+    const p = TB.planet;
+    const type = pickShipType();
+    const ang = Math.random() * Math.PI * 2;
+    const speedBase = type === 'ark' ? 46 : type === 'light' ? 52 : 68;
+    const vx = Math.cos(ang) * speedBase + p.vx * 0.4;
+    const vy = Math.sin(ang) * speedBase + p.vy * 0.4;
+    const ship = {
+      x: p.x + Math.cos(ang) * (p.r + 5),
+      y: p.y + Math.sin(ang) * (p.r + 5),
+      vx, vy,
+      angle: Math.atan2(vy, vx),
+      type,
+      age: 0,
+      life: 16 + Math.random() * 10,
+      speed: speedBase,
+      warp: 0,
+      r: type === 'ark' ? 12 : type === 'light' ? 10 : 9,
+      dead: false,
+      deadlineTimer: 0
+    };
+    TB.ships.push(ship);
+  }
+
+  function explodeShip(ship) {
+    if (ship.dead) return;
+    ship.dead = true;
+    const isLight = ship.type === 'light';
+    const count = isLight ? 34 : ship.type === 'ark' ? 28 : 20;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (isLight ? 60 : 40) + Math.random() * 110;
+      TB.particles.push({
+        x: ship.x, y: ship.y,
+        vx: Math.cos(a) * sp + ship.vx * 0.3,
+        vy: Math.sin(a) * sp + ship.vy * 0.3,
+        life: 0.55 + Math.random() * 0.7,
+        maxLife: 1.2,
+        size: 1.4 + Math.random() * 2.4,
+        color: isLight ? (Math.random() < 0.5 ? '#c084fc' : '#60a5fa') : (Math.random() < 0.55 ? '#ffd27a' : '#ff7a3d')
+      });
+    }
+    TB.rings.push({ x: ship.x, y: ship.y, r: ship.r, maxR: isLight ? 70 : 52, life: 0.55, maxLife: 0.55, color: isLight ? 'rgba(192,132,252,' : 'rgba(255,180,90,' });
+    TB.rings.push({ x: ship.x, y: ship.y, r: 2, maxR: isLight ? 95 : 65, life: 0.7, maxLife: 0.7, color: 'rgba(255,255,255,' });
+
+    if (isLight) {
+      // 曲速死线破裂 → 黑域/慢雾冲击波
+      TB.rings.push({ x: ship.x, y: ship.y, r: 4, maxR: 120, life: 1.1, maxLife: 1.1, color: 'rgba(20,8,40,' });
+      TB.rings.push({ x: ship.x, y: ship.y, r: 2, maxR: 85, life: 0.9, maxLife: 0.9, color: 'rgba(96,165,250,' });
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * Math.PI * 2;
+        TB.particles.push({
+          x: ship.x + Math.cos(a) * 4, y: ship.y + Math.sin(a) * 4,
+          vx: Math.cos(a) * 20, vy: Math.sin(a) * 20,
+          life: 1.2 + Math.random() * 0.8, maxLife: 2,
+          size: 2.5 + Math.random() * 2,
+          color: '#2e1065'
+        });
+      }
+    }
+  }
+
+  // ================= 陨石撞击特效（鼠标悬停三体星） =================
+  function triggerMeteorImpact() {
+    const p = TB.planet;
+    const now = performance.now();
+    if (now - TB.lastImpact < 170) return;
+    TB.lastImpact = now;
+
+    // 根据鼠标方向在星球表面/边缘生成撞击
+    let ang = Math.random() * Math.PI * 2;
+    if (mouseActive) {
+      const wm = screenToWorld(mouseX, mouseY);
+      ang = Math.atan2(wm.y - p.y, wm.x - p.x) + (Math.random() - 0.5) * 1.2;
+    }
+    const ix = p.x + Math.cos(ang) * (p.r * 0.65);
+    const iy = p.y + Math.sin(ang) * (p.r * 0.65);
+
+    TB.impacts.push({
+      x: ix, y: iy, r: 1.5, maxR: 12 + Math.random() * 6, life: 0.42, maxLife: 0.42
+    });
+    for (let i = 0; i < 6; i++) {
+      const a = ang + (Math.random() - 0.5) * 1.4;
+      const sp = 22 + Math.random() * 45;
+      TB.particles.push({
+        x: ix, y: iy,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0.3 + Math.random() * 0.35, maxLife: 0.65,
+        size: 1 + Math.random() * 1.5,
+        color: Math.random() < 0.5 ? '#ffd27a' : '#ff7a3d'
+      });
+    }
+    p.hitShake = Math.min(2.2, p.hitShake + 1.2);
+  }
+
+  // ================= 更新飞船 / 特效 / 鼠标碰撞 =================
+  function stepEffects(dt, now) {
+    // 飞船生成
+    if (TB.ships.filter(s => !s.dead).length < 8 && now - TB.lastSpawn > 1100 + Math.random() * 600) {
+      TB.lastSpawn = now;
+      spawnShip(now);
     }
 
-    container.appendChild(planet);
-    planets.push({ el: planet, radius: data.rx, speed: data.speed, angle: Math.random() * Math.PI * 2 });
-  });
+    const wm = mouseActive ? screenToWorld(mouseX, mouseY) : null;
 
-  let currentScale = 1, targetScale = 1;
-  const solarSystem = document.getElementById('solarSystem');
+    // 飞船移动 + 鼠标碰撞爆炸
+    for (const s of TB.ships) {
+      if (s.dead) continue;
+      s.age += dt;
+
+      if (s.type === 'light') {
+        s.warp = Math.min(1, s.warp + dt * 1.4);
+        s.speed = 52 + s.warp * 150;
+        const dirx = s.vx / (Math.hypot(s.vx, s.vy) || 1);
+        const diry = s.vy / (Math.hypot(s.vx, s.vy) || 1);
+        s.vx += dirx * 90 * dt;
+        s.vy += diry * 90 * dt;
+        // 留下曲速死线 / 慢雾
+        s.deadlineTimer += dt;
+        if (s.deadlineTimer > 0.06) {
+          s.deadlineTimer = 0;
+          TB.deadlines.push({
+            x: s.x, y: s.y, r: 2.2 + Math.random() * 2.5,
+            life: 4.5 + Math.random() * 2, maxLife: 6.5,
+            driftX: (Math.random() - 0.5) * 4,
+            driftY: (Math.random() - 0.5) * 4
+          });
+        }
+      } else {
+        // 普通舰/方舟轻微加速后匀速
+        s.speed += (s.type === 'ark' ? 14 : 24) * dt;
+      }
+
+      const vLen = Math.hypot(s.vx, s.vy) || 1;
+      const mul = s.speed / vLen;
+      s.vx *= Math.min(1.02, mul);
+      s.vy *= Math.min(1.02, mul);
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.angle = Math.atan2(s.vy, s.vx);
+
+      // 鼠标碰到飞船 → 爆炸
+      if (wm) {
+        const d = Math.hypot(wm.x - s.x, wm.y - s.y);
+        if (d < s.r + 9) {
+          explodeShip(s);
+        }
+      }
+
+      // 超出范围或寿命结束
+      if (s.life <= s.age || Math.hypot(s.x, s.y) > 420) {
+        s.dead = true;
+      }
+    }
+    TB.ships = TB.ships.filter(s => !s.dead);
+
+    // 死线/慢雾更新
+    for (const d of TB.deadlines) {
+      d.life -= dt;
+      d.x += d.driftX * dt;
+      d.y += d.driftY * dt;
+      d.r += dt * 2.6;
+    }
+    TB.deadlines = TB.deadlines.filter(d => d.life > 0);
+
+    // 粒子
+    for (const pt of TB.particles) {
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.985;
+      pt.vy *= 0.985;
+    }
+    TB.particles = TB.particles.filter(p => p.life > 0);
+
+    // 冲击环
+    for (const rg of TB.rings) {
+      rg.life -= dt;
+      const k = 1 - rg.life / rg.maxLife;
+      rg.r = rg.maxR * Math.sqrt(Math.max(0, k));
+    }
+    TB.rings = TB.rings.filter(r => r.life > 0);
+
+    // 陨石撞击
+    for (const im of TB.impacts) {
+      im.life -= dt;
+      const k = 1 - im.life / im.maxLife;
+      im.r = im.maxR * k;
+    }
+    TB.impacts = TB.impacts.filter(i => i.life > 0);
+
+    // 鼠标悬停三体星 → 触发陨石撞击
+    if (wm) {
+      const dPlanet = Math.hypot(wm.x - TB.planet.x, wm.y - TB.planet.y);
+      if (dPlanet < TB.planet.r + 6) {
+        triggerMeteorImpact();
+      }
+    }
+  }
+
+  // ================= 绘制三体星系 =================
+  function renderThreeBody() {
+    if (!tbCtx) return;
+    tbCtx.clearRect(0, 0, width, height);
+
+    const cx = width / 2, cy = height / 2;
+
+    // 绘制星系轨道辅助网格
+    tbCtx.save();
+    tbCtx.translate(cx, cy);
+    tbCtx.scale(currentScale, currentScale * TILT_Y);
+    tbCtx.strokeStyle = 'rgba(96,165,250,0.06)';
+    tbCtx.lineWidth = 1 / currentScale;
+    [90, 160, 230].forEach(r => {
+      tbCtx.beginPath();
+      tbCtx.ellipse(0, 0, r, r, 0, 0, Math.PI * 2);
+      tbCtx.stroke();
+    });
+    tbCtx.restore();
+
+    // 曲速死线 / 慢雾（在底层）
+    for (const d of TB.deadlines) {
+      const sp = worldToScreen(d.x, d.y);
+      const alpha = Math.max(0, d.life / d.maxLife);
+      const rad = d.r * currentScale;
+      const g = tbCtx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, rad);
+      g.addColorStop(0, `rgba(15, 8, 32, ${0.55 * alpha})`);
+      g.addColorStop(0.55, `rgba(88, 28, 135, ${0.30 * alpha})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      tbCtx.fillStyle = g;
+      tbCtx.beginPath();
+      tbCtx.arc(sp.x, sp.y, rad, 0, Math.PI * 2);
+      tbCtx.fill();
+    }
+
+    // 恒星拖尾
+    for (const s of TB.stars) {
+      if (s.trail.length > 1) {
+        tbCtx.beginPath();
+        s.trail.forEach((pt, idx) => {
+          const sc = worldToScreen(pt.x, pt.y);
+          if (idx === 0) tbCtx.moveTo(sc.x, sc.y);
+          else tbCtx.lineTo(sc.x, sc.y);
+        });
+        tbCtx.strokeStyle = 'rgba(255,200,140,0.14)';
+        tbCtx.lineWidth = 1.2;
+        tbCtx.stroke();
+      }
+    }
+
+    // 三颗恒星
+    const time = TB.t;
+    TB.stars.forEach((s, idx) => {
+      const sp = worldToScreen(s.x, s.y);
+      const pulse = 1 + Math.sin(time * 2.2 + idx * 1.7) * 0.045;
+      const r = s.r * currentScale * pulse;
+
+      // 外日冕
+      const corona = tbCtx.createRadialGradient(sp.x, sp.y, r * 0.3, sp.x, sp.y, r * 3.6);
+      corona.addColorStop(0, s.colorB);
+      corona.addColorStop(0.28, s.colorA);
+      corona.addColorStop(1, 'rgba(0,0,0,0)');
+      tbCtx.globalAlpha = 0.35;
+      tbCtx.fillStyle = corona;
+      tbCtx.beginPath();
+      tbCtx.arc(sp.x, sp.y, r * 3.6, 0, Math.PI * 2);
+      tbCtx.fill();
+      tbCtx.globalAlpha = 1;
+
+      // 恒星本体
+      const core = tbCtx.createRadialGradient(sp.x - r * 0.25, sp.y - r * 0.25, r * 0.1, sp.x, sp.y, r);
+      core.addColorStop(0, '#ffffff');
+      core.addColorStop(0.45, s.colorB);
+      core.addColorStop(1, s.colorA);
+      tbCtx.fillStyle = core;
+      tbCtx.beginPath();
+      tbCtx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
+      tbCtx.fill();
+
+      // 日珥/耀斑
+      tbCtx.strokeStyle = s.colorA;
+      tbCtx.globalAlpha = 0.45;
+      tbCtx.lineWidth = 1.6;
+      for (let k = 0; k < 3; k++) {
+        const a = time * (1.1 + k * 0.4) + idx * 2;
+        tbCtx.beginPath();
+        tbCtx.arc(sp.x, sp.y, r * (1.18 + k * 0.13), a, a + 0.9);
+        tbCtx.stroke();
+      }
+      tbCtx.globalAlpha = 1;
+    });
+
+    // 三体星（行星）
+    const p = TB.planet;
+    const pPos = worldToScreen(p.x, p.y);
+    const shakeX = p.hitShake ? (Math.random() - 0.5) * p.hitShake * 1.6 : 0;
+    const shakeY = p.hitShake ? (Math.random() - 0.5) * p.hitShake * 1.6 : 0;
+
+    // 行星轨迹
+    if (p.trail.length > 1) {
+      tbCtx.beginPath();
+      p.trail.forEach((pt, i) => {
+        const sc = worldToScreen(pt.x, pt.y);
+        if (i === 0) tbCtx.moveTo(sc.x, sc.y);
+        else tbCtx.lineTo(sc.x, sc.y);
+      });
+      tbCtx.strokeStyle = 'rgba(96,165,250,0.16)';
+      tbCtx.lineWidth = 1.2;
+      tbCtx.stroke();
+    }
+
+    const pr = p.r * currentScale;
+    const px = pPos.x + shakeX, py = pPos.y + shakeY;
+
+    // 行星大气光晕（受热变红）
+    const heat = p.heat;
+    const atmoColor = heat > 0.45 ? '255,120,70' : '96,165,250';
+    const atmo = tbCtx.createRadialGradient(px, py, pr * 0.7, px, py, pr * 2.6);
+    atmo.addColorStop(0, `rgba(${atmoColor},${0.35 + heat * 0.25})`);
+    atmo.addColorStop(1, 'rgba(0,0,0,0)');
+    tbCtx.fillStyle = atmo;
+    tbCtx.beginPath();
+    tbCtx.arc(px, py, pr * 2.6, 0, Math.PI * 2);
+    tbCtx.fill();
+
+    // 行星本体
+    const pg = tbCtx.createRadialGradient(px - pr * 0.35, py - pr * 0.35, pr * 0.1, px, py, pr);
+    if (heat > 0.45) {
+      pg.addColorStop(0, '#ffd6b8');
+      pg.addColorStop(0.55, '#b85a3a');
+      pg.addColorStop(1, '#2a0d08');
+    } else {
+      pg.addColorStop(0, '#b8dcff');
+      pg.addColorStop(0.55, '#2b5d8f');
+      pg.addColorStop(1, '#071322');
+    }
+    tbCtx.fillStyle = pg;
+    tbCtx.beginPath();
+    tbCtx.arc(px, py, pr, 0, Math.PI * 2);
+    tbCtx.fill();
+
+    // 行星表面纹理线
+    tbCtx.save();
+    tbCtx.beginPath();
+    tbCtx.arc(px, py, pr, 0, Math.PI * 2);
+    tbCtx.clip();
+    tbCtx.strokeStyle = heat > 0.45 ? 'rgba(255,180,120,0.35)' : 'rgba(160,220,255,0.28)';
+    tbCtx.lineWidth = 1.2;
+    for (let i = -1; i <= 1; i++) {
+      tbCtx.beginPath();
+      tbCtx.ellipse(px, py + i * pr * 0.38, pr * 1.1, pr * 0.26, 0, 0, Math.PI * 2);
+      tbCtx.stroke();
+    }
+    tbCtx.restore();
+
+    // 悬停行星高亮环
+    if (mouseActive) {
+      const wm = screenToWorld(mouseX, mouseY);
+      if (Math.hypot(wm.x - p.x, wm.y - p.y) < p.r + 6) {
+        tbCtx.strokeStyle = 'rgba(96,165,250,0.45)';
+        tbCtx.lineWidth = 1.4;
+        tbCtx.beginPath();
+        tbCtx.arc(px, py, pr + 5, 0, Math.PI * 2);
+        tbCtx.stroke();
+      }
+    }
+
+    // 陨石撞击特效
+    for (const im of TB.impacts) {
+      const sp = worldToScreen(im.x, im.y);
+      const alpha = Math.max(0, im.life / im.maxLife);
+      const rr = im.r * currentScale;
+      tbCtx.strokeStyle = `rgba(255,220,140,${alpha})`;
+      tbCtx.lineWidth = 1.5;
+      tbCtx.beginPath();
+      tbCtx.arc(sp.x, sp.y, rr, 0, Math.PI * 2);
+      tbCtx.stroke();
+      tbCtx.fillStyle = `rgba(255,245,200,${alpha * 0.85})`;
+      tbCtx.beginPath();
+      tbCtx.arc(sp.x, sp.y, Math.max(1, 3 * alpha), 0, Math.PI * 2);
+      tbCtx.fill();
+    }
+
+    // 逃亡飞船
+    for (const s of TB.ships) {
+      if (s.dead) continue;
+      const sp = worldToScreen(s.x, s.y);
+      const sr = s.r * currentScale * 0.72;
+
+      tbCtx.save();
+      tbCtx.translate(sp.x, sp.y);
+      tbCtx.rotate(s.angle);
+
+      if (s.type === 'light') {
+        // 曲率泡光环
+        tbCtx.strokeStyle = 'rgba(192,132,252,0.55)';
+        tbCtx.lineWidth = 1.3;
+        tbCtx.beginPath();
+        tbCtx.ellipse(0, 0, sr * 1.6, sr * 0.75, 0, 0, Math.PI * 2);
+        tbCtx.stroke();
+        // 飞船细长船身
+        tbCtx.fillStyle = '#e0f2fe';
+        tbCtx.beginPath();
+        tbCtx.moveTo(sr * 1.5, 0);
+        tbCtx.lineTo(-sr * 0.9, sr * 0.45);
+        tbCtx.lineTo(-sr * 0.5, 0);
+        tbCtx.lineTo(-sr * 0.9, -sr * 0.45);
+        tbCtx.closePath();
+        tbCtx.fill();
+        // 曲率尾迹
+        const trail = tbCtx.createLinearGradient(-sr, 0, -sr * 5.5, 0);
+        trail.addColorStop(0, 'rgba(192,132,252,0.75)');
+        trail.addColorStop(1, 'rgba(96,165,250,0)');
+        tbCtx.fillStyle = trail;
+        tbCtx.fillRect(-sr * 5.5, -sr * 0.18, sr * 4.6, sr * 0.36);
+      } else if (s.type === 'ark') {
+        // 方舟舰
+        tbCtx.fillStyle = '#cbd5e1';
+        tbCtx.beginPath();
+        tbCtx.moveTo(sr * 1.2, 0);
+        tbCtx.lineTo(sr * 0.4, sr * 0.65);
+        tbCtx.lineTo(-sr * 1.1, sr * 0.55);
+        tbCtx.lineTo(-sr * 1.1, -sr * 0.55);
+        tbCtx.lineTo(sr * 0.4, -sr * 0.65);
+        tbCtx.closePath();
+        tbCtx.fill();
+        tbCtx.fillStyle = '#60a5fa';
+        tbCtx.fillRect(-sr * 0.3, -sr * 0.12, sr * 0.7, sr * 0.24);
+        // 双尾焰
+        tbCtx.fillStyle = 'rgba(255,170,70,0.85)';
+        tbCtx.beginPath();
+        tbCtx.moveTo(-sr * 1.1, sr * 0.34);
+        tbCtx.lineTo(-sr * 2.2, sr * 0.18);
+        tbCtx.lineTo(-sr * 1.1, 0.02);
+        tbCtx.closePath();
+        tbCtx.fill();
+        tbCtx.beginPath();
+        tbCtx.moveTo(-sr * 1.1, -sr * 0.34);
+        tbCtx.lineTo(-sr * 2.2, -sr * 0.18);
+        tbCtx.lineTo(-sr * 1.1, -0.02);
+        tbCtx.closePath();
+        tbCtx.fill();
+      } else {
+        // 普通逃亡舰
+        tbCtx.fillStyle = '#93c5fd';
+        tbCtx.beginPath();
+        tbCtx.moveTo(sr * 1.4, 0);
+        tbCtx.lineTo(-sr * 0.8, sr * 0.5);
+        tbCtx.lineTo(-sr * 0.35, 0);
+        tbCtx.lineTo(-sr * 0.8, -sr * 0.5);
+        tbCtx.closePath();
+        tbCtx.fill();
+        // 尾焰
+        tbCtx.fillStyle = 'rgba(96,165,250,0.85)';
+        tbCtx.beginPath();
+        tbCtx.moveTo(-sr * 0.6, sr * 0.2);
+        tbCtx.lineTo(-sr * 1.8, 0);
+        tbCtx.lineTo(-sr * 0.6, -sr * 0.2);
+        tbCtx.closePath();
+        tbCtx.fill();
+      }
+
+      tbCtx.restore();
+    }
+
+    // 冲击环
+    for (const rg of TB.rings) {
+      const sp = worldToScreen(rg.x, rg.y);
+      const alpha = Math.max(0, rg.life / rg.maxLife);
+      const rr = rg.r * currentScale;
+      tbCtx.strokeStyle = rg.color + alpha + ')';
+      tbCtx.lineWidth = 1.6;
+      tbCtx.beginPath();
+      tbCtx.arc(sp.x, sp.y, rr, 0, Math.PI * 2);
+      tbCtx.stroke();
+    }
+
+    // 粒子
+    for (const pt of TB.particles) {
+      const sp = worldToScreen(pt.x, pt.y);
+      const alpha = Math.max(0, pt.life / pt.maxLife);
+      tbCtx.globalAlpha = alpha;
+      tbCtx.fillStyle = pt.color;
+      tbCtx.beginPath();
+      tbCtx.arc(sp.x, sp.y, pt.size * currentScale * 0.7, 0, Math.PI * 2);
+      tbCtx.fill();
+      tbCtx.globalAlpha = 1;
+    }
+
+    // 三体星系小标签
+    const pLabel = worldToScreen(TB.planet.x, TB.planet.y);
+    tbCtx.font = '10px ui-monospace, monospace';
+    tbCtx.fillStyle = 'rgba(205,191,158,0.55)';
+    tbCtx.fillText('三体星', pLabel.x + 14, pLabel.y - 10);
+  }
+
+  // 缩放（滚轮）
   const stage = document.getElementById('stage');
-
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
     targetScale -= e.deltaY * 0.001;
-    if (targetScale < 0.4) targetScale = 0.4;
-    if (targetScale > 2.5) targetScale = 2.5;
+    if (targetScale < 0.45) targetScale = 0.45;
+    if (targetScale > 2.2) targetScale = 2.2;
   });
 
+  // ================= 主循环 =================
   let lastTime = performance.now();
   function animate(time) {
-    const delta = (time - lastTime) / 16.66;
+    const dt = Math.min((time - lastTime) / 1000, 0.04);
     lastTime = time;
-    currentScale += (targetScale - currentScale) * 0.05;
+    TB.t += dt;
 
-    solarSystem.style.transform = `translate(-50%,-50%) scaleY(0.4) scale(${currentScale})`;
+    currentScale += (targetScale - currentScale) * 0.06;
 
-    planets.forEach(p => {
-      p.angle += p.speed * delta;
-      const x = Math.cos(p.angle) * p.radius;
-      const y = Math.sin(p.angle) * p.radius;
-      p.el.style.transform = `translate(-50%,-50%) translate(${x}px, ${y}px) scaleY(2.5)`;
-    });
+    // 物理子步
+    stepThreeBody(dt);
+    stepEffects(dt, time);
+    renderThreeBody();
 
     requestAnimationFrame(animate);
   }
 
+  // ================= 时间与日期 =================
   function updateTime() {
     const now = new Date();
-
     const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
     document.querySelector('#time-display span').textContent = timeStr;
 
@@ -665,204 +1202,341 @@
     document.getElementById('date-display').textContent = `${dateStr} · ${lunarStr}`;
   }
 
+  // ================= 右侧面板切换（保持原样） =================
+  document.querySelectorAll('.ptab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-' + btn.dataset.view).classList.add('active');
+
+      const actions = document.getElementById('toiletActions');
+      const note = document.getElementById('panelNote');
+      if (btn.dataset.view === 'toilet') {
+        actions.style.visibility = 'visible';
+        note.innerHTML = '按草图重做：<b>1 窗</b> · <b>5 小便池</b>（左上1 + 右墙4） · <b>4 小便池隔板</b> · <b>3 蹲坑小隔间</b> · <b>1 向内开的门</b>。拖拽旋转、滚轮缩放。';
+        resizeToiletRenderer();
+      } else {
+        actions.style.visibility = 'hidden';
+        note.innerHTML = '500Hz 物理 · 开源浏览器赛车模拟器。若嵌入无法操作，点导航栏“赛车🏎️”新窗口打开。';
+      }
+    });
+  });
+
+  // ================= 3D 厕所建模（保持原样） =================
+  let tScene, tCamera, tRenderer, tRaycaster;
+  let tRoot, tYaw = -0.65, tPitch = 0.42, tDist = 12.2;
+  let tAnimId = null;
+  let isToiletDragging = false, lastMouseX = 0, lastMouseY = 0;
+  let tViewMode = 'persp';
+  let tReady = false;
+
+  function resizeToiletRenderer() {
+    if (!tRenderer || !tCamera) return;
+    const wrap = document.getElementById('toiletCanvasWrap');
+    if (!wrap) return;
+    const w = wrap.clientWidth || 420;
+    const h = wrap.clientHeight || 320;
+    tRenderer.setSize(w, h, false);
+    tCamera.aspect = w / h;
+    tCamera.updateProjectionMatrix();
+  }
+
+  function initToilet3D() {
+    const wrap = document.getElementById('toiletCanvasWrap');
+    if (!wrap) return;
+
+    if (typeof THREE === 'undefined') {
+      wrap.innerHTML = '<div style="padding:18px;color:#cdbf9e;font-size:12px;line-height:1.8;">3D 引擎未加载。</div>';
+      return;
+    }
+
+    tScene = new THREE.Scene();
+    tScene.background = new THREE.Color(0x07090f);
+    tScene.fog = new THREE.Fog(0x07090f, 18, 34);
+
+    tCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    tRenderer = new THREE.WebGLRenderer({ antialias: true });
+    tRenderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    tRenderer.setSize(wrap.clientWidth || 420, wrap.clientHeight || 320, false);
+    wrap.appendChild(tRenderer.domElement);
+
+    tScene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const dir = new THREE.DirectionalLight(0xdbeafe, 0.9);
+    dir.position.set(6, 12, 8);
+    tScene.add(dir);
+    const fill = new THREE.DirectionalLight(0x60a5fa, 0.45);
+    fill.position.set(-8, 5, -6);
+    tScene.add(fill);
+
+    tRoot = new THREE.Group();
+    tScene.add(tRoot);
+
+    buildToiletRoom();
+
+    const el = tRenderer.domElement;
+    el.addEventListener('pointerdown', (e) => {
+      isToiletDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      el.setPointerCapture && el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!isToiletDragging || tViewMode === 'top') return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      tYaw -= dx * 0.008;
+      tPitch = Math.max(0.12, Math.min(1.25, tPitch + dy * 0.006));
+    });
+    el.addEventListener('pointerup', () => { isToiletDragging = false; });
+    el.addEventListener('pointercancel', () => { isToiletDragging = false; });
+    el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (tViewMode === 'top') return;
+      tDist = Math.max(7, Math.min(20, tDist + e.deltaY * 0.012));
+    }, { passive: false });
+
+    tReady = true;
+    resizeToiletRenderer();
+    updateToiletCamera();
+    renderToiletLoop();
+  }
+
+  function mat(hex, rough = 0.7, metal = 0.1) {
+    return new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal });
+  }
+
+  function addBox(parent, w, h, d, x, y, z, material, rotY = 0) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z);
+    if (rotY) m.rotation.y = rotY;
+    parent.add(m);
+    return m;
+  }
+
+  function buildToiletRoom() {
+    const wallMat = mat(0x2a3244, 0.85, 0.08);
+    const wallInMat = mat(0x343e54, 0.8, 0.08);
+    const floorMat = mat(0x151a24, 0.9, 0.05);
+    const tileLineMat = mat(0x2a3448, 0.9, 0.05);
+    const ceramicMat = mat(0xe8eef7, 0.25, 0.25);
+    const ceramicInMat = mat(0xc9d6e8, 0.3, 0.2);
+    const darkMat = mat(0x121620, 0.7, 0.2);
+    const doorMat = mat(0x3b4a66, 0.65, 0.15);
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x8fd0ff, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.42
+    });
+    const frameMat = mat(0x4a5874, 0.5, 0.4);
+    const metalMat = mat(0x8b99b0, 0.35, 0.75);
+
+    const W = 4.6, D = 7.0, H = 2.8;
+    const halfW = W / 2, halfD = D / 2;
+    const wallT = 0.16;
+
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), floorMat);
+    floor.position.set(0, -0.04, 0);
+    tRoot.add(floor);
+
+    addBox(tRoot, 0.04, 0.01, D - 0.6, -0.15, 0.01, 0, tileLineMat);
+
+    // 北墙 + 窗
+    const winX1 = -0.2, winX2 = 1.1, winY1 = 1.25, winY2 = 2.25;
+    addBox(tRoot, (winX1 + halfW), H, wallT, (-halfW + winX1) / 2, H / 2, -halfD, wallMat);
+    addBox(tRoot, (halfW - winX2), H, wallT, (winX2 + halfW) / 2, H / 2, -halfD, wallMat);
+    addBox(tRoot, (winX2 - winX1), winY1, wallT, (winX1 + winX2) / 2, winY1 / 2, -halfD, wallMat);
+    addBox(tRoot, (winX2 - winX1), (H - winY2), wallT, (winX1 + winX2) / 2, (winY2 + H) / 2, -halfD, wallMat);
+    addBox(tRoot, (winX2 - winX1) - 0.08, (winY2 - winY1) - 0.08, 0.03, (winX1 + winX2) / 2, (winY1 + winY2) / 2, -halfD, glassMat);
+    addBox(tRoot, (winX2 - winX1), 0.05, wallT + 0.06, (winX1 + winX2) / 2, winY1, -halfD, frameMat);
+    addBox(tRoot, (winX2 - winX1), 0.05, wallT + 0.06, (winX1 + winX2) / 2, winY2, -halfD, frameMat);
+    addBox(tRoot, 0.05, (winY2 - winY1), wallT + 0.06, winX1, (winY1 + winY2) / 2, -halfD, frameMat);
+    addBox(tRoot, 0.05, (winY2 - winY1), wallT + 0.06, winX2, (winY1 + winY2) / 2, -halfD, frameMat);
+    addBox(tRoot, 0.04, (winY2 - winY1), wallT + 0.04, (winX1 + winX2) / 2, (winY1 + winY2) / 2, -halfD, frameMat);
+
+    // 西墙、东墙
+    addBox(tRoot, wallT, H, D, -halfW, H / 2, 0, wallMat);
+    addBox(tRoot, wallT, H, D, halfW, H / 2, 0, wallMat);
+
+    // 南墙 + 门
+    const doorX1 = 0.05, doorX2 = 0.95, doorH = 2.1;
+    addBox(tRoot, (doorX1 + halfW), H, wallT, (-halfW + doorX1) / 2, H / 2, halfD, wallMat);
+    addBox(tRoot, (halfW - doorX2), H, wallT, (doorX2 + halfW) / 2, H / 2, halfD, wallMat);
+    addBox(tRoot, (doorX2 - doorX1), (H - doorH), wallT, (doorX1 + doorX2) / 2, (doorH + H) / 2, halfD, wallMat);
+    addBox(tRoot, 0.06, doorH, wallT + 0.05, doorX1, doorH / 2, halfD, frameMat);
+    addBox(tRoot, 0.06, doorH, wallT + 0.05, doorX2, doorH / 2, halfD, frameMat);
+    addBox(tRoot, doorX2 - doorX1, 0.06, wallT + 0.05, (doorX1 + doorX2) / 2, doorH, halfD, frameMat);
+
+    const doorW = doorX2 - doorX1;
+    const doorPivot = new THREE.Group();
+    doorPivot.position.set(doorX1, 0, halfD - 0.03);
+    tRoot.add(doorPivot);
+    const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.04, doorH - 0.06, 0.04), doorMat);
+    doorLeaf.position.set((doorW - 0.04) / 2, (doorH - 0.06) / 2 + 0.02, 0);
+    doorPivot.add(doorLeaf);
+    addBox(doorPivot, 0.05, 0.05, 0.1, doorW - 0.16, 1.02, -0.04, metalMat);
+    doorPivot.rotation.y = -1.15;
+
+    const arcPts = [];
+    const arcR = doorW - 0.06;
+    for (let i = 0; i <= 20; i++) {
+      const a = Math.PI * 0.5 - (i / 20) * 1.15;
+      arcPts.push(new THREE.Vector3(doorX1 + Math.cos(a) * arcR, 0.02, halfD - Math.sin(a) * arcR));
+    }
+    const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPts);
+    const arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.55 }));
+    tRoot.add(arcLine);
+
+    // 左上角 1 小便池
+    createUrinal(-1.68, 1.05, -2.78, Math.PI * 0.5, ceramicMat, ceramicInMat, metalMat);
+
+    // 右墙 4 小便池 + 隔板
+    const urinalZ = [-2.15, -0.72, 0.72, 2.15];
+    const urinalX = halfW - 0.24;
+    urinalZ.forEach(z => createUrinal(urinalX, 1.05, z, -Math.PI / 2, ceramicMat, ceramicInMat, metalMat));
+
+    const dividerZ = [-2.86, -1.43, 0.0, 1.43, 2.86];
+    dividerZ.forEach(z => {
+      const div = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.25, 0.045), wallInMat);
+      div.position.set(halfW - 0.30, 1.18, z);
+      tRoot.add(div);
+      addBox(tRoot, 0.58, 0.03, 0.06, halfW - 0.30, 1.815, z, metalMat);
+    });
+
+    // 左侧 3 蹲坑小隔间
+    const stallZCenters = [-1.15, 0.55, 2.25];
+    const stallDepthZ = 1.42;
+    const stallDepthX = 1.32;
+    const stallH = 1.85;
+    const partZ = [-1.86, -0.44, 1.26, 2.96];
+    partZ.forEach(z => addBox(tRoot, stallDepthX, stallH, 0.06, -halfW + stallDepthX / 2, stallH / 2, z, wallInMat));
+
+    const frontX = -halfW + stallDepthX;
+    [-1.86, 2.96].forEach(z => addBox(tRoot, 0.07, stallH, 0.07, frontX, stallH / 2, z, frameMat));
+
+    stallZCenters.forEach((zc, idx) => {
+      const platform = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 1.1), mat(0x3d475c, 0.85, 0.08));
+      platform.position.set(-halfW + 0.52, 0.08, zc);
+      tRoot.add(platform);
+
+      const panOuter = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.86), ceramicMat);
+      panOuter.position.set(-halfW + 0.52, 0.185, zc);
+      tRoot.add(panOuter);
+
+      const panHole = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.56), darkMat);
+      panHole.position.set(-halfW + 0.50, 0.20, zc);
+      tRoot.add(panHole);
+
+      addBox(tRoot, 0.14, 0.025, 0.72, -halfW + 0.74, 0.205, zc, mat(0x5d6b85, 0.9, 0.1));
+      addBox(tRoot, 0.14, 0.025, 0.72, -halfW + 0.28, 0.205, zc, mat(0x5d6b85, 0.9, 0.1));
+
+      const tank = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.55), ceramicMat);
+      tank.position.set(-halfW + 0.20, 0.55, zc);
+      tRoot.add(tank);
+      addBox(tRoot, 0.05, 0.06, 0.18, -halfW + 0.30, 0.86, zc, metalMat);
+
+      const dPivot = new THREE.Group();
+      dPivot.position.set(frontX, 0, zc - 0.48);
+      tRoot.add(dPivot);
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.6, 0.82), doorMat);
+      leaf.position.set(0, 0.86, 0.41);
+      dPivot.add(leaf);
+      dPivot.rotation.y = idx % 2 === 0 ? 0.55 : -0.55;
+      addBox(dPivot, 0.07, 0.05, 0.07, 0.04, 0.95, 0.72, metalMat);
+    });
+
+    addBox(tRoot, W, 0.06, 0.04, 0, 0.03, -halfD + 0.04, mat(0x60a5fa, 0.3, 0.6));
+    addBox(tRoot, 0.04, 0.06, D, -halfW + 0.04, 0.03, 0, mat(0x60a5fa, 0.3, 0.6));
+
+    const roomEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)),
+      new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.18 })
+    );
+    roomEdges.position.set(0, H / 2, 0);
+    tRoot.add(roomEdges);
+  }
+
+  function createUrinal(x, y, z, rotY, ceramicMat, ceramicInMat, metalMat) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.y = rotY;
+
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.78, 0.10), ceramicMat);
+    back.position.set(0, 0, 0.02);
+    g.add(back);
+
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 14, 1, false, 0, Math.PI), ceramicMat);
+    bowl.rotation.x = Math.PI / 2;
+    bowl.rotation.z = Math.PI;
+    bowl.position.set(0, -0.10, -0.16);
+    g.add(bowl);
+
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.34, 12, 1, false, 0, Math.PI), ceramicInMat);
+    inner.rotation.x = Math.PI / 2;
+    inner.rotation.z = Math.PI;
+    inner.position.set(0, -0.10, -0.19);
+    g.add(inner);
+
+    const valve = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.08), metalMat);
+    valve.position.set(0, 0.34, -0.10);
+    g.add(valve);
+    addBox(g, 0.04, 0.22, 0.04, 0, 0.40, 0.0, metalMat);
+
+    tRoot.add(g);
+    return g;
+  }
+
+  function updateToiletCamera() {
+    if (!tCamera) return;
+    if (tViewMode === 'top') {
+      tCamera.position.set(0, 14.2, 0.01);
+      tCamera.up.set(0, 0, -1);
+      tCamera.lookAt(0, 0, 0);
+      return;
+    }
+    tCamera.up.set(0, 1, 0);
+    const cx = Math.sin(tYaw) * Math.cos(tPitch) * tDist;
+    const cy = Math.sin(tPitch) * tDist + 1.6;
+    const cz = Math.cos(tYaw) * Math.cos(tPitch) * tDist;
+    tCamera.position.set(cx, cy, cz + 0.4);
+    tCamera.lookAt(0, 0.9, 0);
+  }
+
+  function renderToiletLoop() {
+    if (!tReady) return;
+    tAnimId = requestAnimationFrame(renderToiletLoop);
+    updateToiletCamera();
+    tRenderer.render(tScene, tCamera);
+  }
+
+  document.getElementById('btnPerspective').onclick = () => {
+    tViewMode = 'persp'; tYaw = -0.65; tPitch = 0.42; tDist = 12.2; updateToiletCamera();
+  };
+  document.getElementById('btnTop').onclick = () => {
+    tViewMode = 'top'; updateToiletCamera();
+  };
+  document.getElementById('btnReset').onclick = () => {
+    tViewMode = 'persp'; tYaw = -0.65; tPitch = 0.42; tDist = 12.2; updateToiletCamera();
+  };
+
+  // ================= 启动 =================
   window.addEventListener('load', () => {
     resizeCanvas();
+    initThreeBody();
     drawStars();
     requestAnimationFrame(animate);
     setInterval(updateTime, 1000);
     updateTime();
+
+    initToilet3D();
+    setTimeout(resizeToiletRenderer, 50);
+    setTimeout(resizeToiletRenderer, 300);
   });
 
-  window.addEventListener('resize', resizeCanvas);
-
-  /* =========================================================
-     新增：伟大建筑盘点 —— 榫卯厕所（Three.js 桌面摆件模型）
-     仅在下方新增，以上原有逻辑零改动
-     ========================================================= */
-  (function initBuildingModel(){
-    const modal = document.getElementById('modelModal');
-    const closeBtn = document.getElementById('modelClose');
-    const mCanvas = document.getElementById('modelCanvas');
-    const titleEl = document.getElementById('modelTitle');
-
-    let renderer, scene, camera, controls, rafId;
-    let built = false;
-
-    // 点击下拉项“榫卯厕所”
-    document.querySelectorAll('.bldg-menu li').forEach(li => {
-      li.addEventListener('click', () => {
-        titleEl.textContent = li.textContent;
-        openModal();
-      });
-    });
-
-    function openModal(){
-      modal.classList.add('show');
-      if (!built) { buildScene(); built = true; }
-      resizeModel();
-      if (!rafId) loop();
-    }
-    function closeModal(){
-      modal.classList.remove('show');
-    }
-    closeBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
-
-    function buildScene(){
-      renderer = new THREE.WebGLRenderer({ canvas: mCanvas, antialias: true, alpha: true });
-      renderer.setPixelRatio(window.devicePixelRatio || 1);
-
-      scene = new THREE.Scene();
-      scene.family = true;
-
-      const panel = mCanvas.parentElement;
-      const w = panel.clientWidth, h = panel.clientHeight;
-      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
-      camera.position.set(6, 4.5, 7);
-
-      controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.08;
-      controls.target.set(0, 1.2, 0);
-      controls.maxDistance = 20;
-      controls.minDistance = 3;
-      controls.maxPolarAngle = Math.PI * 0.52; // 不翻到地板下面
-
-      // 灯光：整体偏冷，呼应照片的青蓝调
-      scene.add(new THREE.AmbientLight(0x88aaff, 0.55));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.75);
-      dir.position.set(5, 8, 6);
-      scene.add(dir);
-      const fill = new THREE.PointLight(0x33ccff, 0.6, 30);
-      fill.position.set(-4, 3, 4);
-      scene.add(fill);
-
-      buildToiletRoom(scene);
-
-      window.addEventListener('resize', resizeModel);
-    }
-
-    // —— 按截图还原：青蓝瓷砖小隔间 + 深色地砖 + 白色挂墙感应小便斗 + 高窗 + 榫卯木框 ——
-    function buildToiletRoom(scene){
-      const room = new THREE.Group();
-
-      const W = 4, D = 5, H = 3; // 房间 宽/深/高
-
-      // 瓷砖墙（青蓝）
-      const wallMat = new THREE.MeshStandardMaterial({
-        color: 0x2fa8c8, roughness: 0.35, metalness: 0.05,
-        transparent: true, opacity: 0.96
-      });
-      const wallGeoV = new THREE.PlaneGeometry(W, H);
-      const wallGeoH = new THREE.PlaneGeometry(D, H);
-      // 后墙（放小便斗的那面）
-      const back = new THREE.Mesh(wallGeoV, wallMat);
-      back.position.set(0, H/2, -D/2); back.rotation.y = 0;
-      // 左墙
-      const left = new THREE.Mesh(wallGeoH, wallMat);
-      left.position.set(-W/2, H/2, 0); left.rotation.y = Math.PI/2;
-      // 右墙
-      const right = new THREE.Mesh(wallGeoH, wallMat);
-      right.position.set(W/2, H/2, 0); right.rotation.y = -Math.PI/2;
-      room.add(back, left, right);
-
-      // 地砖（深灰方格）
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.7, metalness: 0.1 });
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
-      floor.rotation.x = -Math.PI/2; floor.position.y = 0;
-      room.add(floor);
-      // 地砖缝线
-      const grid = new THREE.GridHelper(Math.max(W,D), 6, 0x000000, 0x11151b);
-      grid.position.y = 0.01;
-      room.add(grid);
-      // 踢脚黑边
-      const skirtMat = new THREE.MeshStandardMaterial({ color: 0x0d1014, roughness: 0.6 });
-      const skirtH = 0.12;
-      const skBack = new THREE.Mesh(new THREE.PlaneGeometry(W, skirtH), skirtMat);
-      skBack.position.set(0, skirtH/2, -D/2 + 0.01);
-      room.add(skBack);
-
-      // 高窗（发光）
-      const winMat = new THREE.MeshBasicMaterial({ color: 0xbfefff });
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.7), winMat);
-      win.position.set(0.9, H - 0.7, -D/2 + 0.02);
-      room.add(win);
-      const winFrame = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.25, 0.85),
-        new THREE.MeshStandardMaterial({ color: 0x0d1014 })
-      );
-      winFrame.position.set(0.9, H - 0.7, -D/2 + 0.01);
-      room.add(winFrame);
-
-      // —— 白色挂墙式感应小便斗（用基础几何拼出近似造型）——
-      const urinal = buildUrinal();
-      urinal.position.set(-0.2, 1.15, -D/2 + 0.35);
-      room.add(urinal);
-
-      // —— 榫卯木构件：地面木搁板 + 交接木框，呼应“榫卯”主题 ——
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.8, metalness: 0.05 });
-      // 底部木台
-      const base = new THREE.Mesh(new THREE.BoxGeometry(W*0.7, 0.1, D*0.5), woodMat);
-      base.position.set(0, 0.05, -D/2 + D*0.25);
-      room.add(base);
-      // 榫卯立框（门框式，露出榫头）
-      const frameMat = woodMat;
-      const postGeo = new THREE.BoxGeometry(0.1, 2.2, 0.1);
-      const p1 = new THREE.Mesh(postGeo, frameMat); p1.position.set(-1.4, 1.1, -D/2 + 0.15);
-      const p2 = new THREE.Mesh(postGeo, frameMat); p2.position.set(1.4, 1.1, -D/2 + 0.15);
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.12, 0.1), frameMat);
-      beam.position.set(0, 2.2, -D/2 + 0.15);
-      // 榫头（横梁两端凸起）
-      const ten1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.14), frameMat);
-      ten1.position.set(-1.45, 2.2, -D/2 + 0.15);
-      const ten2 = ten1.clone(); ten2.position.x = 1.45;
-      room.add(p1, p2, beam, ten1, ten2);
-
-      scene.add(room);
-    }
-
-    // 拼一个感应小便斗的近似造型
-    function buildUrinal(){
-      const g = new THREE.Group();
-      const white = new THREE.MeshStandardMaterial({ color: 0xf2f6f8, roughness: 0.25, metalness: 0.05 });
-      // 上半机身（方形感应区）
-      const top = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.28), white);
-      top.position.y = 0.55;
-      // 感应窗（深色小方块）
-      const sensor = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.1, 0.07),
-        new THREE.MeshStandardMaterial({ color: 0x223344, roughness: 0.4 })
-      );
-      sensor.position.set(0, 0.62, 0.141);
-      // 下半斗体（收窄的盆）
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.55, 20), white);
-      bowl.position.y = 0.12;
-      // 排水口小圆
-      const hole = new THREE.Mesh(
-        new THREE.CircleGeometry(0.03, 12),
-        new THREE.MeshStandardMaterial({ color: 0x445566 })
-      );
-      hole.rotation.x = -Math.PI/2; hole.position.set(0, 0.02, 0.02);
-      g.add(top, sensor, bowl, hole);
-      return g;
-    }
-
-    function resizeModel(){
-      if (!renderer || !camera) return;
-      const panel = mCanvas.parentElement;
-      const w = panel.clientWidth, h = panel.clientHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-
-    function loop(){
-      rafId = requestAnimationFrame(loop);
-      if (controls) controls.update();
-      if (renderer && scene && camera) renderer.render(scene, camera);
-    }
-  })();
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    resizeToiletRenderer();
+  });
 </script>
 </body>
 </html>

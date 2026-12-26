@@ -473,9 +473,8 @@
   });
 
   function formatDateDisplay(dateStr) {
-    const d = new Date(dateStr);
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const day = d.getDate().toString().padStart(2, '0');
+    // 公告日期是 YYYY-MM-DD，不需要按访客时区换算。
+    const [, month, day] = dateStr.split('-');
     return { month, day };
   }
 

@@ -333,6 +333,7 @@
   </div>
 </div>
 
+<script src="lunar.js"></script>
 <script>
   const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
   const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
@@ -435,22 +436,11 @@
     const weekMap = ['周日','周一','周二','周三','周四','周五','周六'];
     const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 
-    // 农历
-    let lunarStr = '';
-    try {
-      lunarStr = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
-        timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric'
-      }).format(target);
-      lunarStr = lunarStr.replace(/^.*?年/, '农历 ');
-    } catch (e) {
-      lunarStr = '农历获取失败';
-    }
-
-    const yearIdx = ganZhiIndex(y);
-    const yearGan = yearIdx % 10;
-    const yearZhi = yearIdx % 12;
-    const yearGz = GAN[yearGan] + ZHI[yearZhi];
-    const zodiac = ZODIAC[yearZhi];
+    let lunar = null;
+    try { lunar = shanghaiLunarDate(target); } catch (e) { /* 不支持农历的浏览器 */ }
+    const yearIdx = lunar && ganZhiIndex(lunar.year);
+    const yearGz = lunar ? GAN[yearIdx % 10] + ZHI[yearIdx % 12] : '--';
+    const zodiac = lunar ? ZODIAC[yearIdx % 12] : '--';
 
     const dayIdx = dayGanZhiIndex(y, m, d);
     const dayGan = dayIdx % 10;
@@ -459,7 +449,9 @@
 
     const mZhi = monthZhiIndex(m, d);
     const monthOffset = (mZhi - 2 + 12) % 12;
-    const monthGan = ((yearGan % 5) * 2 + 2 + monthOffset) % 10;
+    // 月干按原来的节气月计算，寅月开始新一轮，避免在元旦或春节月中跳变。
+    const solarYear = m < 3 && (mZhi === 0 || mZhi === 1) ? y - 1 : y;
+    const monthGan = ((ganZhiIndex(solarYear) % 5) * 2 + 2 + monthOffset) % 10;
     const monthGz = GAN[monthGan] + ZHI[mZhi];
 
     const jcIdx = ((dayZhi - mZhi) % 12 + 12) % 12;
@@ -484,7 +476,7 @@
     // 更新头部
     document.getElementById('solarDate').textContent =
       `${y}年${m}月${d}日 · ${weekMap[weekday]}${dayOffset === 0 ? ' · 今日' : ''}`;
-    document.getElementById('lunarDate').textContent = lunarStr;
+    document.getElementById('lunarDate').textContent = lunar ? lunar.label : '农历获取失败';
 
     // 干支卡
     document.getElementById('gzBig').innerHTML =

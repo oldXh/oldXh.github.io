@@ -1093,7 +1093,8 @@
     }
     if (lowerIdx < 0) lowerIdx = 0;
     if (upperIdx < 0) upperIdx = 0;
-    var hexName = HEX_NAMES[upperIdx][lowerIdx];
+    // 卦名表以下卦为行、上卦为列。
+    var hexName = HEX_NAMES[lowerIdx][upperIdx];
 
     var dgz = dayGanZhiIndex(sp.y, sp.m, sp.d) % 10;
     var luckRoll = rng() * 0.7 + (10 - Math.abs(dgz - 5)) / 10 * 0.3;

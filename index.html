@@ -15,8 +15,8 @@
     --gold-dim:#cdbf9e; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:var(--mono);color:var(--text);user-select:none;touch-action:none}
-  .stage{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(circle at 50% 50%,#111116,#050508 80%);overflow:hidden;color:var(--text)}
+  html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:var(--mono);color:var(--text);user-select:none}
+  .stage{--panel-width:clamp(360px,34vw,520px);--panel-right:clamp(20px,4vw,48px);--panel-top:calc(clamp(20px,8vh,60px) + 50px);position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(circle at 50% 50%,#111116,#050508 80%);overflow:hidden;color:var(--text)}
   #starfield,#threeBodyCanvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
   #starfield{z-index:0}
   #threeBodyCanvas{z-index:1}
@@ -45,11 +45,11 @@
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
   .subtitle-date{margin-top:16px;font-family:var(--mono);font-size:20px;white-space:nowrap;letter-spacing:.15em;color:var(--muted);text-shadow:0 0 10px rgba(0,0,0,.8);display:flex;align-items:center;gap:16px}
   .subtitle-date span{color:var(--accent);font-size:14px;opacity:.8}
-  .side-panel{position:absolute;right:clamp(20px,4vw,48px);top:50%;transform:translateY(-50%);width:clamp(360px,34vw,520px);min-width:300px;z-index:20;background:linear-gradient(180deg,rgba(13,16,24,.96),rgba(6,8,12,.98));border:1px solid rgba(96,165,250,.32);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(10px);overflow:hidden;display:flex;flex-direction:column;transition:width .25s ease,border-color .25s ease,transform .25s ease}
+  .side-panel{position:absolute;right:var(--panel-right);top:50%;transform:translateY(-50%);width:var(--panel-width);min-width:min(300px,100% - 8px);max-width:calc(100% - 8px);max-height:calc(100% - var(--panel-top) - 8px);z-index:20;background:linear-gradient(180deg,rgba(13,16,24,.96),rgba(6,8,12,.98));border:1px solid rgba(96,165,250,.32);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(10px);overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s ease}
   .side-panel.minimized{width:auto;top:auto;bottom:86px;transform:none;border-color:rgba(96,165,250,.45)}
   .side-panel.minimized .panel-body,.side-panel.minimized .panel-note,.side-panel.minimized .browser-bar,.side-panel.minimized .browser-bookmarks{display:none}
   .side-panel.minimized .panel-tabs{border-bottom:none;padding:8px 12px}
-  .side-panel.panel-maximized{position:fixed;inset:12px;width:auto!important;height:auto;left:0!important;top:0!important;right:0;bottom:0;transform:none;z-index:9999;border-radius:14px}
+  .side-panel.panel-maximized{position:fixed;inset:0;max-width:none;max-height:none;width:auto!important;height:auto;left:0!important;top:0!important;right:0;bottom:0;transform:none;z-index:9999;border-radius:14px}
   .side-panel.panel-maximized .panel-body{height:auto!important;flex:1}
   .panel-tabs{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(242,234,216,.1);gap:8px;background:rgba(15,19,29,.95);touch-action:none;user-select:none;cursor:grab}
   .panel-tab-btns{display:flex;gap:5px;flex-wrap:wrap}
@@ -73,7 +73,7 @@
   .browser-bookmarks button{flex:0 0 auto;background:rgba(255,255,255,.04);border:1px solid rgba(242,234,216,.12);color:var(--gold-dim);font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:999px;cursor:pointer;transition:all .2s;letter-spacing:.04em}
   .browser-bookmarks button:hover{border-color:var(--accent);color:#fff;background:rgba(96,165,250,.15)}
   .browser-bookmarks button.active{border-color:var(--accent);color:#fff;background:rgba(96,165,250,.22)}
-  .panel-body{position:relative;height:360px;min-height:300px;background:#0b0e14;flex:1 1 auto}
+  .panel-body{position:relative;height:360px;min-height:0;background:#0b0e14;flex:1 1 auto}
   .panel-view{position:absolute;inset:0;display:none}
   .panel-view.active{display:block}
   .panel-view iframe{width:100%;height:100%;border:0;display:block;background:#050508}
@@ -126,20 +126,49 @@
   .prh-se{bottom:-3px;right:-3px;width:14px;height:14px;cursor:nwse-resize}
   .prh-sw{bottom:-3px;left:-3px;width:14px;height:14px;cursor:nesw-resize}
   .side-panel.panel-maximized .panel-resize-handle{display:none}
-  @media (max-width:1200px){.side-panel{width:380px}.panel-body{height:310px}}
+  .panel-tabs,.browser-bar,.browser-bookmarks,.panel-note{flex-shrink:0}
+  @media (min-width:901px) {
+    .stage:has(.side-panel:not(.minimized)) .at{left:calc((100% - var(--panel-width) - var(--panel-right)) / 2)}
+    .title-time{font-size:clamp(74px,9vw,120px)}
+    .side-panel:not(.minimized):not(.panel-maximized){max-height:calc(100% - 2 * var(--panel-top))}
+  }
+  @media (max-width:1200px){.stage{--panel-width:380px}.panel-body{height:310px}}
   @media (max-width:900px){
-    .title-time{font-size:60px}
+    .stage{--panel-top:80px}
+    .title-time{font-size:min(60px,17vw)}
+    .subtitle-date span{font-size:min(14px,3.7vw);letter-spacing:.08em}
     .subtitle-date{font-size:14px;flex-direction:column;gap:6px}
     .topbar{height:auto;padding:10px 0;flex-wrap:wrap;top:20px}
     .topbar>a,.dropdown{margin:5px 15px}
-    .bottom-hud{flex-direction:column;align-items:center;gap:16px;bottom:20px}
-    .bottom-right-group{flex-direction:column;gap:10px}
+    .bottom-hud{left:10px;right:10px;bottom:8px;height:78px;align-items:flex-start}
+    .sys-status{font-size:10px;letter-spacing:.08em;gap:5px;line-height:29px}
+    .zoom-tip{position:absolute;left:0;right:0;top:34px;flex-wrap:wrap;justify-content:center;gap:4px;font-size:10px;letter-spacing:.06em}
+    .zoom-tip b{padding:3px 5px}
     .corner{display:none}
     .hud-label-top::before,.hud-label-top::after{display:none}
     .live-dot{width:8px;height:8px;margin-right:10px;margin-top:10px}
-    .side-panel{left:10px;right:10px;top:auto;bottom:88px;width:auto;transform:none}
-    .side-panel.minimized{left:auto;right:10px;bottom:84px}
+    .side-panel{left:10px;right:10px;top:auto;width:auto;transform:none}
+    .side-panel:not(.minimized):not(.panel-maximized){bottom:94px;max-height:calc(100% - var(--panel-top) - 94px)}
+    .panel-tabs{flex-wrap:wrap}
+    .panel-actions{margin-left:auto}
+    .side-panel.minimized{left:auto;right:10px;bottom:94px}
     .panel-body{height:240px}
+  }
+  @media (max-width:900px) and (min-height:800px){
+    .stage:has(.side-panel:not(.minimized)) .at{top:22%}
+    .side-panel:not(.minimized):not(.panel-maximized){bottom:100px}
+  }
+  @media (max-width:360px){
+    .topbar>a,.dropdown{margin:5px 8px}
+    .side-panel.minimized{right:4px}
+    .sys-status{font-size:9px}
+  }
+  @media (max-height:460px){
+    .side-panel.minimized{bottom:8px}
+    .bottom-hud{bottom:10px;height:auto;align-items:flex-start;flex-direction:column-reverse}
+    .zoom-tip{display:none}
+    .side-panel:not(.minimized):not(.panel-maximized){max-height:calc(100% - var(--panel-top) - 16px);bottom:8px;top:auto;transform:none}
+    .side-panel.panel-maximized{max-height:none}
   }
 </style>
 </head>
@@ -150,20 +179,20 @@
     <div class="hud-grid"></div>
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="topbar">
-      <a href="https://oldxh.github.io/aboutus.html">公告📢</a>
+      <a href="aboutus.html">公告📢</a>
       <div class="dropdown">
         <span>玄学 ▾</span>
         <ul class="dropdown-menu">
-          <li><a href="https://oldxh.github.io/almanac.html">黄历📜</a></li>
-          <li><a href="https://oldxh.github.io/fortune.html">算命🔮</a></li>
+          <li><a href="almanac.html">黄历📜</a></li>
+          <li><a href="fortune.html">算命🔮</a></li>
         </ul>
       </div>
       <div class="dropdown">
         <span>工具 ▾</span>
         <ul class="dropdown-menu">
-          <li><a href="https://oldxh.github.io/weather.html">天气预报 ☁️</a></li>
-          <li><a href="https://oldxh.github.io/eq.html">解方程+计算器 🧮</a></li>
-          <li><a href="https://oldxh.github.io/speedtest.html">手速测试 ⚡</a></li>
+          <li><a href="weather.html">天气预报 ☁️</a></li>
+          <li><a href="eq.html">解方程+计算器 🧮</a></li>
+          <li><a href="speedtest.html">手速测试 ⚡</a></li>
         </ul>
       </div>
       <a href="https://librecorsa.org/" target="_blank" rel="noopener">赛车🏎️</a>
@@ -208,12 +237,12 @@
         <button data-nav="local://toilet">3D厕所</button>
         <button data-nav="local://widget">小组件</button>
         <button data-nav="__newtab">＋新标签</button>
-        <button data-nav="https://oldxh.github.io/aboutus.html">公告📢</button>
-        <button data-nav="https://oldxh.github.io/almanac.html">黄历📜</button>
-        <button data-nav="https://oldxh.github.io/fortune.html">算命🔮</button>
-        <button data-nav="https://oldxh.github.io/weather.html">天气☁️</button>
-        <button data-nav="https://oldxh.github.io/eq.html">计算器🧮</button>
-        <button data-nav="https://oldxh.github.io/speedtest.html">手速测试⚡</button>
+        <button data-nav="aboutus.html">公告📢</button>
+        <button data-nav="almanac.html">黄历📜</button>
+        <button data-nav="fortune.html">算命🔮</button>
+        <button data-nav="weather.html">天气☁️</button>
+        <button data-nav="eq.html">计算器🧮</button>
+        <button data-nav="speedtest.html">手速测试⚡</button>
         <button data-nav="https://librecorsa.org/" data-external="1">赛车🏎️</button>
       </div>
       <div class="panel-body">
@@ -259,6 +288,7 @@
       </div>
     </div>
   </div>
+<script src="lunar.js"></script>
 <script>
 /* ================= 音乐 ================= */
 const bgm = new Audio('Nevada(Slowed+Reverb)(1).mp3');
@@ -905,6 +935,7 @@ function renderThreeBody() {
 }
 /* ================= 滚轮 / 键盘彩蛋 ================= */
 document.getElementById('stage').addEventListener('wheel', e => {
+  if (sidePanel.contains(e.target)) return;
   e.preventDefault();
   if (e.shiftKey) {
     targetShipScale = Math.max(.32, Math.min(1.45, targetShipScale - e.deltaY * .0012));
@@ -952,15 +983,9 @@ function updateTime() {
   const dateStr = now.toLocaleDateString('zh-CN', {
     timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
   });
-  let lunar = '';
-  try {
-    const l = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
-      timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric'
-    }).format(now);
-    const m = l.match(/(.*?年)(.*)/);
-    lunar = m && m[2] ? `农历 ${m[2]}` : l;
-  } catch (e) { lunar = '农历获取失败'; }
-  document.getElementById('date-display').textContent = `${dateStr} · ${lunar}`;
+  let lunar = null;
+  try { lunar = shanghaiLunarDate(now); } catch (e) { /* 不支持农历的浏览器 */ }
+  document.getElementById('date-display').textContent = `${dateStr} · ${lunar ? lunar.label : '农历获取失败'}`;
 }
 /* ================= 面板 / 浏览器 / 小组件 ================= */
 const sidePanel = document.getElementById('sidePanel');
@@ -984,56 +1009,59 @@ const btnFull = document.getElementById('btnFull');
 const engineSelect = document.getElementById('engineSelect');
 let currentView = 'toilet';
 let currentUrl = 'local://toilet';
-let isPanelMinimized = false;
-let preMaxRect = null;
+const compactScreen = matchMedia('(max-width:900px) and (max-height:799px), (max-height:460px)');
+let isPanelMinimized = compactScreen.matches;
 const LS_RECT = 'oldxh_panel_rect';
 let savedRect = null;
-try { savedRect = JSON.parse(localStorage.getItem(LS_RECT) || 'null'); } catch (e) {}
-function clampRect(r) {
-  r.width = Math.max(300, Math.min(r.width, innerWidth - 20));
-  r.height = Math.max(240, Math.min(r.height, innerHeight - 120));
-  r.left = Math.max(4, Math.min(r.left, innerWidth - r.width - 4));
-  r.top = Math.max(4, Math.min(r.top, innerHeight - 60));
-  return r;
-}
-function applyRect(r) {
-  if (!r) return;
-  r = clampRect(r);
-  sidePanel.style.left = r.left + 'px';
-  sidePanel.style.top = r.top + 'px';
-  sidePanel.style.right = 'auto';
-  sidePanel.style.transform = 'none';
-  sidePanel.style.width = r.width + 'px';
-  panelBody.style.height = r.height + 'px';
-}
+try {
+  const rect = JSON.parse(localStorage.getItem(LS_RECT));
+  if (rect && ['left', 'top', 'width', 'height'].every(k => Number.isFinite(rect[k]))) savedRect = rect;
+} catch (e) {}
 function currentRect() {
   const b = sidePanel.getBoundingClientRect();
   return { left: b.left, top: b.top, width: b.width, height: panelBody.clientHeight };
 }
+function applyRect(r) {
+  const style = sidePanel.style;
+  if (!r) {
+    style.left = style.top = style.right = style.bottom = style.width = style.transform = '';
+    panelBody.style.height = '';
+    return;
+  }
+  // 测量当前布局，不把小视口的临时限制写回已保存的位置。
+  style.right = style.bottom = 'auto';
+  style.transform = 'none';
+  style.width = Math.min(innerWidth - 8, Math.max(300, r.width)) + 'px';
+  panelBody.style.height = Math.max(120, Math.min(r.height, innerHeight)) + 'px';
+  const top = document.querySelector('.topbar').getBoundingClientRect().bottom + 4;
+  style.left = Math.max(4, Math.min(r.left, innerWidth - sidePanel.offsetWidth - 4)) + 'px';
+  style.top = Math.max(top, Math.min(r.top, innerHeight - sidePanel.offsetHeight - 4)) + 'px';
+}
 function saveRect() {
   if (sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
-  try { localStorage.setItem(LS_RECT, JSON.stringify(currentRect())); } catch (e) {}
+  savedRect = currentRect();
+  try { localStorage.setItem(LS_RECT, JSON.stringify(savedRect)); } catch (e) {}
 }
-function clearInlinePos() {
-  sidePanel.style.left = ''; sidePanel.style.top = ''; sidePanel.style.right = '';
-  sidePanel.style.width = ''; sidePanel.style.transform = ''; panelBody.style.height = '';
+function updatePanel(minimized, maximized) {
+  isPanelMinimized = minimized;
+  sidePanel.classList.toggle('minimized', minimized);
+  sidePanel.classList.toggle('panel-maximized', maximized);
+  btnMinPanel.textContent = minimized ? '+' : '—';
+  btnFull.textContent = maximized ? '退出全屏' : '全屏';
+  applyRect(minimized || maximized ? null : savedRect);
 }
-if (savedRect && savedRect.left != null) applyRect(savedRect);
+updatePanel(isPanelMinimized, false);
 let drag = null;
 panelTabs.addEventListener('pointerdown', e => {
   if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button,input,a,.ptab')) return;
   if (sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
-  const b = sidePanel.getBoundingClientRect();
-  sidePanel.style.left = b.left + 'px'; sidePanel.style.top = b.top + 'px';
-  sidePanel.style.right = 'auto'; sidePanel.style.transform = 'none';
-  drag = { x: e.clientX, y: e.clientY, l: b.left, t: b.top };
+  drag = { x: e.clientX, y: e.clientY, rect: currentRect() };
   try { panelTabs.setPointerCapture(e.pointerId); } catch (_) {}
   e.preventDefault();
 });
 panelTabs.addEventListener('pointermove', e => {
   if (!drag) return;
-  sidePanel.style.left = Math.max(4, Math.min(drag.l + e.clientX - drag.x, innerWidth - 120)) + 'px';
-  sidePanel.style.top = Math.max(4, Math.min(drag.t + e.clientY - drag.y, innerHeight - 40)) + 'px';
+  applyRect({ ...drag.rect, left: drag.rect.left + e.clientX - drag.x, top: drag.rect.top + e.clientY - drag.y });
 });
 function endDrag(e) {
   if (!drag) return;
@@ -1050,9 +1078,6 @@ let rs = null;
   h.addEventListener('pointerdown', e => {
     if (sidePanel.classList.contains('panel-maximized') || isPanelMinimized) return;
     const b = sidePanel.getBoundingClientRect();
-    sidePanel.style.left = b.left + 'px'; sidePanel.style.top = b.top + 'px';
-    sidePanel.style.right = 'auto'; sidePanel.style.transform = 'none';
-    panelBody.style.height = panelBody.clientHeight + 'px';
     rs = { dir, x: e.clientX, y: e.clientY, l: b.left, t: b.top, w: b.width, h: panelBody.clientHeight };
     try { h.setPointerCapture(e.pointerId); } catch (_) {}
     e.preventDefault(); e.stopPropagation();
@@ -1065,9 +1090,7 @@ let rs = null;
     if (rs.dir.includes('s')) hh = rs.h + dy;
     if (rs.dir.includes('w')) { w = rs.w - dx; l = rs.l + dx; }
     if (rs.dir.includes('n')) { hh = rs.h - dy; t = rs.t + dy; }
-    const r = clampRect({ left: l, top: t, width: w, height: hh });
-    sidePanel.style.left = r.left + 'px'; sidePanel.style.top = r.top + 'px';
-    sidePanel.style.width = r.width + 'px'; panelBody.style.height = r.height + 'px';
+    applyRect({ left: l, top: t, width: w, height: hh });
     resizeToiletRenderer(); e.preventDefault();
   });
   const end = e => {
@@ -1082,40 +1105,42 @@ sidePanel.addEventListener('wheel', e => {
   e.preventDefault();
   const b = sidePanel.getBoundingClientRect();
   const f = e.deltaY < 0 ? 1.08 : .93;
-  const r = clampRect({ left: b.left, top: b.top, width: b.width * f, height: panelBody.clientHeight * f });
-  sidePanel.style.left = r.left + 'px'; sidePanel.style.top = r.top + 'px';
-  sidePanel.style.width = r.width + 'px'; panelBody.style.height = r.height + 'px';
+  applyRect({ left: b.left, top: b.top, width: b.width * f, height: panelBody.clientHeight * f });
   resizeToiletRenderer(); saveRect();
 }, { passive: false });
+// 面板有自己的导航历史，后退、前进不改变外层页面。
+const visits = ['local://toilet'];
+let visitIndex = 0;
 function showPanelView(v) {
   currentView = v;
   [viewToilet, viewWidget, viewWeb].forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
   document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
-  bookmarksBar.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.nav === 'local://' + v));
+  bookmarksBar.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('active', new URL(b.dataset.nav, location.href).href === currentUrl);
+  });
+  btnBack.disabled = visitIndex === 0;
+  btnForward.disabled = visitIndex === visits.length - 1;
+  urlInput.value = currentUrl;
   toiletActions.style.display = v === 'toilet' ? 'inline-flex' : 'none';
   if (v === 'toilet') {
-    urlInput.value = 'local://toilet';
     panelNote.innerHTML = '按草图+红标修正：<b>两道对齐横墙</b> · <b>1 窗</b> · <b>5 小便池</b> · <b>3 蹲坑小隔间</b> · <b>1 向内开的门</b>。拖拽旋转、滚轮缩放。';
     setTimeout(resizeToiletRenderer, 40);
     setTimeout(resizeToiletRenderer, 200);
   } else if (v === 'widget') {
-    urlInput.value = 'local://widget';
     panelNote.innerHTML = '自定义小组件：支持 <b>## 标题</b>、<b>- [ ] 待办</b>、普通文本；内容自动保存在本地。';
     renderWidget();
+  } else {
+    panelNote.innerHTML = '迷你浏览器：当前网页显示在窗口内；若站点拒绝 iframe 嵌入，点击 <b>↗</b> 在浏览器中打开。';
+    try { webFrame.contentWindow.location.replace(currentUrl); }
+    catch (e) { webFrame.src = currentUrl; }
   }
   resizeToiletRenderer();
 }
 function normalizeUrl(raw) {
-  const __M={'公告':'aboutus','aboutus':'aboutus','黄历':'almanac','almanac':'almanac','算命':'fortune','fortune':'fortune','天气':'weather','weather':'weather','计算器':'eq','解方程':'eq','eq':'eq','手速测试':'speedtest','手速':'speedtest','speedtest':'speedtest'};
-  {const __k=(u||'').toLowerCase().replace(/.html$/,''); if(__M[__k]) return 'https://oldxh.github.io/'+__M[__k]+'.html';}
-
-  let u = (raw || '').trim();
+  const u = (raw || '').trim();
   if (!u) return '';
-  if (u === 'about:home' || u === 'local://toilet' || u === 'local://home') return 'local://toilet';
-  if (u === 'local://widget') return 'local://widget';
-  if (/^(https?|file|blob|data):/i.test(u)) return u;
-  if (/^local:\/\//i.test(u)) return u;
-  if (/^([\w-]+\.)+[\w-]+/.test(u) && !u.includes(' ')) return 'https://' + u;
+  if (u === 'about:home' || u === 'local://home') return 'local://toilet';
+  if (/^local:/i.test(u)) return /^local:\/\/(widget|toilet)$/i.test(u) ? u.toLowerCase() : '';
   const map = {
     '公告':'aboutus.html','about':'aboutus.html','aboutus':'aboutus.html',
     '黄历':'almanac.html','almanac':'almanac.html',
@@ -1127,40 +1152,53 @@ function normalizeUrl(raw) {
     '3d厕所':'local://toilet','厕所':'local://toilet','toilet':'local://toilet',
     '小组件':'local://widget','widget':'local://widget'
   };
-  const lower = u.toLowerCase();
-  if (map[lower]) return map[lower];
-  if (map[u]) return map[u];
-  if (u.endsWith('.html')) return u;
+  const key = u.toLowerCase().replace(/\.html$/, '');
+  const target = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : u;
+  if (target.startsWith('local://')) return target;
+  if (/^(https?|file|blob|data):/i.test(target) || /^\.{0,2}\//.test(target) || /^[\w-]+\.html(?:[?#].*)?$/i.test(target)) {
+    try {
+      const url = new URL(target, location.href);
+      const home = new URL('index.html', location.href);
+      if (url.origin === home.origin && (url.pathname === home.pathname || url.pathname === new URL('.', home).pathname)) return 'local://toilet';
+      return url.href;
+    } catch (e) { return ''; }
+  }
+  if (/^([\w-]+\.)+[\w-]+/.test(target) && !target.includes(' ')) return normalizeUrl('https://' + target);
   return engineSelect.value + encodeURIComponent(u);
 }
 function openExternal(u) {
-  const target = (u && u.trim()) ? u.trim() : (currentUrl && !currentUrl.startsWith('local://') ? currentUrl : '');
-  if (!target || target.startsWith('local://')) return;
-  const href = normalizeUrl(target);
-  if (href.startsWith('local:')) return;
-  window.open(href, '_blank', 'noopener');
+  const href = normalizeUrl(u.trim() || currentUrl);
+  if (href && !href.startsWith('local:')) window.open(href, '_blank', 'noopener');
 }
-function navigateTo(raw) {
+function navigateTo(raw, record = true) {
   const u = normalizeUrl(raw);
   if (!u) return;
-  if (u === 'local://toilet') { showPanelView('toilet'); return; }
-  if (u === 'local://widget') { showPanelView('widget'); return; }
+  if (record && currentUrl !== u) {
+    visits.length = ++visitIndex;
+    visits.push(u);
+  }
   currentUrl = u;
-  urlInput.value = u;
-  [viewToilet, viewWidget, viewWeb].forEach(el => el.classList.toggle('active', el.id === 'view-web'));
-  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
-  bookmarksBar.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  panelNote.innerHTML = '迷你浏览器：当前网页显示在窗口内；若站点拒绝 iframe 嵌入，点击 <b>全屏</b> 在浏览器中打开。';
-  webFrame.style.display = 'block';
-  webFrame.src = u;
+  if (isPanelMinimized) updatePanel(false, false);
+  showPanelView(u.startsWith('local:') ? u.slice('local://'.length) : 'web');
 }
+webFrame.addEventListener('load', () => {
+  // 站内页的返回首页链接回到当前面板，避免嵌套新的首页。
+  const doc = webFrame.contentDocument;
+  if (!doc) return;
+  doc.querySelectorAll('a[href="index.html"]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      navigateTo('local://toilet');
+    });
+  });
+});
 btnGo.addEventListener('click', () => navigateTo(urlInput.value));
 urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') navigateTo(urlInput.value); });
 btnOpenExt.addEventListener('click', () => openExternal(urlInput.value));
-btnBack.addEventListener('click', () => { try { webFrame.contentWindow.history.back(); } catch (e) {} });
-btnForward.addEventListener('click', () => { try { webFrame.contentWindow.history.forward(); } catch (e) {} });
+btnBack.addEventListener('click', () => { if (visitIndex > 0) navigateTo(visits[--visitIndex], false); });
+btnForward.addEventListener('click', () => { if (visitIndex < visits.length - 1) navigateTo(visits[++visitIndex], false); });
 btnReload.addEventListener('click', () => {
-  if (currentView === 'web') { const s = webFrame.src; webFrame.src = 'about:blank'; setTimeout(() => webFrame.src = s, 60); }
+  if (currentView === 'web') navigateTo(currentUrl, false);
   else if (currentView === 'toilet') { resizeToiletRenderer(); updateToiletCamera(); }
   else renderWidget();
 });
@@ -1172,44 +1210,29 @@ bookmarksBar.addEventListener('click', e => {
     const u = prompt('输入网址或关键词');
     if (u && u.trim()) {
       const full = normalizeUrl(u.trim());
-      if (/^https?:/i.test(full)) openExternal(full); else navigateTo(u.trim());
+      if (full.startsWith('local:')) navigateTo(full); else if (full) openExternal(full);
     }
     return;
   }
-  if (n === 'local://toilet') showPanelView('toilet');
-  else if (n === 'local://widget') showPanelView('widget');
-  else if (btn.dataset.external === '1') openExternal(n);
+  if (btn.dataset.external === '1') openExternal(n);
   else navigateTo(n);
 });
-document.querySelectorAll('.ptab').forEach(t => t.addEventListener('click', () => showPanelView(t.dataset.view)));
+document.querySelectorAll('.ptab').forEach(t => t.addEventListener('click', () => navigateTo('local://' + t.dataset.view)));
 btnMinPanel.addEventListener('click', () => {
-  isPanelMinimized = !isPanelMinimized;
-  sidePanel.classList.toggle('minimized', isPanelMinimized);
-  sidePanel.classList.remove('panel-maximized');
-  btnMinPanel.textContent = isPanelMinimized ? '+' : '—';
-  if (isPanelMinimized) clearInlinePos();
-  else if (savedRect) applyRect(savedRect); else clearInlinePos();
-  setTimeout(resizeToiletRenderer, 50);
+  updatePanel(!isPanelMinimized, false);
+  resizeToiletRenderer();
 });
 btnFull.addEventListener('click', () => {
-  if (currentView === 'web') { openExternal(currentUrl); return; }
-  const max = sidePanel.classList.toggle('panel-maximized');
-  if (max) {
-    preMaxRect = currentRect();
-    clearInlinePos();
-    isPanelMinimized = false; sidePanel.classList.remove('minimized');
-    btnFull.textContent = '退出全屏';
-  } else {
-    btnFull.textContent = '全屏';
-    if (preMaxRect) applyRect(preMaxRect);
-    else clearInlinePos();
-  }
-  setTimeout(resizeToiletRenderer, 80);
+  const maximized = sidePanel.classList.contains('panel-maximized');
+  if (!maximized && currentView === 'web') { openExternal(currentUrl); return; }
+  updatePanel(false, !maximized);
+  resizeToiletRenderer();
+});
+compactScreen.addEventListener('change', e => {
+  if (!sidePanel.classList.contains('panel-maximized')) updatePanel(e.matches, false);
 });
 window.addEventListener('resize', () => {
-  if (!sidePanel.classList.contains('panel-maximized') && !isPanelMinimized && savedRect) {
-    applyRect(savedRect);
-  }
+  if (!sidePanel.classList.contains('panel-maximized') && !isPanelMinimized && savedRect) applyRect(savedRect);
   resizeToiletRenderer();
 });
 /* ================= 小组件 ================= */
@@ -1260,8 +1283,7 @@ function renderWidget() {
     cb.addEventListener('change', () => {
       const i = parseInt(cb.dataset.line, 10), arr = (widgetData.content || '').split('\n');
       if (arr[i] !== undefined) {
-        const rest = arr[i].replace(/^- \[( |x|X)\]\s*/, '');
-        arr[i] = `- [${cb.checked ? 'x' : ' '}] ${rest}`;
+        arr[i] = arr[i].replace(/^(\s*- \[)[ xX]\]/, cb.checked ? '$1x]' : '$1 ]');
         widgetData.content = arr.join('\n'); saveWidget(); renderWidget();
       }
     });
@@ -1288,9 +1310,9 @@ widgetCancel.addEventListener('click', () => {
   widgetEditor.classList.remove('show'); widgetDisplay.style.display = 'block'; widgetEditToggle.textContent = '编辑';
 });
 widgetReset.addEventListener('click', () => {
-  widgetData = { ...DEFAULT_WIDGET }; saveWidget();
-  widgetTitleInput.value = widgetData.title; widgetThemeSelect.value = widgetData.theme; widgetContentInput.value = widgetData.content;
-  renderWidget();
+  widgetTitleInput.value = DEFAULT_WIDGET.title;
+  widgetThemeSelect.value = DEFAULT_WIDGET.theme;
+  widgetContentInput.value = DEFAULT_WIDGET.content;
 });
 widgetInsertTodo.addEventListener('click', () => { widgetContentInput.value += '\n- [ ] 新待办事项'; widgetContentInput.focus(); });
 widgetInsertHead.addEventListener('click', () => { widgetContentInput.value += '\n## 新标题'; widgetContentInput.focus(); });
@@ -1532,6 +1554,7 @@ function initToilet3D() {
   window.addEventListener('pointerup', () => toiletDrag = false);
   window.addEventListener('pointercancel', () => toiletDrag = false);
   el.addEventListener('wheel', e => {
+    if (e.ctrlKey) return;
     e.preventDefault();
     if (tViewMode === 'top') return;
     tDist = Math.max(6.8, Math.min(19, tDist + e.deltaY * .012));
@@ -1572,6 +1595,9 @@ document.getElementById('btnRoof').onclick = function () {
   this.textContent = window.__roofMesh.visible ? '拆屋顶' : '装屋顶';
 };
 /* ================= 启动 ================= */
+// 面板不依赖异步的 3D 资源，初始化后保留用户的导航选择。
+renderWidget();
+showPanelView('toilet');
 window.addEventListener('load', () => {
   resizeCanvas();
   initThreeBody();
@@ -1580,14 +1606,11 @@ window.addEventListener('load', () => {
   updateTime();
   setInterval(updateTime, 1000);
   if(typeof THREE!=='undefined') initToilet3D();
-  else { const _s=document.getElementById('threejs');
-    const _go=()=>{ if(typeof THREE!=='undefined') initToilet3D(); };
-    if(_s){ _s.addEventListener('load',_go); _s.addEventListener('error',()=>{const w=document.getElementById('toiletCanvasWrap'); if(w) w.innerHTML='<div style="padding:18px;color:#cdbf9e;font-size:12px">3D组件加载失败，请检查网络</div>';}); }
-    window.addEventListener('three-ready',_go);
+  else {
+    // load 触发时，异步脚本已经完成或失败。
+    const wrap = document.getElementById('toiletCanvasWrap');
+    wrap.innerHTML = '<div style="padding:18px;color:#cdbf9e;font-size:12px">3D组件加载失败，请检查网络</div>';
   }
-  renderWidget();
-  showPanelView('toilet');
-  urlInput.value = 'local://toilet';
   setTimeout(resizeToiletRenderer, 60);
   setTimeout(resizeToiletRenderer, 300);
 });

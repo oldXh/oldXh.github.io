@@ -10,187 +10,148 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
   html, body {
-    width: 100%;
-    height: 100vh;
+    width: 100%; height: 100%;
     background: #0f0f10;
     font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
     overflow: hidden;
   }
-
   body::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+    content: ''; position: fixed; inset: 0;
     background: radial-gradient(circle at 50% 50%, #1c1c20, #0b0b0d 70%);
     z-index: -1; pointer-events: none;
   }
 
   .topbar {
-    position: fixed;
-    left: 0; top: 0; width: 100%; height: 42px;
-    background: linear-gradient(90deg, rgba(30,58,138,0.6) 0%, rgba(37,99,235,0.7) 50%, rgba(30,58,138,0.6) 100%);
+    position: fixed; left: 0; top: 0; width: 100%; height: 42px;
+    background: linear-gradient(90deg, rgba(30,58,138,0.6), rgba(37,99,235,0.7), rgba(30,58,138,0.6));
     box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
     display: flex; align-items: center; justify-content: center;
-    z-index: 1000;
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    z-index: 1000; backdrop-filter: blur(6px);
   }
-
   .topbar a {
-    color: #ffffff; text-decoration: none;
-    font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
-    font-size: 16px; letter-spacing: 0.15em;
-    display: inline-block; transition: transform 0.2s ease;
+    color: #fff; text-decoration: none; font-size: 16px;
+    letter-spacing: 0.15em; transition: transform 0.2s;
     text-shadow: 0 1px 4px rgba(0,0,0,0.5);
   }
-
-  .topbar a:hover { transform: scale(1.15); }
+  .topbar a:hover { transform: scale(1.1); }
 
   .topbar-btn {
     position: absolute; right: 14px; top: 50%;
     transform: translateY(-50%);
     display: flex; align-items: center; gap: 6px;
-    padding: 5px 14px;
-    font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
-    font-size: 13px; letter-spacing: 0.12em; color: #dbeafe;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 20px; cursor: pointer; outline: none;
-    backdrop-filter: blur(4px); transition: all 0.2s ease;
-    user-select: none;
+    padding: 5px 14px; font-family: "ZCOOL KuaiLe", cursive;
+    font-size: 13px; color: #dbeafe;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 20px; cursor: pointer;
+    transition: all 0.2s; user-select: none;
   }
-  .topbar-btn svg { width: 13px; height: 13px; display: block; }
-  .topbar-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
-    border-color: rgba(191, 219, 254, 0.75);
-    color: #ffffff; box-shadow: 0 0 14px rgba(147, 197, 253, 0.55);
-    transform: translateY(-50%) scale(1.06);
-  }
-  .topbar-btn:active {
-    transform: translateY(-50%) scale(0.94);
-    background: rgba(147, 197, 253, 0.35);
-  }
+  .topbar-btn:hover { background: rgba(255,255,255,0.25); color: #fff; }
+  .topbar-btn svg { width: 13px; height: 13px; }
 
   .workspace {
-    display: flex; width: 100%; height: 100%;
+    display: flex; width: 100%;
+    height: calc(100vh - 42px);
     padding-top: 42px;
   }
-
   .input-panel {
-    flex: 1.1; display: flex; flex-direction: column;
-    padding: 25px 30px;
-    border-right: 1px solid rgba(255, 220, 150, 0.1);
+    flex: 1.1; min-width: 0; min-height: 0;
+    display: flex; flex-direction: column;
+    padding: 20px 26px;
+    border-right: 1px solid rgba(255,220,150,0.1);
   }
-
   .panel-title {
-    font-family: "ZCOOL KuaiLe", "站酷快乐体", cursive;
-    color: #cdbf9e; font-size: 26px;
-    margin-bottom: 12px; letter-spacing: 0.05em;
+    font-family: "ZCOOL KuaiLe", cursive;
+    color: #cdbf9e; font-size: 24px; margin-bottom: 10px;
   }
-
   .display-screen {
-    width: 100%; height: 60px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 220, 150, 0.2);
+    width: 100%; height: 56px; flex: none;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,220,150,0.2);
     border-radius: 10px; padding: 0 15px;
     display: flex; align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     box-shadow: inset 0 4px 15px rgba(0,0,0,0.5);
   }
-
   #equation-input {
     width: 100%; background: transparent; border: none; outline: none;
-    color: #f2ead8; font-family: "Fira Code", "Songti SC", "SimSun", serif;
-    font-size: 28px; text-align: right;
+    color: #f2ead8; font-family: "Fira Code", monospace;
+    font-size: 26px; text-align: right;
   }
-  #equation-input::placeholder { color: rgba(205, 191, 158, 0.3); font-size: 24px; }
+  #equation-input::placeholder { color: rgba(205,191,158,0.3); font-size: 22px; }
 
+  /* 关键修复：固定行高区间，不再被 flex 拉成巨型方块 */
   .keyboard {
-    display: grid; grid-template-columns: repeat(8, 1fr);
-    gap: 10px 8px; flex-grow: 1; max-height: 520px;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: minmax(42px, 56px);
+    gap: 8px;
+    align-content: start;
+    overflow-y: auto;
   }
-
   .key-btn {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
     border-radius: 8px; color: #f2ead8;
-    font-family: "Fira Code", monospace;
-    font-size: 18px; cursor: pointer;
-    transition: all 0.1s ease;
+    font-family: "Fira Code", monospace; font-size: 17px;
+    cursor: pointer; transition: all 0.1s;
     display: flex; align-items: center; justify-content: center;
-    user-select: none;
+    user-select: none; min-width: 0;
   }
-
-  .key-btn.math { font-family: "Songti SC", "SimSun", serif; font-style: italic; font-weight: 500; }
-  .key-btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 220, 150, 0.3); }
-  .key-btn:active { transform: scale(0.95); background: rgba(255, 220, 150, 0.15); }
-
+  .key-btn.math { font-family: "Songti SC", serif; font-style: italic; }
+  .key-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,220,150,0.3); }
+  .key-btn:active { transform: scale(0.95); background: rgba(255,220,150,0.15); }
   .key-operator { color: #60a5fa; }
   .key-action { color: #ef4444; }
-  .key-equals { color: #93c5fd; font-size: 22px; font-weight: bold; }
-
+  .key-equals { color: #93c5fd; font-weight: bold; }
   .key-submit {
-    grid-column: span 8;
-    background: rgba(37, 99, 235, 0.2);
-    border-color: rgba(37, 99, 235, 0.5);
-    color: #93c5fd; font-size: 18px; letter-spacing: 0.2em;
-    margin-top: 5px; font-family: "ZCOOL KuaiLe", cursive;
+    grid-column: span 8; height: 48px;
+    background: rgba(37,99,235,0.2);
+    border-color: rgba(37,99,235,0.5);
+    color: #93c5fd; letter-spacing: 0.2em;
+    font-family: "ZCOOL KuaiLe", cursive;
   }
-  .key-submit:hover { background: rgba(37, 99, 235, 0.4); color: #fff; }
+  .key-submit:hover { background: rgba(37,99,235,0.4); color: #fff; }
 
   .terminal-panel {
-    flex: 1; background: rgba(0, 0, 0, 0.2);
-    padding: 25px 30px; display: flex; flex-direction: column;
+    flex: 1; min-width: 0; min-height: 0;
+    background: rgba(0,0,0,0.2);
+    padding: 20px 26px;
+    display: flex; flex-direction: column;
   }
-
-  .terminal-header { display: flex; gap: 8px; margin-bottom: 20px; }
+  .terminal-header { display: flex; gap: 8px; margin-bottom: 16px; flex: none; }
   .dot { width: 12px; height: 12px; border-radius: 50%; }
   .dot.red { background: #ff5f56; }
   .dot.yellow { background: #ffbd2e; }
   .dot.green { background: #27c93f; }
 
   #terminal-output {
-    flex-grow: 1; overflow-y: auto;
-    color: #cdbf9e; font-family: "Fira Code", "Consolas", monospace;
+    flex: 1; min-height: 0; overflow-y: auto;
+    color: #cdbf9e; font-family: "Fira Code", monospace;
     font-size: 15px; line-height: 1.8; white-space: pre-wrap;
   }
   #terminal-output::-webkit-scrollbar { width: 6px; }
-  #terminal-output::-webkit-scrollbar-thumb { background: rgba(255, 220, 150, 0.2); border-radius: 4px; }
-
+  #terminal-output::-webkit-scrollbar-thumb { background: rgba(255,220,150,0.2); border-radius: 4px; }
   .term-line { margin-bottom: 6px; animation: fadeIn 0.2s ease; }
-
   .term-answer {
     color: #60a5fa; font-weight: bold; font-size: 17px;
-    margin-top: 12px; margin-bottom: 12px;
-    text-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
-    line-height: 2.2; display: flex; align-items: center; flex-wrap: wrap;
+    margin: 10px 0; line-height: 2;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
   }
-
   .term-error { color: #ef4444; }
+  .katex { color: #60a5fa; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-  .term-cursor {
-    display: inline-block; width: 8px; height: 15px; background: #cdbf9e;
-    vertical-align: middle; margin-left: 5px; animation: blink 1s step-end infinite;
-  }
-
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-  .katex { color: #60a5fa; text-shadow: 0 0 10px rgba(96, 165, 250, 0.3); }
-  .katex .mord.text { font-family: "Songti SC", serif; }
-
-  @media (max-width: 900px) {
-    .workspace { flex-direction: column; overflow-y: auto; }
-    .input-panel, .terminal-panel { flex: none; min-height: 50vh; border-right: none; padding: 20px; }
-    .terminal-panel { height: 50vh; min-height: 230px; }
-    .keyboard { grid-template-columns: repeat(4, 1fr); max-height: none; }
+  @media (max-width: 760px) {
+    html, body { overflow: auto; }
+    .workspace { flex-direction: column; height: auto; min-height: calc(100vh - 42px); }
+    .input-panel, .terminal-panel { flex: none; padding: 16px; border-right: none; }
+    .terminal-panel { height: 45vh; min-height: 220px; }
+    .keyboard { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 44px; }
     .key-submit { grid-column: span 4; }
-    .topbar-btn { right: 8px; padding: 4px 10px; font-size: 12px; gap: 4px; }
-    .topbar-btn .btn-calc-text { display: none; }
   }
 </style>
 </head>
@@ -199,14 +160,14 @@
   <div class="topbar">
     <a href="index.html">← 返回首页</a>
     <button class="topbar-btn" id="btn-calc">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
         <line x1="8" y1="6.5" x2="16" y2="6.5"></line>
         <circle cx="8.5" cy="11.5" r="0.9"></circle><circle cx="12" cy="11.5" r="0.9"></circle><circle cx="15.5" cy="11.5" r="0.9"></circle>
         <circle cx="8.5" cy="15.5" r="0.9"></circle><circle cx="12" cy="15.5" r="0.9"></circle><circle cx="15.5" cy="15.5" r="0.9"></circle>
         <circle cx="8.5" cy="19" r="0.9"></circle><circle cx="12" cy="19" r="0.9"></circle><circle cx="15.5" cy="19" r="0.9"></circle>
       </svg>
-      <span class="btn-calc-text">计算器</span>
+      <span>计算器</span>
     </button>
   </div>
 
@@ -214,9 +175,8 @@
     <div class="input-panel">
       <div class="panel-title">输入方程</div>
       <div class="display-screen">
-        <input type="text" id="equation-input" placeholder="例如: x³ - 8 = 0" autocomplete="off" spellcheck="false">
+        <input type="text" id="equation-input" placeholder="例如: x² - 2 = 0 或 x³ - 8 = 0" autocomplete="off" spellcheck="false">
       </div>
-
       <div class="keyboard">
         <div class="key-btn math" data-val="x">x</div>
         <div class="key-btn math" data-val="y">y</div>
@@ -229,16 +189,608 @@
 
         <div class="key-btn math" data-val="(">(</div>
         <div class="key-btn math" data-val=")">)</div>
-        <div class="key-btn math" data-val="<">&lt;</div>
-        <div class="key-btn math" data-val=">">&gt;</div>
+        <div class="key-btn math" data-val="-">-</div>
+        <div class="key-btn math" data-val="+">+</div>
         <div class="key-btn" data-val="4">4</div>
         <div class="key-btn" data-val="5">5</div>
         <div class="key-btn" data-val="6">6</div>
         <div class="key-btn key-operator" data-val="*">×</div>
 
-        <div class="key-btn math" data-val="abs(">|a|</div>
-        <div class="key-btn math" data-val=",">,</div>
-        <div class="key-btn math" data-val="<=">≤</div>
-        <div class="key-btn math" data-val=">=">≥</div>
+        <div class="key-btn math" data-val="sqrt(">√</div>
+        <div class="key-btn math" data-val="pi">π</div>
+        <div class="key-btn key-action" id="btn-clear">C</div>
+        <div class="key-btn key-action" id="btn-backspace">⌫</div>
         <div class="key-btn" data-val="1">1</div>
-        <div class="key-btn" data-val="2
+        <div class="key-btn" data-val="2">2</div>
+        <div class="key-btn" data-val="3">3</div>
+        <div class="key-btn key-operator" data-val="=">=</div>
+
+        <div class="key-btn" data-val="0">0</div>
+        <div class="key-btn" data-val=".">.</div>
+        <div class="key-btn key-submit" id="btn-submit" style="grid-column: span 6;">开 始 求 解</div>
+      </div>
+    </div>
+
+    <div class="terminal-panel">
+      <div class="terminal-header">
+        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+      </div>
+      <div id="terminal-output">
+        <div class="term-line">系统就绪，等待输入方程...</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const inputField = document.getElementById('equation-input');
+const terminal = document.getElementById('terminal-output');
+
+/* ================= 1. 上标转换 ================= */
+const supMap = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺','n':'ⁿ'};
+const invSup = Object.fromEntries(Object.entries(supMap).map(([k,v]) => [v,k]));
+
+inputField.addEventListener('input', () => {
+  const val = inputField.value;
+  const next = val.replace(/\^([0-9n+-]+)/g, (_, p1) =>
+    [...p1].map(c => supMap[c] || c).join('')
+  );
+  if (next !== val) {
+    const pos = inputField.selectionStart + (next.length - val.length);
+    inputField.value = next;
+    inputField.setSelectionRange(pos, pos);
+  }
+});
+
+document.querySelectorAll('.key-btn[data-val]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.dataset.val;
+    const s = inputField.selectionStart, e = inputField.selectionEnd;
+    inputField.value = inputField.value.slice(0, s) + v + inputField.value.slice(e);
+    inputField.selectionStart = inputField.selectionEnd = s + v.length;
+    inputField.focus();
+    inputField.dispatchEvent(new Event('input'));
+  });
+});
+document.getElementById('btn-clear').onclick = () => { inputField.value = ''; inputField.focus(); };
+document.getElementById('btn-backspace').onclick = () => {
+  const s = inputField.selectionStart, e = inputField.selectionEnd;
+  if (s === e && s > 0) {
+    inputField.value = inputField.value.slice(0, s - 1) + inputField.value.slice(s);
+    inputField.setSelectionRange(s - 1, s - 1);
+  } else {
+    inputField.value = inputField.value.slice(0, s) + inputField.value.slice(e);
+    inputField.setSelectionRange(s, s);
+  }
+  inputField.focus();
+};
+document.getElementById('btn-submit').onclick = solveEquation;
+inputField.addEventListener('keydown', e => { if (e.key === 'Enter') solveEquation(); });
+
+/* ================= 2. 精确有理数 BigInt 工具 ================= */
+const abs = x => x < 0n ? -x : x;
+function gcd(a, b) { a = abs(a); b = abs(b); while (b) [a, b] = [b, a % b]; return a || 1n; }
+function lcm(a, b) { return abs(a / gcd(a, b) * b); }
+function isqrt(n) {
+  if (n < 0n) return -1n;
+  if (n < 2n) return n;
+  let x = 1n << BigInt((n.toString(2).length + 1) >> 1);
+  while (true) {
+    const y = (x + n / x) >> 1n;
+    if (y >= x) return x;
+    x = y;
+  }
+}
+function rat(n, d = 1n) {
+  if (d === 0n) throw new Error('分母不能为 0');
+  if (d < 0n) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+}
+const rAdd = (a,b) => rat(a.n*b.d + b.n*a.d, a.d*b.d);
+const rSub = (a,b) => rat(a.n*b.d - b.n*a.d, a.d*b.d);
+const rMul = (a,b) => rat(a.n*b.n, a.d*b.d);
+const rDiv = (a,b) => rat(a.n*b.d, a.d*b.n);
+const rNeg = a => ({ n: -a.n, d: a.d });
+const rZero = a => a.n === 0n;
+
+function strToRat(s) {
+  s = s.trim();
+  if (!/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)) return null;
+  let [mant, expStr] = s.toLowerCase().split('e');
+  let exp = expStr ? parseInt(expStr, 10) : 0;
+  let neg = mant.startsWith('-');
+  if (neg || mant.startsWith('+')) mant = mant.slice(1);
+  let [ip, fp = ''] = mant.split('.');
+  let digits = BigInt(ip + fp);
+  let scale = fp.length - exp;
+  if (neg) digits = -digits;
+  return scale >= 0 ? rat(digits, 10n ** BigInt(scale)) : rat(digits * 10n ** BigInt(-scale));
+}
+
+function evalRat(node) {
+  if (!node) return null;
+  if (node.isParenthesisNode) return evalRat(node.content);
+  if (node.isConstantNode) return strToRat(String(node.value));
+  if (node.isOperatorNode) {
+    if (node.args.length === 1) {
+      const a = evalRat(node.args[0]); if (!a) return null;
+      return node.fn === 'unaryMinus' ? rNeg(a) : a;
+    }
+    if (node.args.length === 2) {
+      const a = evalRat(node.args[0]), b = evalRat(node.args[1]);
+      if (!a || !b) return null;
+      if (node.op === '+') return rAdd(a, b);
+      if (node.op === '-') return rSub(a, b);
+      if (node.op === '*') return rMul(a, b);
+      if (node.op === '/') return rZero(b) ? null : rDiv(a, b);
+      if (node.op === '^') {
+        if (b.d !== 1n) return null;
+        const e = b.n;
+        if (e === 0n) return rat(1n);
+        if (abs(e) > 1000n) return null;
+        if (e < 0n) { if (rZero(a)) return null; a = rat(a.d, a.n); return rat(a.n ** -e, a.d ** -e); }
+        return rat(a.n ** e, a.d ** e);
+      }
+    }
+  }
+  if (node.isFunctionNode && node.fn.name === 'sqrt' && node.args.length === 1) {
+    const a = evalRat(node.args[0]);
+    if (!a || a.n < 0n) return null;
+    const sn = isqrt(a.n), sd = isqrt(a.d);
+    if (sn * sn === a.n && sd * sd === a.d) return rat(sn, sd);
+  }
+  return null;
+}
+
+/* ================= 3. 多项式展开 ================= */
+function expandRat(node) {
+  if (node.isParenthesisNode) return expandRat(node.content);
+  if (node.isSymbolNode && node.name === 'x') return [rat(0n), rat(1n)];
+  const hasX = node.filter(n => n.isSymbolNode && n.name === 'x').length > 0;
+  if (!hasX) { const v = evalRat(node); return v ? [v] : null; }
+  if (!node.isOperatorNode) return null;
+
+  const L = expandRat(node.args[0]); if (!L) return null;
+  if (node.fn === 'unaryMinus') return L.map(rNeg);
+  if (node.fn === 'unaryPlus') return L;
+  if (node.args.length !== 2) return null;
+  const R = expandRat(node.args[1]); if (!R) return null;
+
+  const zero = rat(0n);
+  const trim = arr => { while (arr.length > 1 && rZero(arr[arr.length - 1])) arr.pop(); return arr; };
+  const add = (a, b) => { const s = rAdd(a, b); return rZero(s) ? zero : s; };
+
+  if (node.op === '+' || node.op === '-') {
+    const len = Math.max(L.length, R.length);
+    return trim(Array.from({ length: len }, (_, i) => {
+      const a = L[i] || zero, b = R[i] || zero;
+      return add(a, node.op === '+' ? b : rNeg(b));
+    }));
+  }
+  if (node.op === '*') {
+    if (L.length + R.length - 1 > 5) return null;
+    const res = Array(L.length + R.length - 1).fill(zero);
+    L.forEach((a, i) => R.forEach((b, j) => { res[i + j] = add(res[i + j], rMul(a, b)); }));
+    return trim(res);
+  }
+  if (node.op === '/') {
+    if (R.length !== 1 || rZero(R[0])) return null;
+    return L.map(c => rDiv(c, R[0]));
+  }
+  if (node.op === '^') {
+    if (R.length !== 1 || R[0].d !== 1n) return null;
+    const e = R[0].n;
+    if (e < 0n || e > 4n || BigInt(L.length - 1) * e > 4n) return null;
+    let res = [rat(1n)];
+    for (let i = 0n; i < e; i++) {
+      const next = Array(res.length + L.length - 1).fill(zero);
+      res.forEach((a, ii) => L.forEach((b, jj) => { next[ii + jj] = add(next[ii + jj], rMul(a, b)); }));
+      res = trim(next);
+    }
+    return res;
+  }
+  return null;
+}
+
+// 含无理数系数时的 BigNumber 回退
+let bigMath;
+function expandBig(node) {
+  if (!bigMath) bigMath = math.create({ number: 'BigNumber', precision: 64 });
+  const zero = bigMath.bignumber(0), one = bigMath.bignumber(1);
+  const add = (a,b) => { const s = a.plus(b); return s.abs().lte(a.abs().plus(b.abs()).times('1e-58')) ? zero : s; };
+  const trim = arr => { while (arr.length > 1 && arr[arr.length - 1].isZero()) arr.pop(); return arr; };
+  function mul(A, B) {
+    const res = Array(A.length + B.length - 1).fill(zero);
+    A.forEach((a, i) => B.forEach((b, j) => { res[i + j] = add(res[i + j], a.times(b)); }));
+    return trim(res);
+  }
+  function ex(n) {
+    if (n.isParenthesisNode) return ex(n.content);
+    if (n.isSymbolNode && n.name === 'x') return [zero, one];
+    if (!n.filter(t => t.isSymbolNode && t.name === 'x').length) {
+      const v = n.evaluate();
+      return [bigMath.isBigNumber(v) ? v : bigMath.bignumber(v)];
+    }
+    if (!n.isOperatorNode) return null;
+    const L = ex(n.args[0]); if (!L) return null;
+    if (n.fn === 'unaryMinus') return L.map(c => c.neg());
+    if (n.args.length !== 2) return null;
+    const R = ex(n.args[1]); if (!R) return null;
+    if (n.op === '+' || n.op === '-') {
+      return trim(Array.from({ length: Math.max(L.length, R.length) }, (_, i) => {
+        const b = R[i] || zero;
+        return add(L[i] || zero, n.op === '+' ? b : b.neg());
+      }));
+    }
+    if (n.op === '*') return L.length + R.length <= 6 ? mul(L, R) : null;
+    if (n.op === '/') return R.length === 1 && !R[0].isZero() ? L.map(c => c.div(R[0])) : null;
+    if (n.op === '^') {
+      if (R.length !== 1 || !R[0].eq(R[0].floor()) || R[0].lt(0) || R[0].gt(4)) return null;
+      let res = [one], times = R[0].toNumber();
+      for (let i = 0; i < times; i++) res = mul(res, L);
+      return res;
+    }
+    return null;
+  }
+  return ex(node);
+}
+
+/* ================= 4. 格式化分数与根式 ================= */
+function fmtRat(r) {
+  return r.d === 1n
+    ? { text: `${r.n}`, tex: `${r.n}` }
+    : { text: `${r.n}/${r.d}`, tex: `\\frac{${r.n}}{${r.d}}` };
+}
+
+function fmtRadical(ratPart, radCoef, rad, den) {
+  // 表达式: (ratPart + radCoef * sqrt(rad)) / den
+  if (den < 0n) { ratPart = -ratPart; radCoef = -radCoef; den = -den; }
+  const g = gcd(gcd(abs(ratPart), abs(radCoef)), den);
+  if (g > 1n) { ratPart /= g; radCoef /= g; den /= g; }
+
+  const radAbs = abs(radCoef);
+  const radStr = (radAbs === 1n ? '' : `${radAbs}`) + `√${rad}`;
+  const radTex = (radAbs === 1n ? '' : `${radAbs}`) + `\\sqrt{${rad}}`;
+  const radSign = radCoef < 0n ? '-' : '+';
+
+  let numText, numTex;
+  if (ratPart !== 0n) {
+    numText = `${ratPart}${radSign}${radStr}`;
+    numTex = `${ratPart}${radSign === '-' ? '-' : '+'}${radTex}`;
+    if (den === 1n) return { text: numText, tex: numTex };
+    return {
+      text: `(${numText})/${den}`,
+      tex: `\\frac{${numTex}}{${den}}`
+    };
+  } else {
+    numText = `${radCoef < 0n ? '-' : ''}${radStr}`;
+    numTex = `${radCoef < 0n ? '-' : ''}${radTex}`;
+    if (den === 1n) return { text: numText, tex: numTex };
+    return { text: `${numText}/${den}`, tex: `\\frac{${numTex}}{${den}}` };
+  }
+}
+
+/* ================= 5. 方程求解 ================= */
+function solveLinearInt(B, C) {
+  const r = rat(-C, B);
+  return [{ type: 'rat', val: r }];
+}
+
+function solveQuadInt(A, B, C) {
+  if (A === 0n) return solveLinearInt(B, C);
+  const D = B * B - 4n * A * C;
+  if (D < 0n) return [];
+  if (D === 0n) {
+    const r = rat(-B, 2n * A);
+    return [{ type: 'rat', val: r }, { type: 'rat', val: r }];
+  }
+  const s = isqrt(D);
+  if (s * s === D) {
+    return [
+      { type: 'rat', val: rat(-B - s, 2n * A) },
+      { type: 'rat', val: rat(-B + s, 2n * A) }
+    ];
+  }
+  // D = k^2 * r
+  let temp = D, k = 1n;
+  for (let p = 2n; p * p <= temp && p <= 100000n; p++) {
+    while (temp % (p * p) === 0n) { temp /= p * p; k *= p; }
+  }
+  return [
+    { type: 'rad', val: { ratPart: -B, radCoef: -k, rad: temp, den: 2n * A } },
+    { type: 'rad', val: { ratPart: -B, radCoef: k, rad: temp, den: 2n * A } }
+  ];
+}
+
+function divisors(n) {
+  n = abs(n);
+  if (n === 0n) return [];
+  const res = [];
+  for (let i = 1n; i * i <= n && i <= 5000n; i++) {
+    if (n % i === 0n) {
+      res.push(i);
+      if (i * i !== n) res.push(n / i);
+    }
+  }
+  return res;
+}
+
+// 提取有理根，返回根列表和剩余多项式（整数系数从低到高）
+function extractRationalRoots(intCoeffs) {
+  let coeffs = intCoeffs.slice();
+  const roots = [];
+  const trim = () => { while (coeffs.length > 1 && coeffs[coeffs.length - 1] === 0n) coeffs.pop(); };
+  trim();
+
+  // 零根
+  while (coeffs.length > 1 && coeffs[0] === 0n) {
+    roots.push({ type: 'rat', val: rat(0n) });
+    coeffs.shift();
+  }
+
+  while (coeffs.length - 1 > 2) {
+    const C = coeffs[0], A = coeffs[coeffs.length - 1];
+    if (C === 0n) break;
+    const ps = divisors(C), qs = divisors(A);
+    let found = null;
+
+    outer:
+    for (const p of ps) {
+      for (const q of qs) {
+        for (const sgn of [1n, -1n]) {
+          const cand = rat(sgn * p, q);
+          let val = rat(0n);
+          for (let i = coeffs.length - 1; i >= 0; i--) {
+            val = rAdd(rMul(val, cand), rat(coeffs[i]));
+          }
+          if (rZero(val)) { found = cand; break outer; }
+        }
+      }
+    }
+    if (!found) break;
+
+    roots.push({ type: 'rat', val: found });
+
+    // 综合除法除以 (x - found)
+    const ratCoeffs = coeffs.map(c => rat(c));
+    const quotient = [];
+    let carry = rat(0n);
+    for (let i = ratCoeffs.length - 1; i >= 1; i--) {
+      carry = rAdd(rMul(carry, found), ratCoeffs[i]);
+      quotient.unshift(carry);
+    }
+    let L = 1n;
+    quotient.forEach(q => { L = lcm(L, q.d); });
+    coeffs = quotient.map(q => q.n * (L / q.d));
+    trim();
+  }
+  return { roots, remainder: coeffs };
+}
+
+// 高次不可约时的数值求根（BigNumber）
+function realRootsNumerical(bigCoeffs) {
+  const deg = bigCoeffs.length - 1;
+  if (deg === 1) return [bigCoeffs[0].neg().div(bigCoeffs[1])];
+  if (bigCoeffs[0].isZero()) {
+    const rest = realRootsNumerical(bigCoeffs.slice(1));
+    return [bigMath.bignumber(0), ...rest].sort((a,b) => a.cmp(b));
+  }
+  const lead = bigCoeffs[deg];
+  const ratios = bigCoeffs.slice(0, deg).map((c, i) => {
+    const r = c.div(lead).abs();
+    const p = deg - i;
+    if (p === 4) return r.sqrt().sqrt();
+    if (p === 3) return r.cbrt();
+    if (p === 2) return r.sqrt();
+    return r;
+  });
+  const bound = ratios.reduce((a,b) => a.gt(b) ? a : b).times(2);
+  const deriv = bigCoeffs.slice(1).map((c, i) => c.times(i + 1));
+  const crit = realRootsNumerical(deriv);
+  const pts = [bound.neg(), ...crit.filter(x => x.abs().lt(bound)), bound];
+
+  function sign(x) {
+    let v = lead, scale = lead.abs();
+    for (let i = deg - 1; i >= 0; i--) {
+      v = v.times(x).plus(bigCoeffs[i]);
+      scale = scale.times(x.abs()).plus(bigCoeffs[i].abs());
+    }
+    return v.abs().lte(scale.times('1e-36')) ? 0 : v.cmp(0);
+  }
+
+  const roots = [];
+  const signs = pts.map(sign);
+  for (let i = 0; i < pts.length; i++) {
+    if (signs[i] === 0) roots.push(pts[i]);
+    if (i === 0 || signs[i - 1] * signs[i] !== -1) continue;
+    let lo = pts[i - 1], hi = pts[i];
+    for (let step = 0; step < 200; step++) {
+      const mid = lo.plus(hi).div(2);
+      if (mid.eq(lo) || mid.eq(hi)) break;
+      const s = sign(mid);
+      if (s === 0) { lo = hi = mid; break; }
+      if (s === signs[i - 1]) lo = mid; else hi = mid;
+    }
+    roots.push(lo.plus(hi).div(2));
+  }
+  return roots;
+}
+
+function fmtApproxRoot(bn) {
+  const v = bn.toNumber();
+  // 尝试识别简单分数
+  let h1 = 1n, h2 = 0n, k1 = 0n, k2 = 1n, b = v;
+  for (let i = 0; i < 12; i++) {
+    const a = Math.floor(b);
+    const h = BigInt(a) * h1 + h2;
+    const k = BigInt(a) * k1 + k2;
+    if (k > 10000n) break;
+    h2 = h1; h1 = h; k2 = k1; k1 = k;
+    if (Math.abs(Number(h) / Number(k) - v) < 1e-10) {
+      const r = rat(h1, k1);
+      return fmtRat(r);
+    }
+    const frac = b - a;
+    if (frac < 1e-12) break;
+    b = 1 / frac;
+  }
+  const s = bn.toSignificantDigits(12).toString();
+  const tex = s.replace(/e\+?(-?\d+)$/, '\\times 10^{$1}');
+  return { text: s, tex };
+}
+
+function ratsToInts(coeffs) {
+  let L = 1n;
+  coeffs.forEach(r => { L = lcm(L, r.d); });
+  return coeffs.map(r => r.n * (L / r.d));
+}
+
+/* ================= 6. 终端输出 ================= */
+function addLine(container, text, cls = '') {
+  const div = document.createElement('div');
+  div.className = 'term-line ' + cls;
+  div.textContent = text;
+  container.appendChild(div);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function addAnswer(container, prefix, item) {
+  const line = document.createElement('div');
+  line.className = 'term-line term-answer';
+  const label = document.createElement('span');
+  label.textContent = '[答案] ' + prefix;
+  const math = document.createElement('span');
+  if (window.katex && item.tex) {
+    katex.render(item.tex, math, { throwOnError: false });
+  } else {
+    math.textContent = item.text;
+  }
+  line.append(label, math);
+  container.appendChild(line);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+/* ================= 7. 主求解流程 ================= */
+async function solveEquation() {
+  const raw = inputField.value.trim();
+  if (!raw) return;
+
+  const output = document.createElement('div');
+  terminal.replaceChildren(output);
+
+  let eq = raw
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁻⁺]+/g, m => '^' + [...m].map(c => invSup[c] || c).join(''))
+    .replace(/\s+/g, '')
+    .replace(/X/g, 'x')
+    .replace(/√/g, 'sqrt')
+    .replace(/π/g, 'pi')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/');
+
+  addLine(output, `> 解析表达式: ${eq}`);
+
+  if (/[<>≤≥]/.test(eq)) {
+    addLine(output, '[提示] 当前仅支持等式求解，不支持不等式。', 'term-error');
+    return;
+  }
+  if (!eq.includes('=') || eq.split('=').length !== 2) {
+    addLine(output, "[错误] 方程必须且只能包含一个等号 '='", 'term-error');
+    return;
+  }
+  if (!window.math) {
+    addLine(output, '[错误] math.js 加载失败，请检查网络。', 'term-error');
+    return;
+  }
+
+  try {
+    const [lhs, rhs] = eq.split('=');
+    const fExpr = `(${lhs})-(${rhs})`;
+    addLine(output, `> 移项整理得: ${fExpr} = 0`);
+
+    const node = math.parse(fExpr);
+    const ratCoeffs = expandRat(node);
+    let roots = [];
+
+    if (ratCoeffs) {
+      // 精确有理系数路径
+      const degree = ratCoeffs.length - 1;
+      if (degree <= 0) {
+        addLine(output, '[提示] 这不是一个含有未知数 x 的有效方程。', 'term-error');
+        return;
+      }
+      addLine(output, `> 识别为 [一元 ${degree} 次方程]`);
+
+      if (degree === 1) {
+        const [C, B] = ratCoeffs;
+        addLine(output, `> 移项得: ${fmtRat(B).text} x = ${fmtRat(rNeg(C)).text}`);
+        roots = [{ type: 'rat', val: rat(-C.n * B.d, C.d * B.n) }];
+      } else if (degree === 2) {
+        const [c, b, a] = ratsToInts(ratCoeffs);
+        addLine(output, `> 系数(整数化): a=${a}, b=${b}, c=${c}`);
+        roots = solveQuadInt(a, b, c);
+        if (!roots.length) {
+          addLine(output, '[答案] 无实数解', 'term-answer');
+          return;
+        }
+      } else {
+        // 3~4 次：先提取有理根
+        const ints = ratsToInts(ratCoeffs);
+        const { roots: ratRoots, remainder } = extractRationalRoots(ints);
+        roots.push(...ratRoots);
+
+        const remDeg = remainder.length - 1;
+        if (remDeg === 1) {
+          roots.push(...solveLinearInt(remainder[1], remainder[0]));
+        } else if (remDeg === 2) {
+          roots.push(...solveQuadInt(remainder[2], remainder[1], remainder[0]));
+        } else if (remDeg > 2) {
+          // 不可约高次，数值回退
+          const bigCoeffs = remainder.map(x => bigMath.bignumber(x.toString()));
+          if (!bigMath) bigMath = math.create({ number: 'BigNumber', precision: 64 });
+          const numRoots = realRootsNumerical(remainder.map(x => bigMath.bignumber(x.toString())));
+          numRoots.forEach(r => roots.push({ type: 'approx', val: r }));
+        }
+        if (!roots.length) {
+          addLine(output, '[答案] 无实数解', 'term-answer');
+          return;
+        }
+      }
+    } else {
+      // BigNumber 回退路径（含无理数系数）
+      const bigCoeffs = expandBig(node);
+      if (!bigCoeffs || bigCoeffs.length <= 1) {
+        addLine(output, '[提示] 仅支持 1~4 次多项式方程。', 'term-error');
+        return;
+      }
+      const degree = bigCoeffs.length - 1;
+      addLine(output, `> 识别为 [一元 ${degree} 次方程]（含无理数系数，数值求解）`);
+      const numRoots = realRootsNumerical(bigCoeffs);
+      if (!numRoots.length) {
+        addLine(output, '[答案] 无实数解', 'term-answer');
+        return;
+      }
+      roots = numRoots.map(r => ({ type: 'approx', val: r }));
+    }
+
+    // 去重并按大小排序
+    const formatted = roots.map(item => {
+      if (item.type === 'rat') return fmtRat(item.val);
+      if (item.type === 'rad') {
+        const { ratPart, radCoef, rad, den } = item.val;
+        return fmtRadical(ratPart, radCoef, rad, den);
+      }
+      return fmtApproxRoot(item.val);
+    });
+
+    const sub = '₀₁₂₃₄₅₆₇₈₉';
+    formatted.forEach((res, i) => {
+      const suffix = formatted.length > 1 ? sub[i + 1] : '';
+      addAnswer(output, `x${suffix} = `, res);
+    });
+  } catch (err) {
+    addLine(output, `[错误] 解析失败: ${err.message}`, 'term-error');
+  }
+}
+</script>
+</body>
+</html>

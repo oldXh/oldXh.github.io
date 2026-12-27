@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
-<!-- 引入 KaTeX 引擎以渲染水平分数线和根号 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
 
@@ -31,7 +30,6 @@
     z-index: -1; pointer-events: none;
   }
 
-  /* --- 统一顶部导航栏 --- */
   .topbar {
     position: fixed;
     left: 0; top: 0; width: 100%; height: 42px;
@@ -112,7 +110,7 @@
   #equation-input::placeholder { color: rgba(205, 191, 158, 0.3); font-size: 24px; }
 
   .keyboard {
-    display: grid; grid-template-columns: repeat(8, 1fr); 
+    display: grid; grid-template-columns: repeat(8, 1fr);
     gap: 10px 8px; flex-grow: 1; max-height: 520px;
   }
 
@@ -126,11 +124,11 @@
     display: flex; align-items: center; justify-content: center;
     user-select: none;
   }
-  
+
   .key-btn.math { font-family: "Songti SC", "SimSun", serif; font-style: italic; font-weight: 500; }
   .key-btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 220, 150, 0.3); }
   .key-btn:active { transform: scale(0.95); background: rgba(255, 220, 150, 0.15); }
-  
+
   .key-operator { color: #60a5fa; }
   .key-action { color: #ef4444; }
   .key-equals { color: #93c5fd; font-size: 22px; font-weight: bold; }
@@ -164,16 +162,16 @@
   #terminal-output::-webkit-scrollbar-thumb { background: rgba(255, 220, 150, 0.2); border-radius: 4px; }
 
   .term-line { margin-bottom: 6px; animation: fadeIn 0.2s ease; }
-  
-  .term-answer { 
-    color: #60a5fa; font-weight: bold; font-size: 17px; 
+
+  .term-answer {
+    color: #60a5fa; font-weight: bold; font-size: 17px;
     margin-top: 12px; margin-bottom: 12px;
     text-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
     line-height: 2.2; display: flex; align-items: center; flex-wrap: wrap;
   }
-  
+
   .term-error { color: #ef4444; }
-  
+
   .term-cursor {
     display: inline-block; width: 8px; height: 15px; background: #cdbf9e;
     vertical-align: middle; margin-left: 5px; animation: blink 1s step-end infinite;
@@ -243,390 +241,4 @@
         <div class="key-btn math" data-val="<=">≤</div>
         <div class="key-btn math" data-val=">=">≥</div>
         <div class="key-btn" data-val="1">1</div>
-        <div class="key-btn" data-val="2">2</div>
-        <div class="key-btn" data-val="3">3</div>
-        <div class="key-btn key-operator" data-val="-">-</div>
-
-        <div class="key-btn math" data-val="sqrt(">√</div>
-        <div class="key-btn math" data-val="pi">π</div>
-        <div class="key-btn key-action" id="btn-clear">C</div>
-        <div class="key-btn key-action" id="btn-backspace">⌫</div>
-        <div class="key-btn" data-val="0">0</div>
-        <div class="key-btn" data-val=".">.</div>
-        <div class="key-btn key-operator key-equals" data-val="=">=</div>
-        <div class="key-btn key-operator" data-val="+">+</div>
-
-        <div class="key-btn key-submit" id="btn-submit">开 始 求 解</div>
-      </div>
-    </div>
-
-    <div class="terminal-panel">
-      <div class="terminal-header">
-        <div class="dot red"></div>
-        <div class="dot yellow"></div>
-        <div class="dot green"></div>
-      </div>
-      <div id="terminal-output">
-        <div class="term-line">系统就绪，等待输入方程...</div>
-        <div class="term-line"><span class="term-cursor"></span></div>
-      </div>
-    </div>
-  </div>
-
-<script>
-  const inputField = document.getElementById('equation-input');
-  const terminal = document.getElementById('terminal-output');
-
-  // ================= Unicode 上标映射表 =================
-  const superscriptMap = {
-    '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
-    'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ', 'e': 'ᵉ', 'f': 'ᶠ', 'g': 'ᵍ', 'h': 'ʰ', 'i': 'ⁱ', 'j': 'ʲ',
-    'k': 'ᵏ', 'l': 'ˡ', 'm': 'ᵐ', 'n': 'ⁿ', 'o': 'ᵒ', 'p': 'ᵖ', 'r': 'ʳ', 's': 'ˢ', 't': 'ᵗ', 'u': 'ᵘ',
-    'v': 'ᵛ', 'w': 'ʷ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ', '-': '⁻', '+': '⁺', '=': '⁼', '(': '⁽', ')': '⁾'
-  };
-
-  const normalMap = {};
-  for (let [key, val] of Object.entries(superscriptMap)) { normalMap[val] = key; }
-
-  // 监听输入框，实时把 ^2 这种格式转换成 ²
-  inputField.addEventListener('input', function(e) {
-    let val = this.value;
-    let newVal = val.replace(/\^([0-9n]+)/g, function(match, p1) {
-      let sup = '';
-      for (let i = 0; i < p1.length; i++) { sup += superscriptMap[p1[i]] || p1[i]; }
-      return sup;
-    });
-    if (newVal !== val) {
-      let cursorPos = this.selectionStart;
-      let diff = newVal.length - val.length;
-      this.value = newVal;
-      this.setSelectionRange(cursorPos + diff, cursorPos + diff);
-    }
-  });
-
-  // 软键盘输入
-  document.querySelectorAll('.key-btn[data-val]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const val = btn.getAttribute('data-val');
-      const start = inputField.selectionStart;
-      const end = inputField.selectionEnd;
-      const text = inputField.value;
-      inputField.value = text.substring(0, start) + val + text.substring(end);
-      inputField.selectionStart = inputField.selectionEnd = start + val.length;
-      inputField.focus();
-      inputField.dispatchEvent(new Event('input'));
-    });
-  });
-
-  document.getElementById('btn-clear').addEventListener('click', () => { inputField.value = ''; inputField.focus(); });
-  document.getElementById('btn-backspace').addEventListener('click', () => {
-    const start = inputField.selectionStart; const end = inputField.selectionEnd; const text = inputField.value;
-    if (start === end && start > 0) {
-      inputField.value = text.substring(0, start - 1) + text.substring(start);
-      inputField.selectionStart = inputField.selectionEnd = start - 1;
-    } else {
-      inputField.value = text.substring(0, start) + text.substring(end);
-      inputField.selectionStart = inputField.selectionEnd = start;
-    }
-    inputField.focus();
-    inputField.dispatchEvent(new Event('input'));
-  });
-
-  document.getElementById('btn-submit').addEventListener('click', solveEquation);
-  inputField.addEventListener('keypress', (e) => { if (e.key === 'Enter') solveEquation(); });
-
-  function printToTerminal(text, className = '', target = terminal) {
-    if (!target.isConnected) return;
-    return new Promise(resolve => {
-      const line = document.createElement('div');
-      line.className = `term-line ${className}`;
-      target.appendChild(line);
-      terminal.scrollTop = terminal.scrollHeight;
-      let i = 0;
-      function type() {
-        if (line.isConnected && i < text.length) {
-          line.textContent += text.charAt(i); i++;
-          terminal.scrollTop = terminal.scrollHeight;
-          setTimeout(type, 10);
-        } else { resolve(); }
-      }
-      type();
-    });
-  }
-
-  function printAnswer(target, prefix, number) {
-    if (!target.isConnected) return;
-    const line = document.createElement('div');
-    line.className = 'term-line term-answer';
-    const label = document.createElement('span');
-    label.textContent = '[答案] ' + prefix;
-    const mathContainer = document.createElement('span');
-    // 排版组件不可用时也能直接阅读带符号的分数。
-    mathContainer.textContent = number;
-    if (window.katex) {
-      const tex = number.replace(/^(-?)(\d+)\/(\d+)$/, '$1\\frac{$2}{$3}')
-                        .replace(/e\+?(-?\d+)$/, '\\times 10^{$1}');
-      katex.render(tex, mathContainer, { throwOnError: false });
-    }
-    line.append(label, mathContainer);
-    target.appendChild(line);
-    terminal.scrollTop = terminal.scrollHeight;
-    return new Promise(resolve => setTimeout(resolve, 200));
-  }
-
-  // 唤起系统计算器
-  const btnCalc = document.getElementById('btn-calc');
-  btnCalc.addEventListener('click', () => {
-    let triggered = false;
-    try {
-      const link = document.createElement('a'); link.href = 'calculator://'; link.style.display = 'none';
-      document.body.appendChild(link); link.click(); document.body.removeChild(link); triggered = true;
-    } catch (e) { triggered = false; }
-    printToTerminal('> 正在唤起系统计算器...');
-    setTimeout(() => {
-      if (triggered && !document.hasFocus()) printToTerminal('[成功] Windows 计算器已启动。', 'term-answer');
-      else { printToTerminal('[提示] 浏览器可能拦截了外部程序调用。', 'term-error'); printToTerminal('[提示] 请手动按 Win + R，输入 calc 后回车。', 'term-error'); }
-    }, 1200);
-  });
-
-  function formatNumber(number) {
-    if (!number.isFinite()) throw new Error('结果超出可表示范围');
-    const value = number.toNumber();
-    if (number.isInteger() || !Number.isFinite(value) || Math.abs(value) < 1e-6 || Math.abs(value) > 1e9) {
-      return number.toSignificantDigits(16).toString();
-    }
-    const { s, n, d } = math.fraction(value);
-    if (n && d <= 10000 && Math.abs(s*n/d - value) <= Math.abs(value) * 1e-13) {
-      return String(s*n) + (d === 1 ? '' : '/' + d);
-    }
-    return number.toSignificantDigits(16).toString();
-  }
-
-  // 从解析输入开始保留 64 位十进制有效数字，避免展开平移后的多项式时丢失小常数。
-  let algebra;
-  const relativeTolerance = '1e-48';
-  function polynomialCoefficients(expr) {
-    if (!algebra) algebra = math.create({number: 'BigNumber', precision: 64});
-    const zero = algebra.bignumber(0), one = algebra.bignumber(1);
-    // 只在两项相消时清除末位舍入误差，保留独立的小系数。
-    function add(a, b) {
-      const sum = a.plus(b);
-      return sum.abs().lte(a.abs().plus(b.abs()).times('1e-58')) ? zero : sum;
-    }
-    function trim(values) {
-      while (values.length > 1 && values[values.length - 1].isZero()) values.pop();
-      return values;
-    }
-    function multiply(left, right) {
-      const result = Array(left.length + right.length - 1).fill(zero);
-      left.forEach((a, i) => right.forEach((b, j) => {
-        result[i+j] = add(result[i+j], a.times(b));
-      }));
-      return trim(result);
-    }
-    // 按常数项、一次项…的顺序直接合并系数。符号求导的默认化简会把
-    // 1/3、sqrt(2) 等常量变回低精度浮点数，导致分数重根无法求解。
-    function expand(node) {
-      if (node.isParenthesisNode) return expand(node.content);
-      if (node.isSymbolNode && node.name === 'x') return [zero, one];
-      if (!node.filter(n => n.isSymbolNode && n.name === 'x').length) {
-        const value = node.evaluate();
-        if (algebra.isBigNumber(value) && value.isFinite()) return [value];
-        if (Number.isFinite(value)) return [algebra.bignumber(value)];
-        throw new Error('需要关于 x 的实系数多项式');
-      }
-      if (!node.isOperatorNode) return null;
-      const left = expand(node.args[0]);
-      if (!left) return null;
-      if (node.fn === 'unaryMinus') return left.map(c => c.neg());
-      if (node.fn === 'unaryPlus') return left;
-      if (node.args.length !== 2) return null;
-      const right = expand(node.args[1]);
-      if (!right) return null;
-      const factor = right[0];
-      switch (node.op) {
-        case '+':
-        case '-':
-          return trim(Array.from({length:Math.max(left.length, right.length)}, (_, i) => {
-            const b = right[i] || zero;
-            return add(left[i] || zero, node.op === '+' ? b : b.neg());
-          }));
-        case '*':
-          return left.length + right.length <= 6 ? multiply(left, right) : null;
-        case '/':
-          if (right.length !== 1 || factor.isZero()) return null;
-          return left.map(c => c.div(factor));
-        case '^': {
-          if (right.length !== 1 || !factor.isInteger() || factor.lt(0) ||
-              factor.gt(4) || factor.times(left.length-1).gt(4)) return null;
-          let result = [one];
-          for (let i = 0; i < factor.toNumber(); i++) result = multiply(result, left);
-          return result;
-        }
-        default: return null;
-      }
-    }
-    return expand(algebra.parse(expr));
-  }
-
-  // 极值点切分单调区间。重根会出现在导数的零点，不能只检查变号。
-  function realRoots(coeff) {
-    const degree = coeff.length - 1;
-    const lead = coeff[degree];
-    if (degree === 1) return [coeff[0].neg().div(lead)];
-    if (coeff[0].isZero()) {
-      const rest = realRoots(coeff.slice(1));
-      return [coeff[0], ...rest.filter(x => !x.isZero())].sort((a,b) => a.cmp(b));
-    }
-
-    // 取两倍最大系数比的相应次方根作为覆盖所有实根的界。
-    const ratios = coeff.slice(0, degree).map((c, i) => {
-      const ratio = c.div(lead).abs();
-      switch (degree - i) {
-        case 4: return ratio.sqrt().sqrt();
-        case 3: return ratio.cbrt();
-        case 2: return ratio.sqrt();
-        default: return ratio;
-      }
-    });
-    const bound = ratios.reduce((a,b) => a.gt(b) ? a : b).times(2);
-    if (!bound.isFinite() || bound.isZero()) throw new Error('系数量级超出求解范围');
-    const critical = realRoots(coeff.slice(1).map((c,i) => c.times(i + 1)));
-    const points = [bound.neg(), ...critical.filter(x => x.abs().lt(bound)), bound];
-
-    function sign(x) {
-      let value = lead, scale = lead.abs();
-      for (let i = degree - 1; i >= 0; i--) {
-        value = value.times(x).plus(coeff[i]);
-        scale = scale.times(x.abs()).plus(coeff[i].abs());
-      }
-      if (!scale.isFinite()) throw new Error('数值超出求解范围');
-      return value.abs().lte(scale.times(relativeTolerance)) ? 0 : value.cmp(0);
-    }
-
-    const roots = [];
-    const signs = points.map(sign);
-    for (let i = 0; i < points.length; i++) {
-      if (signs[i] === 0) roots.push(points[i]);
-      if (!i || signs[i-1] * signs[i] !== -1) continue;
-      let lo = points[i-1], hi = points[i];
-      // 限制迭代次数，直到残差符合当前多项式的量级或区间不能再分。
-      for (let step = 0; ; step++) {
-        if (step >= 1500) throw new Error('当前根的数值范围过大，无法可靠求解');
-        const mid = lo.plus(hi).div(2);
-        if (mid.eq(lo) || mid.eq(hi)) break;
-        const direction = sign(mid);
-        if (!direction) { lo = hi = mid; break; }
-        if (direction === signs[i-1]) lo = mid;
-        else hi = mid;
-      }
-      roots.push(lo.plus(hi).div(2));
-    }
-    return roots;
-  }
-
-  async function solveEquation() {
-    const rawInput = inputField.value.trim();
-    if (!rawInput) return;
-    // 每次求解有独立输出节点，下一次提交会断开旧动画和答案的写入。
-    const output = document.createElement('div');
-    terminal.replaceChildren(output);
-    const write = (text, className) => printToTerminal(text, className, output);
-    
-    // 1. 上标转标准格式
-    let eqStr = rawInput;
-    eqStr = eqStr.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿⁱ⁻⁺⁼⁽⁾]+/g, function(match) {
-      let normal = '';
-      for (let i = 0; i < match.length; i++) { normal += normalMap[match[i]] || match[i]; }
-      return '^' + normal;
-    });
-
-    // 2. 符号替换
-    eqStr = eqStr
-      .replace(/\s+/g, '').replace(/X/g, 'x').replace(/√/g, 'sqrt')
-      .replace(/π/g, 'pi').replace(/×/g, '*').replace(/÷/g, '/');
-    
-    if (eqStr.includes('<') || eqStr.includes('>')) {
-      await write('[提示] 当前版本主要针对等式求解，不等式计算可能不准确。', 'term-error');
-    }
-
-    await write(`> 解析表达式: ${eqStr}`);
-    if (!eqStr.includes('=')) {
-      await write("[错误] 方程必须包含等号 '='", 'term-error');
-      return;
-    }
-    if (!window.math) {
-      await write('[错误] 计算组件加载失败，请检查网络后刷新重试。', 'term-error');
-      return;
-    }
-
-    try {
-      const parts = eqStr.split('=');
-      if (parts.length !== 2) throw new Error('包含多个等号');
-      const fExpr = `(${parts[0]}) - (${parts[1]})`;
-      await write(`> 移项整理得: f(x) = ${fExpr} = 0`);
-      if (!output.isConnected) return;
-      const coeff = polynomialCoefficients(fExpr);
-      if (!coeff) {
-        await write('[提示] 本终端目前仅支持一元 1 ~ 4 次多项式方程求解。', 'term-error');
-        return;
-      }
-      const degree = coeff.length - 1;
-      if (degree === 0) {
-        await write('[提示] 这不是一个含有未知数 x 的有效方程。', 'term-error');
-        return;
-      }
-
-      const [c, b, a] = coeff;
-      if (degree === 1) {
-        await write('> 识别为 [一元一次方程] bx + c = 0');
-        await write(`> 移项得: ${formatNumber(b)}x = ${formatNumber(c.neg())}`);
-        await printAnswer(output, 'x = ', formatNumber(c.neg().div(b)));
-      } else if (degree === 2) {
-        await write('> 识别为 [一元二次方程] ax² + bx + c = 0');
-        await write(`  系数: a = ${formatNumber(a)}, b = ${formatNumber(b)}, c = ${formatNumber(c)}`);
-
-        // 误差阈值随系数同比例缩放，不把很小的正负判别式一律舍入到零。
-        const b2 = b.times(b), fourAC = a.times(c).times(4);
-        const delta = b2.minus(fourAC);
-        const repeated = delta.abs().lte(b2.plus(fourAC.abs()).times(relativeTolerance));
-        const shown = repeated ? '0' : formatNumber(delta);
-        await write(`> 判别式: Δ = b² - 4ac = ${shown}`);
-        if (repeated) {
-          await write('> Δ = 0，两个相等的实数根。');
-          await printAnswer(output, 'x₁ = x₂ = ', formatNumber(b.neg().div(a.times(2))));
-        } else if (delta.gt(0)) {
-          // 同号相加减少相消误差，另一个根由两根的积恢复。
-          const q = b.plus(delta.sqrt().times(b.lt(0) ? -1 : 1)).times(-0.5);
-          const [x1, x2] = b.lt(0) ? [q.div(a), c.div(q)] : [c.div(q), q.div(a)];
-          await write('> Δ > 0，两个不相等的实数根。');
-          await printAnswer(output, 'x₁ = ', formatNumber(x1));
-          await printAnswer(output, 'x₂ = ', formatNumber(x2));
-        } else {
-          await write('> Δ < 0，方程无实数根。');
-          await write('[答案] 无实数解', 'term-answer');
-        }
-      } else {
-        await write(`> 识别为 [一元 ${degree} 次方程]，正在启用数值求解...`);
-        const roots = realRoots(coeff);
-        if (!roots.length) await write('[答案] 在实数范围内没有找到交点。', 'term-answer');
-        for (const [i, root] of roots.entries()) {
-          const label = roots.length > 1 ? 'x' + '₁₂₃₄'[i] : 'x';
-          await printAnswer(output, label + ' ≈ ', root.toSignificantDigits(16).toString());
-        }
-      }
-    } catch (error) {
-      await write(`[错误] 解析失败: ${error.message}`, 'term-error');
-      await write('请检查格式（支持使用 x, pi, 括号及运算符）', 'term-error');
-    }
-
-    if (!output.isConnected) return;
-    const cursorLine = document.createElement('div');
-    cursorLine.className = 'term-line'; cursorLine.style.marginTop = '10px';
-    cursorLine.innerHTML = '<span class="term-cursor"></span>';
-    output.appendChild(cursorLine);
-    terminal.scrollTop = terminal.scrollHeight;
-  }
-</script>
-</body>
-</html>
+        <div class="key-btn" data-val="2

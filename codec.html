@@ -167,4 +167,2239 @@
   }
   .hint { font-size: 11px; color: var(--gold-faint); letter-spacing: .06em; }
 
-  .
+  .primary-btn {
+    border: none; cursor: pointer;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(37,99,235,.95), rgba(59,130,246,.95));
+    color: #fff; font-family: var(--mono);
+    font-size: 13px; font-weight: 700; letter-spacing: .12em;
+    box-shadow: 0 8px 22px rgba(37,99,235,.32);
+    transition: transform .2s, box-shadow .2s;
+    white-space: nowrap;
+  }
+  .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(59,130,246,.45); }
+
+  .ghost-btn {
+    border: 1px solid rgba(242,234,216,.2);
+    background: rgba(255,255,255,.03);
+    color: var(--gold-dim);
+    cursor: pointer;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    transition: all .2s;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: #fff; background: rgba(96,165,250,.1); }
+  .ghost-btn.sm { padding: 5px 11px; font-size: 11px; border-radius: 8px; }
+
+  .io-box {
+    width: 100%;
+    min-height: 82px;
+    resize: vertical;
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(242,234,216,.16);
+    border-radius: 10px;
+    padding: 11px 13px;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    outline: none;
+  }
+  .io-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(96,165,250,.12); }
+
+  .tips {
+    margin-top: 4px;
+    background: rgba(96,165,250,.07);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 13px;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--gold-dim);
+  }
+  .tips.warn {
+    background: rgba(176,124,32,.1);
+    border-left-color: var(--orange);
+    color: #ffe6b0;
+  }
+  .tips.good {
+    background: rgba(126,226,168,.08);
+    border-left-color: var(--green);
+    color: #bfe9cf;
+  }
+
+  .out-pre {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,.42);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--gold);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 320px;
+    overflow: auto;
+  }
+
+  .err-box {
+    margin-top: 10px;
+    background: rgba(176,60,60,.09);
+    border: 1px solid rgba(252,165,165,.26);
+    border-left: 2px solid var(--red);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 14px;
+  }
+  .err-en {
+    font-size: 12px;
+    color: rgba(252,165,165,.85);
+    letter-spacing: .02em;
+    line-height: 1.7;
+    word-break: break-word;
+  }
+  .err-cn {
+    margin-top: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #ffd9d9;
+    letter-spacing: .02em;
+  }
+  .err-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--gold-dim);
+  }
+
+  /* 教学 */
+  .lesson + .lesson { margin-top: 16px; }
+  .lesson-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .lesson-title {
+    font-family: var(--display);
+    font-size: 21px;
+    letter-spacing: .05em;
+    color: var(--gold);
+  }
+  .lesson-tags { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; letter-spacing: .06em;
+    padding: 3px 10px; border-radius: 999px;
+    color: var(--accent);
+    background: rgba(96,165,250,.1);
+    border: 1px solid rgba(96,165,250,.32);
+  }
+
+  .lesson-body p {
+    font-size: 13.5px; line-height: 1.95; color: var(--gold-dim);
+    margin-bottom: 10px;
+  }
+  .lesson-body ul { list-style: none; margin: 8px 0 12px; }
+  .lesson-body li {
+    font-size: 13px; line-height: 1.9; color: var(--gold-dim);
+    padding-left: 16px; position: relative; margin-bottom: 5px;
+  }
+  .lesson-body li::before {
+    content: '·'; position: absolute; left: 3px; color: var(--accent);
+  }
+  .lesson-body p code, .lesson-body li code {
+    background: rgba(96,165,250,.13);
+    color: #93c5fd;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .lesson-body pre {
+    background: rgba(0,0,0,.38);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #cfe3ff;
+    margin: 10px 0 14px;
+    white-space: pre;
+  }
+  .lesson-body pre code { background: none; color: inherit; padding: 0; }
+
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; letter-spacing: .2em; color: var(--gold-faint);
+    margin: 16px 0 8px;
+  }
+
+  .note {
+    margin-top: 20px; text-align: center;
+    font-size: 12px; color: var(--gold-faint); line-height: 1.8;
+  }
+
+  @media (max-width: 760px) {
+    .hero { align-items: flex-start; }
+    .brand { display: none; }
+    #code { min-height: 300px; font-size: 12.5px; }
+    .lesson-title { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>C++ · 玄学终端</div>
+  <a class="back" href="index.html">← 返回首页</a>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker">COMPILER · 在线推演</div>
+      <h1>C++ 编译器 & 教学</h1>
+      <p>纯浏览器内运行，自动中文报错，附带 CSP-J/S 基础教学系统。</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-panel="ide">编译器</button>
+      <button class="tab-btn" data-panel="learn">基础教学</button>
+    </div>
+  </div>
+
+  <!-- ============ 编译器 ============ -->
+  <div class="panel active" id="panel-ide">
+    <div class="card">
+      <div class="card-title">源代码 / main.cpp</div>
+      <textarea id="code" spellcheck="false"></textarea>
+      <div class="toolbar">
+        <button class="primary-btn" id="runBtn">编译并运行 ▶</button>
+        <button class="ghost-btn" id="clearBtn">清空</button>
+        <button class="ghost-btn" id="sampleBtn">随机示例</button>
+        <span class="hint">快捷键 Ctrl / ⌘ + Enter 运行</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">标准输入 stdin（可选）</div>
+      <textarea id="stdin" class="io-box" spellcheck="false" placeholder="每个数据用空格或换行分隔，例如：&#10;3 5"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">输出与诊断</div>
+      <div id="output"><div class="tips">还没有运行。点击「编译并运行」开始推演。</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 教学 ============ -->
+  <div class="panel" id="panel-learn">
+    <div id="lessons"></div>
+  </div>
+
+  <div class="note">
+    浏览器内解释执行 C++ 子集，仅供学习与练习使用。报错中文解释为常见情况归纳，请以真实编译器为准。
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   工具
+   ================================================================ */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+/* ================================================================
+   Tab 切换
+   ================================================================ */
+document.querySelectorAll('.tab-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+    document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+  });
+});
+
+/* ================================================================
+   错误类型
+   ================================================================ */
+class CompileError extends Error {
+  constructor(cn, en, line, col) {
+    super(cn);
+    this.cn = cn;
+    this.en = en;
+    this.line = line || 1;
+    this.col = col || 1;
+  }
+}
+class RuntimeError extends Error {
+  constructor(cn, line) {
+    super(cn);
+    this.cn = cn;
+    this.line = line || 0;
+    this.isRuntime = true;
+  }
+}
+function cerr(line, col, cn, en) {
+  return new CompileError(cn, en, line, col);
+}
+
+/* ================================================================
+   词法分析
+   ================================================================ */
+const TYPE_WORDS = new Set([
+  'int', 'long', 'short', 'char', 'bool', 'double', 'float', 'void', 'string',
+  'unsigned', 'signed', 'const', 'static', 'auto'
+]);
+const CTRL_WORDS = new Set([
+  'if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue',
+  'struct', 'using', 'namespace', 'true', 'false', 'switch', 'case', 'default', 'goto'
+]);
+const OPS3 = ['<<=', '>>='];
+const OPS2 = ['->', '++', '--', '+=', '-=', '*=', '/=', '%=', '==', '!=', '<=', '>=', '&&', '||', '<<', '>>', '::'];
+
+function tokenize(src) {
+  const toks = [];
+  let i = 0, line = 1, col = 1;
+  const n = src.length;
+  function push(type, value, l, c) { toks.push({ type: type, value: value, line: l, col: c }); }
+
+  while (i < n) {
+    const ch = src[i];
+
+    if (ch === '\n') { line++; col = 1; i++; continue; }
+    if (ch === ' ' || ch === '\t' || ch === '\r') { i++; col++; continue; }
+
+    /* 行注释 */
+    if (ch === '/' && src[i + 1] === '/') {
+      while (i < n && src[i] !== '\n') i++;
+      continue;
+    }
+    /* 块注释 */
+    if (ch === '/' && src[i + 1] === '*') {
+      i += 2; col += 2;
+      let closed = false;
+      while (i < n) {
+        if (src[i] === '*' && src[i + 1] === '/') { i += 2; col += 2; closed = true; break; }
+        if (src[i] === '\n') { line++; col = 1; } else col++;
+        i++;
+      }
+      if (!closed) throw cerr(line, col, '块注释 /* 没有闭合的 */', "unterminated /* comment");
+      continue;
+    }
+
+    /* 预处理指令整行跳过 */
+    if (ch === '#') {
+      while (i < n && src[i] !== '\n') i++;
+      continue;
+    }
+
+    /* 字符串 */
+    if (ch === '"') {
+      const l = line, c = col;
+      i++; col++;
+      let val = '';
+      let closed = false;
+      while (i < n) {
+        if (src[i] === '"') { closed = true; i++; col++; break; }
+        if (src[i] === '\\') {
+          i++; col++;
+          if (i >= n) break;
+          const e = src[i];
+          const map = { n: '\n', t: '\t', r: '\r', '0': '\0', '\\': '\\', '"': '"', "'": "'" };
+          val += Object.prototype.hasOwnProperty.call(map, e) ? map[e] : e;
+          i++; col++;
+        } else {
+          if (src[i] === '\n') { line++; col = 1; } else col++;
+          val += src[i]; i++;
+        }
+      }
+      if (!closed) throw cerr(l, c, '字符串缺少结尾的双引号 "', "missing terminating \" character");
+      push('str', val, l, c);
+      continue;
+    }
+
+    /* 字符常量 */
+    if (ch === "'") {
+      const l = line, c = col;
+      i++; col++;
+      let val = '';
+      let closed = false;
+      while (i < n) {
+        if (src[i] === "'") { closed = true; i++; col++; break; }
+        if (src[i] === '\\') {
+          i++; col++;
+          if (i >= n) break;
+          const e = src[i];
+          const map = { n: '\n', t: '\t', r: '\r', '0': '\0', '\\': '\\', "'": "'", '"': '"' };
+          val += Object.prototype.hasOwnProperty.call(map, e) ? map[e] : e;
+          i++; col++;
+        } else { val += src[i]; i++; col++; }
+      }
+      if (!closed) throw cerr(l, c, "字符常量缺少结尾的单引号 '", "missing terminating ' character");
+      push('char', val, l, c);
+      continue;
+    }
+
+    /* 数字 */
+    if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+      const l = line, c = col;
+      let numStr = '';
+
+      if (ch === '0' && (src[i + 1] === 'x' || src[i + 1] === 'X')) {
+        i += 2; col += 2;
+        while (i < n && /[0-9a-fA-F]/.test(src[i])) { numStr += src[i]; i++; col++; }
+        while (i < n && /[uUlL]/.test(src[i])) { i++; col++; }
+        push('num', parseInt(numStr, 16), l, c);
+        continue;
+      }
+
+      while (i < n && /[0-9]/.test(src[i])) { numStr += src[i]; i++; col++; }
+      let isFloat = false;
+      if (src[i] === '.') {
+        isFloat = true;
+        numStr += '.'; i++; col++;
+        while (i < n && /[0-9]/.test(src[i])) { numStr += src[i]; i++; col++; }
+      }
+      if (src[i] === 'e' || src[i] === 'E') {
+        isFloat = true;
+        numStr += src[i]; i++; col++;
+        if (src[i] === '+' || src[i] === '-') { numStr += src[i]; i++; col++; }
+        while (i < n && /[0-9]/.test(src[i])) { numStr += src[i]; i++; col++; }
+      }
+      while (i < n && /[uUlLfF]/.test(src[i])) { i++; col++; }
+      push('num', isFloat ? parseFloat(numStr) : parseInt(numStr, 10), l, c);
+      continue;
+    }
+
+    /* 标识符 */
+    if (/[A-Za-z_]/.test(ch)) {
+      const l = line, c = col;
+      let val = '';
+      while (i < n && /[A-Za-z0-9_]/.test(src[i])) { val += src[i]; i++; col++; }
+      push(CTRL_WORDS.has(val) ? 'kw' : 'ident', val, l, c);
+      continue;
+    }
+
+    /* 运算符 */
+    const three = src.substr(i, 3);
+    if (OPS3.indexOf(three) >= 0) { push('punct', three, line, col); i += 3; col += 3; continue; }
+    const two = src.substr(i, 2);
+    if (OPS2.indexOf(two) >= 0) { push('punct', two, line, col); i += 2; col += 2; continue; }
+
+    push('punct', ch, line, col);
+    i++; col++;
+  }
+
+  toks.push({ type: 'eof', value: '', line: line, col: col });
+  return toks;
+}
+
+/* ================================================================
+   语法分析
+   ================================================================ */
+class Parser {
+  constructor(tokens) {
+    this.tokens = tokens;
+    this.pos = 0;
+  }
+  peek(k) {
+    k = k || 0;
+    return this.tokens[Math.min(this.pos + k, this.tokens.length - 1)];
+  }
+  next() {
+    const t = this.tokens[this.pos];
+    if (t.type !== 'eof') this.pos++;
+    return t;
+  }
+  at(v) {
+    const t = this.peek();
+    return t.type !== 'eof' && t.value === v;
+  }
+  eat(v) {
+    if (this.at(v)) { this.next(); return true; }
+    return false;
+  }
+  expect(v, cn, en) {
+    if (!this.at(v)) {
+      const t = this.peek();
+      const shown = t.type === 'eof' ? '文件结尾' : ('"' + t.value + '"');
+      throw cerr(
+        t.line, t.col,
+        cn || ('这里应该是 "' + v + '"，但遇到了 ' + shown),
+        en || ("expected '" + v + "' before " + (t.type === 'eof' ? 'end of input' : "'" + t.value + "'"))
+      );
+    }
+    return this.next();
+  }
+
+  parseProgram() {
+    const items = [];
+    while (this.peek().type !== 'eof') {
+      if (this.at('using') || this.at('namespace')) {
+        while (!this.at(';') && this.peek().type !== 'eof') this.next();
+        this.eat(';');
+        continue;
+      }
+      if (this.at(';')) { this.next(); continue; }
+      items.push(this.parseTopLevel());
+    }
+    return { type: 'Program', items: items };
+  }
+
+  parseType() {
+    const words = [];
+    for (;;) {
+      const t = this.peek();
+      if (t.type === 'ident' && t.value === 'std' && this.peek(1).value === '::') {
+        this.next(); this.next(); continue;
+      }
+      if (t.type === 'ident' && TYPE_WORDS.has(t.value)) {
+        words.push(t.value); this.next(); continue;
+      }
+      break;
+    }
+    if (!words.length) {
+      const t = this.peek();
+      throw cerr(
+        t.line, t.col,
+        '这里应该是一个类型名（int / long long / double / char / bool / string）',
+        "expected type specifier before '" + (t.type === 'eof' ? 'end of input' : t.value) + "'"
+      );
+    }
+    if (words.indexOf('string') >= 0) return 'string';
+    if (words.indexOf('double') >= 0) return 'double';
+    if (words.indexOf('float') >= 0) return 'float';
+    if (words.indexOf('char') >= 0) return 'char';
+    if (words.indexOf('bool') >= 0) return 'bool';
+    if (words.indexOf('void') >= 0) return 'void';
+    let longCount = 0;
+    for (let i = 0; i < words.length; i++) if (words[i] === 'long') longCount++;
+    if (longCount >= 2) return 'long long';
+    if (longCount === 1) return 'long';
+    return 'int';
+  }
+
+  parseTopLevel() {
+    const typeName = this.parseType();
+    const nameTok = this.peek();
+    if (nameTok.type !== 'ident') {
+      throw cerr(
+        nameTok.line, nameTok.col,
+        '这里应该是一个函数名或变量名',
+        "expected identifier before '" + (nameTok.type === 'eof' ? 'end of input' : nameTok.value) + "'"
+      );
+    }
+    this.next();
+
+    if (this.at('(')) {
+      return this.parseFunction(typeName, nameTok);
+    }
+    const decls = this.parseVarDeclTail(typeName, nameTok, true);
+    return { type: 'VarDecl', declType: typeName, decls: decls, line: nameTok.line };
+  }
+
+  parseFunction(retType, nameTok) {
+    this.expect('(');
+    const params = [];
+    if (!this.at(')')) {
+      do {
+        const ptype = this.parseType();
+        const pn = this.peek();
+        if (pn.type !== 'ident') {
+          throw cerr(pn.line, pn.col, '函数参数缺少名字', "expected identifier in parameter list");
+        }
+        this.next();
+        while (this.at('[')) { this.next(); this.eat(']'); }
+        params.push({ type: ptype, name: pn.value });
+      } while (this.eat(','));
+    }
+    this.expect(')');
+
+    if (this.at(';')) {
+      this.next();
+      return { type: 'Prototype', name: nameTok.value };
+    }
+    const body = this.parseBlock();
+    return {
+      type: 'Function',
+      name: nameTok.value,
+      retType: retType,
+      params: params,
+      body: body,
+      line: nameTok.line
+    };
+  }
+
+  parseBlock() {
+    const open = this.expect('{', '这里应该是一个 "{"', "expected '{'");
+    const body = [];
+    while (!this.at('}')) {
+      if (this.peek().type === 'eof') {
+        throw cerr(open.line, open.col, '代码块缺少闭合的 "}"', "expected '}' at end of input");
+      }
+      body.push(this.parseStatement());
+    }
+    this.expect('}');
+    return { type: 'Block', body: body, line: open.line };
+  }
+
+  parseVarDeclTail(declType, firstNameTok, eatSemi) {
+    const decls = [];
+    let nameTok = firstNameTok;
+    for (;;) {
+      const dims = [];
+      while (this.at('[')) {
+        this.next();
+        if (this.at(']')) { this.next(); dims.push(null); }
+        else {
+          const e = this.parseExpr();
+          this.expect(']');
+          dims.push(e);
+        }
+      }
+      let init = null;
+      if (this.eat('=')) init = this.parseInit();
+
+      decls.push({ name: nameTok.value, dims: dims, init: init, line: nameTok.line });
+
+      if (this.eat(',')) {
+        nameTok = this.peek();
+        if (nameTok.type !== 'ident') {
+          throw cerr(nameTok.line, nameTok.col, '这里应该是一个变量名', "expected identifier");
+        }
+        this.next();
+      } else break;
+    }
+    if (eatSemi !== false) {
+      this.expect(';', '变量声明末尾缺少分号 ";"', "expected ';' after declaration");
+    }
+    return decls;
+  }
+
+  parseInit() {
+    if (this.at('{')) {
+      this.next();
+      const items = [];
+      if (!this.at('}')) {
+        do { items.push(this.parseInit()); } while (this.eat(','));
+      }
+      this.expect('}');
+      return { type: 'InitList', items: items };
+    }
+    return this.parseAssign();
+  }
+
+  parseStatement() {
+    const t = this.peek();
+
+    if (t.type === 'eof') {
+      throw cerr(t.line, t.col, '代码不完整，缺少 "}"', "expected '}' at end of input");
+    }
+    if (this.at('{')) return this.parseBlock();
+    if (this.at(';')) { this.next(); return { type: 'Empty' }; }
+
+    if (this.at('if')) {
+      this.next();
+      this.expect('(', 'if 后面应该跟 "("', "expected '(' after 'if'");
+      const cond = this.parseExpr();
+      this.expect(')', 'if 条件缺少 ")"', "expected ')' before statement");
+      const thenS = this.parseStatement();
+      let elseS = null;
+      if (this.at('else')) { this.next(); elseS = this.parseStatement(); }
+      return { type: 'If', cond: cond, thenS: thenS, elseS: elseS, line: t.line };
+    }
+
+    if (this.at('for')) {
+      this.next();
+      this.expect('(', 'for 后面应该跟 "("', "expected '(' after 'for'");
+      let init = null;
+      if (this.at(';')) {
+        this.next();
+      } else if (this.peek().type === 'ident' && TYPE_WORDS.has(this.peek().value)) {
+        const dt = this.parseType();
+        const nt = this.peek();
+        if (nt.type !== 'ident') {
+          throw cerr(nt.line, nt.col, 'for 初始化里缺少变量名', "expected identifier in for-init");
+        }
+        this.next();
+        const decls = this.parseVarDeclTail(dt, nt, false);
+        this.expect(';', 'for 初始化部分缺少分号 ";"', "expected ';' in for-loop");
+        init = { type: 'VarDecl', declType: dt, decls: decls, line: nt.line };
+      } else {
+        init = { type: 'ExprStmt', expr: this.parseExpr() };
+        this.expect(';', 'for 初始化部分缺少分号 ";"', "expected ';' in for-loop");
+      }
+      let cond = null;
+      if (!this.at(';')) cond = this.parseExpr();
+      this.expect(';', 'for 条件部分缺少分号 ";"', "expected ';' in for-loop");
+      let step = null;
+      if (!this.at(')')) step = this.parseExpr();
+      this.expect(')', 'for 循环头缺少 ")"', "expected ')' in for-loop");
+      const body = this.parseStatement();
+      return { type: 'For', init: init, cond: cond, step: step, body: body, line: t.line };
+    }
+
+    if (this.at('while')) {
+      this.next();
+      this.expect('(', 'while 后面应该跟 "("', "expected '(' after 'while'");
+      const cond = this.parseExpr();
+      this.expect(')', 'while 条件缺少 ")"', "expected ')' after condition");
+      const body = this.parseStatement();
+      return { type: 'While', cond: cond, body: body, line: t.line };
+    }
+
+    if (this.at('do')) {
+      this.next();
+      const body = this.parseStatement();
+      this.expect('while', 'do 语句后面应该跟 while', "expected 'while' in do-while statement");
+      this.expect('(', 'while 后面应该跟 "("', "expected '(' after 'while'");
+      const cond = this.parseExpr();
+      this.expect(')', 'while 条件缺少 ")"', "expected ')' after condition");
+      this.expect(';', 'do-while 末尾缺少分号 ";"', "expected ';' after do-while");
+      return { type: 'DoWhile', cond: cond, body: body, line: t.line };
+    }
+
+    if (this.at('return')) {
+      this.next();
+      let expr = null;
+      if (!this.at(';')) expr = this.parseExpr();
+      this.expect(';', 'return 语句末尾缺少分号 ";"', "expected ';' after return statement");
+      return { type: 'Return', expr: expr, line: t.line };
+    }
+
+    if (this.at('break')) {
+      this.next();
+      this.expect(';', 'break 后面缺少分号 ";"', "expected ';' after 'break'");
+      return { type: 'Break', line: t.line };
+    }
+
+    if (this.at('continue')) {
+      this.next();
+      this.expect(';', 'continue 后面缺少分号 ";"', "expected ';' after 'continue'");
+      return { type: 'Continue', line: t.line };
+    }
+
+    /* 变量声明 */
+    if (t.type === 'ident' && TYPE_WORDS.has(t.value)) {
+      const declType = this.parseType();
+      const nameTok = this.peek();
+      if (nameTok.type !== 'ident') {
+        throw cerr(nameTok.line, nameTok.col, '这里应该是一个变量名', "expected identifier");
+      }
+      this.next();
+      const decls = this.parseVarDeclTail(declType, nameTok, true);
+      return { type: 'VarDecl', declType: declType, decls: decls, line: t.line };
+    }
+
+    /* 表达式语句 */
+    const expr = this.parseExpr();
+    if (!this.at(';')) {
+      const nt = this.peek();
+      throw cerr(
+        nt.line, nt.col,
+        '这条语句末尾缺少分号 ";"（中文分号 "；" 也不行）',
+        "expected ';' before '" + (nt.type === 'eof' ? 'end of input' : nt.value) + "'"
+      );
+    }
+    this.next();
+    return { type: 'ExprStmt', expr: expr, line: t.line };
+  }
+
+  /* ---------- 表达式 ---------- */
+  parseExpr() { return this.parseAssign(); }
+
+  parseAssign() {
+    const left = this.parseTernary();
+    const t = this.peek();
+    if (t.value === '=' || t.value === '+=' || t.value === '-=' || t.value === '*=' || t.value === '/=' || t.value === '%=') {
+      this.next();
+      const right = this.parseAssign();
+      return { type: 'Assign', op: t.value, target: left, value: right, line: t.line };
+    }
+    return left;
+  }
+
+  parseTernary() {
+    const cond = this.parseOr();
+    if (this.at('?')) {
+      const t = this.next();
+      const a = this.parseAssign();
+      this.expect(':', '三目运算符缺少 ":"', "expected ':' in conditional expression");
+      const b = this.parseTernary();
+      return { type: 'Ternary', cond: cond, a: a, b: b, line: t.line };
+    }
+    return cond;
+  }
+
+  parseOr() {
+    let left = this.parseAnd();
+    while (this.at('||')) {
+      const t = this.next();
+      left = { type: 'Binary', op: '||', left: left, right: this.parseAnd(), line: t.line };
+    }
+    return left;
+  }
+  parseAnd() {
+    let left = this.parseBitor();
+    while (this.at('&&')) {
+      const t = this.next();
+      left = { type: 'Binary', op: '&&', left: left, right: this.parseBitor(), line: t.line };
+    }
+    return left;
+  }
+  parseBitor() {
+    let left = this.parseBitxor();
+    while (this.at('|')) {
+      const t = this.next();
+      left = { type: 'Binary', op: '|', left: left, right: this.parseBitxor(), line: t.line };
+    }
+    return left;
+  }
+  parseBitxor() {
+    let left = this.parseBitand();
+    while (this.at('^')) {
+      const t = this.next();
+      left = { type: 'Binary', op: '^', left: left, right: this.parseBitand(), line: t.line };
+    }
+    return left;
+  }
+  parseBitand() {
+    let left = this.parseEquality();
+    while (this.at('&')) {
+      const t = this.next();
+      left = { type: 'Binary', op: '&', left: left, right: this.parseEquality(), line: t.line };
+    }
+    return left;
+  }
+  parseEquality() {
+    let left = this.parseRelational();
+    while (this.at('==') || this.at('!=')) {
+      const t = this.next();
+      left = { type: 'Binary', op: t.value, left: left, right: this.parseRelational(), line: t.line };
+    }
+    return left;
+  }
+  parseRelational() {
+    let left = this.parseShift();
+    while (this.at('<') || this.at('>') || this.at('<=') || this.at('>=')) {
+      const t = this.next();
+      left = { type: 'Binary', op: t.value, left: left, right: this.parseShift(), line: t.line };
+    }
+    return left;
+  }
+  parseShift() {
+    let left = this.parseAdditive();
+    while (this.at('<<') || this.at('>>')) {
+      const t = this.next();
+      left = { type: 'Binary', op: t.value, left: left, right: this.parseAdditive(), line: t.line };
+    }
+    return left;
+  }
+  parseAdditive() {
+    let left = this.parseMultiplicative();
+    while (this.at('+') || this.at('-')) {
+      const t = this.next();
+      left = { type: 'Binary', op: t.value, left: left, right: this.parseMultiplicative(), line: t.line };
+    }
+    return left;
+  }
+  parseMultiplicative() {
+    let left = this.parseUnary();
+    while (this.at('*') || this.at('/') || this.at('%')) {
+      const t = this.next();
+      left = { type: 'Binary', op: t.value, left: left, right: this.parseUnary(), line: t.line };
+    }
+    return left;
+  }
+
+  parseUnary() {
+    const t = this.peek();
+    if (t.type === 'punct' && (t.value === '-' || t.value === '+' || t.value === '!' || t.value === '~' ||
+        t.value === '++' || t.value === '--')) {
+      this.next();
+      return { type: 'Unary', op: t.value, arg: this.parseUnary(), line: t.line };
+    }
+    return this.parsePostfix();
+  }
+
+  parsePostfix() {
+    let node = this.parsePrimary();
+    for (;;) {
+      if (this.at('(')) {
+        this.next();
+        const args = [];
+        if (!this.at(')')) {
+          do { args.push(this.parseAssign()); } while (this.eat(','));
+        }
+        this.expect(')', '函数调用缺少 ")"', "expected ')' in function call");
+        node = { type: 'Call', callee: node, args: args, line: node.line };
+      } else if (this.at('[')) {
+        this.next();
+        const idx = this.parseExpr();
+        this.expect(']', '数组下标缺少 "]"', "expected ']' after array subscript");
+        node = { type: 'Index', obj: node, index: idx, line: node.line };
+      } else if (this.at('++') || this.at('--')) {
+        const t = this.next();
+        node = { type: 'Postfix', op: t.value, target: node, line: t.line };
+      } else break;
+    }
+    return node;
+  }
+
+  parsePrimary() {
+    const t = this.peek();
+
+    if (t.type === 'num') { this.next(); return { type: 'Num', value: t.value, line: t.line }; }
+    if (t.type === 'str') { this.next(); return { type: 'Str', value: t.value, line: t.line }; }
+    if (t.type === 'char') { this.next(); return { type: 'Char', value: t.value, line: t.line }; }
+    if (this.at('true')) { this.next(); return { type: 'Bool', value: true, line: t.line }; }
+    if (this.at('false')) { this.next(); return { type: 'Bool', value: false, line: t.line }; }
+    if (t.type === 'ident') {
+      this.next();
+      return { type: 'Ident', name: t.value, line: t.line, col: t.col };
+    }
+    if (this.at('(')) {
+      this.next();
+      const e = this.parseExpr();
+      this.expect(')', '括号缺少 ")"', "expected ')' before ';' token");
+      return e;
+    }
+
+    throw cerr(
+      t.line, t.col,
+      '表达式不完整：这里缺少一个值或变量名',
+      "expected primary-expression before '" + (t.type === 'eof' ? 'end of input' : t.value) + "'"
+    );
+  }
+}
+
+/* ================================================================
+   解释执行
+   ================================================================ */
+const BREAK_SIG = { sig: 'break' };
+const CONTINUE_SIG = { sig: 'continue' };
+class ReturnSignal {
+  constructor(value) { this.value = value; }
+}
+
+function isIntT(t) {
+  return t === 'int' || t === 'long' || t === 'long long' || t === 'char' || t === 'bool';
+}
+function toNum(x) {
+  if (typeof x.v === 'boolean') return x.v ? 1 : 0;
+  if (typeof x.v === 'number') return x.v;
+  if (typeof x.v === 'string') {
+    if (x.v.length === 1) return x.v.charCodeAt(0);
+    const n = parseFloat(x.v);
+    return isNaN(n) ? 0 : n;
+  }
+  return 0;
+}
+function truthy(x) {
+  if (typeof x.v === 'boolean') return x.v;
+  if (typeof x.v === 'number') return x.v !== 0;
+  if (typeof x.v === 'string') return x.v.length > 0;
+  return !!x.v;
+}
+function defaultFor(type) {
+  if (type === 'double' || type === 'float') return 0;
+  if (type === 'bool') return false;
+  if (type === 'char') return '\0';
+  if (type === 'string') return '';
+  return 0;
+}
+
+class Interpreter {
+  constructor(program, stdinText) {
+    this.program = program;
+    this.out = '';
+    this.stdinTokens = String(stdinText || '').split(/\s+/).filter(function (s) { return s.length; });
+    this.stdinPos = 0;
+    this.scopes = [];
+    this.functions = {};
+    this.steps = 0;
+    this.MAX_STEPS = 5000000;
+    this.depth = 0;
+    this.MAX_DEPTH = 1500;
+    this.builtins = this.makeBuiltins();
+  }
+
+  makeBuiltins() {
+    return {
+      max: function (args) {
+        const a = toNum(args[0]), b = toNum(args[1]);
+        return { v: Math.max(a, b), t: args[0].t };
+      },
+      min: function (args) {
+        const a = toNum(args[0]), b = toNum(args[1]);
+        return { v: Math.min(a, b), t: args[0].t };
+      },
+      abs: function (args) {
+        return { v: Math.abs(toNum(args[0])), t: args[0].t };
+      },
+      sqrt: function (args) {
+        return { v: Math.sqrt(toNum(args[0])), t: 'double' };
+      },
+      pow: function (args) {
+        return { v: Math.pow(toNum(args[0]), toNum(args[1])), t: 'double' };
+      },
+      floor: function (args) { return { v: Math.floor(toNum(args[0])), t: 'double' }; },
+      ceil: function (args) { return { v: Math.ceil(toNum(args[0])), t: 'double' }; },
+      swap: function (args, node) {
+        if (node.args.length !== 2 || node.args[0].type !== 'Ident' || node.args[1].type !== 'Ident') {
+          throw new RuntimeError('swap 的两个参数必须是变量');
+        }
+        const ea = this.lookup(node.args[0].name);
+        const eb = this.lookup(node.args[1].name);
+        if (!ea || !eb) throw new RuntimeError('swap 的参数变量未声明');
+        const tmp = ea.v; ea.v = eb.v; eb.v = tmp;
+        return { v: 0, t: 'void' };
+      }
+    };
+  }
+
+  init() {
+    const globals = {};
+    globals['cout'] = { v: { __stream: 'cout' }, t: 'ostream' };
+    globals['cin'] = { v: { __stream: 'cin' }, t: 'istream' };
+    globals['endl'] = { v: { __endl: true }, t: 'endl' };
+    this.scopes = [globals];
+  }
+
+  lookup(name) {
+    for (let i = this.scopes.length - 1; i >= 0; i--) {
+      if (Object.prototype.hasOwnProperty.call(this.scopes[i], name)) return this.scopes[i][name];
+    }
+    return null;
+  }
+
+  tick() {
+    this.steps++;
+    if (this.steps > this.MAX_STEPS) {
+      throw new RuntimeError('程序运行超时：执行步数超过上限，可能存在死循环');
+    }
+  }
+
+  run() {
+    this.init();
+
+    for (const item of this.program.items) {
+      if (item.type === 'Function') this.functions[item.name] = item;
+    }
+    for (const item of this.program.items) {
+      if (item.type === 'VarDecl') this.execVarDecl(item);
+    }
+
+    const mainFn = this.functions['main'];
+    if (!mainFn) {
+      throw cerr(1, 1, '找不到 main 函数 —— C++ 程序必须有一个 int main() 作为入口',
+        "undefined reference to 'main'");
+    }
+    this.callUserFunction(mainFn, []);
+    return this.out;
+  }
+
+  formatOut(x) {
+    if (x && x.v && typeof x.v === 'object') {
+      if (x.v.__endl) return '\n';
+      if (x.v.__stream) return '';
+    }
+    if (x.t === 'char') return String(x.v);
+    if (x.t === 'bool') return x.v ? '1' : '0';
+    if (typeof x.v === 'number') {
+      if (Number.isInteger(x.v)) return String(x.v);
+      return String(x.v);
+    }
+    return String(x.v);
+  }
+
+  coerce(x, type) {
+    if (type === 'double' || type === 'float') return toNum(x);
+    if (type === 'int' || type === 'long' || type === 'long long') return Math.trunc(toNum(x));
+    if (type === 'bool') return truthy(x);
+    if (type === 'char') {
+      if (typeof x.v === 'string' && x.v.length >= 1) return x.v[0];
+      return String.fromCharCode(Math.trunc(toNum(x)));
+    }
+    if (type === 'string') return this.formatOut(x);
+    return x.v;
+  }
+
+  /* ---------- 声明 ---------- */
+  execVarDecl(node) {
+    for (const d of node.decls) {
+      let val;
+      if (d.dims.length > 0) {
+        val = this.makeArray(node.declType, d.dims, d.init, d.line);
+      } else if (d.init) {
+        val = this.evalInitValue(d.init, node.declType);
+      } else {
+        val = defaultFor(node.declType);
+      }
+      this.scopes[this.scopes.length - 1][d.name] = { v: val, t: node.declType };
+    }
+  }
+
+  evalInitValue(initNode, type) {
+    if (initNode.type === 'InitList') {
+      return this.coerce({ v: initNode.items.length ? this.evalExpr(initNode.items[0]).v : 0, t: type }, type);
+    }
+    return this.coerce(this.evalExpr(initNode), type);
+  }
+
+  makeArray(type, dimsExprs, init, line) {
+    const dims = dimsExprs.map(function (e) {
+      if (e === null) throw cerr(line, 1, '数组必须写明确的大小，例如 a[10]', 'array size missing in declaration');
+      return null;
+    });
+    const realDims = [];
+    for (let i = 0; i < dimsExprs.length; i++) {
+      if (dimsExprs[i] === null) {
+        throw cerr(line, 1, '数组必须写明确的大小，例如 a[10]', 'array size missing in declaration');
+      }
+      const v = this.evalExpr(dimsExprs[i]);
+      const n = Math.trunc(toNum(v));
+      if (n <= 0) {
+        throw cerr(line, 1, '数组大小必须是正整数', 'array size must be positive');
+      }
+      if (n > 2000000) {
+        throw cerr(line, 1, '数组太大了，浏览器跑不动（上限 200 万）', 'array size too large');
+      }
+      realDims.push(n);
+    }
+    return this.buildArray(type, realDims, 0, init);
+  }
+
+  buildArray(type, dims, depth, init) {
+    const n = dims[depth];
+    const arr = new Array(n);
+    const isLeaf = depth === dims.length - 1;
+    for (let i = 0; i < n; i++) {
+      if (isLeaf) {
+        arr[i] = defaultFor(type);
+        if (init && init.type === 'InitList' && i < init.items.length) {
+          const it = init.items[i];
+          if (it.type !== 'InitList') {
+            arr[i] = this.coerce(this.evalExpr(it), type);
+          }
+        }
+      } else {
+        arr[i] = this.buildArray(type, dims, depth + 1, null);
+      }
+    }
+    if (!isLeaf && init && init.type === 'InitList') {
+      for (let i = 0; i < init.items.length && i < n; i++) {
+        if (init.items[i].type === 'InitList') {
+          arr[i] = this.buildArray(type, dims, depth + 1, init.items[i]);
+        }
+      }
+    }
+    return arr;
+  }
+
+  /* ---------- 语句 ---------- */
+  exec(node) {
+    this.tick();
+    switch (node.type) {
+      case 'Block': {
+        this.scopes.push({});
+        try {
+          for (const s of node.body) this.exec(s);
+        } finally {
+          this.scopes.pop();
+        }
+        break;
+      }
+      case 'Empty': break;
+      case 'ExprStmt':
+        this.evalExpr(node.expr);
+        break;
+      case 'VarDecl':
+        this.execVarDecl(node);
+        break;
+      case 'If':
+        if (truthy(this.evalExpr(node.cond))) this.exec(node.thenS);
+        else if (node.elseS) this.exec(node.elseS);
+        break;
+      case 'For': {
+        this.scopes.push({});
+        try {
+          if (node.init) {
+            if (node.init.type === 'VarDecl') this.execVarDecl(node.init);
+            else this.exec(node.init);
+          }
+          for (;;) {
+            if (node.cond && !truthy(this.evalExpr(node.cond))) break;
+            try {
+              this.exec(node.body);
+            } catch (e) {
+              if (e === BREAK_SIG) break;
+              else if (e !== CONTINUE_SIG) throw e;
+            }
+            if (node.step) this.evalExpr(node.step);
+          }
+        } finally {
+          this.scopes.pop();
+        }
+        break;
+      }
+      case 'While': {
+        for (;;) {
+          if (!truthy(this.evalExpr(node.cond))) break;
+          try {
+            this.exec(node.body);
+          } catch (e) {
+            if (e === BREAK_SIG) break;
+            else if (e !== CONTINUE_SIG) throw e;
+          }
+        }
+        break;
+      }
+      case 'DoWhile': {
+        for (;;) {
+          try {
+            this.exec(node.body);
+          } catch (e) {
+            if (e === BREAK_SIG) break;
+            else if (e !== CONTINUE_SIG) throw e;
+          }
+          if (!truthy(this.evalExpr(node.cond))) break;
+        }
+        break;
+      }
+      case 'Return': {
+        const v = node.expr ? this.evalExpr(node.expr) : { v: 0, t: 'void' };
+        throw new ReturnSignal(v);
+      }
+      case 'Break': throw BREAK_SIG;
+      case 'Continue': throw CONTINUE_SIG;
+      default:
+        throw new RuntimeError('不支持的语句类型: ' + node.type);
+    }
+  }
+
+  /* ---------- 表达式 ---------- */
+  evalExpr(node) {
+    this.tick();
+    switch (node.type) {
+      case 'Num':
+        return { v: node.value, t: Number.isInteger(node.value) ? 'int' : 'double' };
+      case 'Str':
+        return { v: node.value, t: 'string' };
+      case 'Char':
+        return { v: node.value, t: 'char' };
+      case 'Bool':
+        return { v: node.value, t: 'bool' };
+      case 'Ident': {
+        const e = this.lookup(node.name);
+        if (!e) {
+          throw cerr(node.line, node.col,
+            '变量 "' + node.name + '" 没有声明就使用了',
+            "'" + node.name + "' was not declared in this scope");
+        }
+        return e;
+      }
+      case 'Index': return this.evalIndex(node);
+      case 'Call': return this.evalCall(node);
+      case 'Unary': return this.evalUnary(node);
+      case 'Postfix': return this.evalPostfix(node);
+      case 'Binary': return this.evalBinary(node);
+      case 'Assign': return this.evalAssign(node);
+      case 'Ternary': {
+        const c = this.evalExpr(node.cond);
+        return truthy(c) ? this.evalExpr(node.a) : this.evalExpr(node.b);
+      }
+      case 'InitList':
+        return { v: node.items.map(it => this.evalExpr(it).v), t: 'initlist' };
+      default:
+        throw new RuntimeError('不支持的表达式类型: ' + node.type);
+    }
+  }
+
+  evalIndex(node) {
+    const obj = this.evalExpr(node.obj);
+    if (!Array.isArray(obj.v)) {
+      throw cerr(node.line, 1, '这个变量不是数组，不能用下标访问',
+        'subscripted value is neither array nor pointer');
+    }
+    const idx = Math.trunc(toNum(this.evalExpr(node.index)));
+    if (idx < 0 || idx >= obj.v.length) {
+      throw new RuntimeError('数组下标越界：访问了下标 ' + idx + '，但数组长度只有 ' + obj.v.length, node.line);
+    }
+    return { v: obj.v[idx], t: obj.t };
+  }
+
+  assignTo(node, val) {
+    if (node.type === 'Ident') {
+      const e = this.lookup(node.name);
+      if (!e) {
+        throw cerr(node.line, node.col,
+          '变量 "' + node.name + '" 没有声明，无法赋值',
+          "'" + node.name + "' was not declared in this scope");
+      }
+      e.v = this.coerce(val, e.t);
+      return;
+    }
+    if (node.type === 'Index') {
+      const container = this.evalExpr(node.obj);
+      if (!Array.isArray(container.v)) {
+        throw cerr(node.line, 1, '赋值号左边不是数组元素', 'lvalue required as left operand of assignment');
+      }
+      const idx = Math.trunc(toNum(this.evalExpr(node.index)));
+      if (idx < 0 || idx >= container.v.length) {
+        throw new RuntimeError('数组下标越界：写入了下标 ' + idx + '，但数组长度只有 ' + container.v.length, node.line);
+      }
+      container.v[idx] = this.coerce(val, container.t);
+      return;
+    }
+    throw cerr(node.line, 1, '赋值号左边必须是变量或数组元素',
+      'lvalue required as left operand of assignment');
+  }
+
+  evalAssign(node) {
+    const target = node.target;
+    let newVal;
+    if (node.op === '=') {
+      newVal = this.evalExpr(node.value);
+    } else {
+      const oldVal = this.evalExpr(target);
+      const rightVal = this.evalExpr(node.value);
+      newVal = this.applyBinary(node.op[0], oldVal, rightVal, node);
+    }
+    this.assignTo(target, newVal);
+    return newVal;
+  }
+
+  evalUnary(node) {
+    if (node.op === '++' || node.op === '--') {
+      const cur = this.evalExpr(node.arg);
+      const nv = this.applyBinary(node.op === '++' ? '+' : '-', cur, { v: 1, t: 'int' }, node);
+      this.assignTo(node.arg, nv);
+      return nv;
+    }
+    const v = this.evalExpr(node.arg);
+    switch (node.op) {
+      case '-': return { v: -toNum(v), t: v.t };
+      case '+': return v;
+      case '!': return { v: !truthy(v), t: 'bool' };
+      case '~': return { v: ~Math.trunc(toNum(v)), t: 'int' };
+      default: throw new RuntimeError('不支持的运算符 ' + node.op);
+    }
+  }
+
+  evalPostfix(node) {
+    const cur = this.evalExpr(node.target);
+    const old = { v: cur.v, t: cur.t };
+    const nv = this.applyBinary(node.op === '++' ? '+' : '-', cur, { v: 1, t: 'int' }, node);
+    this.assignTo(node.target, nv);
+    return old;
+  }
+
+  evalCall(node) {
+    if (node.callee.type !== 'Ident') {
+      throw cerr(node.line, 1, '只能调用函数名', 'called object is not a function');
+    }
+    const name = node.callee.name;
+    const args = node.args.map(a => this.evalExpr(a));
+
+    if (Object.prototype.hasOwnProperty.call(this.builtins, name)) {
+      return this.builtins[name].call(this, args, node);
+    }
+
+    const fn = this.functions[name];
+    if (!fn) {
+      throw cerr(node.callee.line, node.callee.col,
+        '调用了不存在的函数 "' + name + '"',
+        "'" + name + "' was not declared in this scope");
+    }
+    if (args.length !== fn.params.length) {
+      throw cerr(node.line, 1,
+        '函数 "' + name + '" 需要 ' + fn.params.length + ' 个参数，但传入了 ' + args.length + ' 个',
+        'too many / too few arguments to function \'' + name + '\'');
+    }
+    return this.callUserFunction(fn, args);
+  }
+
+  callUserFunction(fn, args) {
+    if (this.depth > this.MAX_DEPTH) {
+      throw new RuntimeError('函数递归层级过深（很可能是没有写递归出口）');
+    }
+    this.depth++;
+    const scope = {};
+    for (let i = 0; i < fn.params.length; i++) {
+      const p = fn.params[i];
+      scope[p.name] = { v: this.coerce(args[i] || { v: 0, t: p.type }, p.type), t: p.type };
+    }
+    this.scopes.push(scope);
+    let retVal = { v: 0, t: fn.retType || 'int' };
+    try {
+      for (const s of fn.body.body) this.exec(s);
+    } catch (e) {
+      if (e instanceof ReturnSignal) {
+        retVal = e.value || { v: 0, t: 'int' };
+      } else {
+        throw e;
+      }
+    } finally {
+      this.scopes.pop();
+      this.depth--;
+    }
+    return retVal;
+  }
+
+  evalBinary(node) {
+    const op = node.op;
+
+    if (op === '&&' || op === '||') {
+      const l = this.evalExpr(node.left);
+      if (op === '&&') {
+        if (!truthy(l)) return { v: false, t: 'bool' };
+        return { v: truthy(this.evalExpr(node.right)), t: 'bool' };
+      } else {
+        if (truthy(l)) return { v: true, t: 'bool' };
+        return { v: truthy(this.evalExpr(node.right)), t: 'bool' };
+      }
+    }
+
+    const l = this.evalExpr(node.left);
+
+    if (l.v && typeof l.v === 'object' && l.v.__stream === 'cout') {
+      if (op !== '<<') throw new RuntimeError('cout 只能配合 << 使用', node.line);
+      const r = this.evalExpr(node.right);
+      this.out += this.formatOut(r);
+      return l;
+    }
+
+    if (l.v && typeof l.v === 'object' && l.v.__stream === 'cin') {
+      if (op !== '>>') throw new RuntimeError('cin 只能配合 >> 使用', node.line);
+      this.readInto(node.right);
+      return l;
+    }
+
+    const r = this.evalExpr(node.right);
+    return this.applyBinary(op, l, r, node);
+  }
+
+  readInto(targetNode) {
+    if (this.stdinPos >= this.stdinTokens.length) {
+      throw new RuntimeError('输入数据不足：cin 已经没有内容可读了', targetNode.line);
+    }
+    const tok = this.stdinTokens[this.stdinPos++];
+
+    if (targetNode.type === 'Ident') {
+      const e = this.lookup(targetNode.name);
+      if (!e) {
+        throw cerr(targetNode.line, targetNode.col,
+          '变量 "' + targetNode.name + '" 没有声明，不能读入',
+          "'" + targetNode.name + "' was not declared in this scope");
+      }
+      e.v = this.parseInputToken(tok, e.t);
+      return;
+    }
+    if (targetNode.type === 'Index') {
+      const container = this.evalExpr(targetNode.obj);
+      const idx = Math.trunc(toNum(this.evalExpr(targetNode.index)));
+      if (!Array.isArray(container.v)) throw new RuntimeError('cin 目标不是数组', targetNode.line);
+      if (idx < 0 || idx >= container.v.length) throw new RuntimeError('数组下标越界', targetNode.line);
+      container.v[idx] = this.parseInputToken(tok, container.t);
+      return;
+    }
+    throw new RuntimeError('cin >> 右边必须是变量', targetNode.line);
+  }
+
+  parseInputToken(tok, type) {
+    if (type === 'string') return tok;
+    if (type === 'char') return tok[0] || '';
+    if (type === 'bool') return tok !== '0' && tok !== 'false';
+    const n = parseFloat(tok);
+    return isNaN(n) ? 0 : n;
+  }
+
+  applyBinary(op, l, r, node) {
+    const intOp = isIntT(l.t) && isIntT(r.t);
+    const a = toNum(l), b = toNum(r);
+
+    switch (op) {
+      case '+':
+        if (l.t === 'string' || r.t === 'string') {
+          return { v: this.formatOut(l) + this.formatOut(r), t: 'string' };
+        }
+        return { v: a + b, t: intOp ? 'int' : 'double' };
+      case '-': return { v: a - b, t: intOp ? 'int' : 'double' };
+      case '*': return { v: a * b, t: intOp ? 'int' : 'double' };
+      case '/':
+        if (b === 0) throw new RuntimeError('除以 0 —— 程序会崩溃（除零异常）', node.line);
+        return { v: intOp ? Math.trunc(a / b) : a / b, t: intOp ? 'int' : 'double' };
+      case '%':
+        if (b === 0) throw new RuntimeError('对 0 取模 —— 程序会崩溃', node.line);
+        return { v: a % b, t: 'int' };
+      case '==': return { v: a === b, t: 'bool' };
+      case '!=': return { v: a !== b, t: 'bool' };
+      case '<': return { v: a < b, t: 'bool' };
+      case '>': return { v: a > b, t: 'bool' };
+      case '<=': return { v: a <= b, t: 'bool' };
+      case '>=': return { v: a >= b, t: 'bool' };
+      case '&': return { v: (a | 0) & (b | 0), t: 'int' };
+      case '|': return { v: (a | 0) | (b | 0), t: 'int' };
+      case '^': return { v: (a | 0) ^ (b | 0), t: 'int' };
+      case '<<': return { v: (a | 0) << (b | 0), t: 'int' };
+      case '>>': return { v: (a | 0) >> (b | 0), t: 'int' };
+      default: throw new RuntimeError('不支持的运算符 "' + op + '"', node.line);
+    }
+  }
+}
+
+/* ================================================================
+   编译 & 运行入口
+   ================================================================ */
+function compileAndRun(src, stdinText) {
+  let tokens;
+  try {
+    tokens = tokenize(src);
+  } catch (e) {
+    return { ok: false, phase: 'compile', err: e };
+  }
+
+  let program;
+  try {
+    const parser = new Parser(tokens);
+    program = parser.parseProgram();
+  } catch (e) {
+    return { ok: false, phase: 'compile', err: e };
+  }
+
+  const interp = new Interpreter(program, stdinText);
+  try {
+    const out = interp.run();
+    return { ok: true, out: out };
+  } catch (e) {
+    return { ok: false, phase: 'runtime', err: e, partial: interp.out };
+  }
+}
+
+function showResult(r) {
+  const el = document.getElementById('output');
+
+  if (r.ok) {
+    el.innerHTML =
+      '<div class="tips good">✓ 编译通过 · 运行结束</div>' +
+      '<pre class="out-pre">' + (r.out ? escapeHtml(r.out) : '（程序没有任何输出）') + '</pre>';
+    return;
+  }
+
+  if (r.phase === 'compile') {
+    const e = r.err;
+    const line = e.line || 1;
+    const col = e.col || 1;
+    el.innerHTML =
+      '<div class="tips warn">✗ 编译失败</div>' +
+      '<div class="err-box">' +
+        '<div class="err-en">main.cpp:' + line + ':' + col + ': <b>error:</b> ' +
+          escapeHtml(e.en || 'syntax error') + '</div>' +
+        '<div class="err-cn">✗ 中文解释：' + escapeHtml(e.cn || String(e)) + '</div>' +
+        '<div class="err-hint">错误位置：第 ' + line + ' 行，第 ' + col + ' 列。</div>' +
+      '</div>';
+    return;
+  }
+
+  const e = r.err;
+  let html = '<div class="tips warn">编译通过，但运行时出错</div>';
+  if (r.partial) {
+    html += '<div class="tips">出错前的输出：</div>' +
+      '<pre class="out-pre">' + escapeHtml(r.partial) + '</pre>';
+  }
+  html +=
+    '<div class="err-box">' +
+      '<div class="err-cn">✗ ' + escapeHtml(e.cn || String(e)) + '</div>' +
+      (e.line ? '<div class="err-hint">出错位置：第 ' + e.line + ' 行</div>' : '') +
+    '</div>';
+  el.innerHTML = html;
+}
+
+/* ================================================================
+   编辑器控制
+   ================================================================ */
+const codeEl = document.getElementById('code');
+const stdinEl = document.getElementById('stdin');
+
+const SAMPLES = [
+`#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, World!" << endl;
+    return 0;
+}`,
+`#include <iostream>
+using namespace std;
+
+int main() {
+    int a, b;
+    cin >> a >> b;
+    cout << a + b << endl;
+    return 0;
+}`,
+`#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    long long sum = 0;
+    for (int i = 1; i <= n; i++) {
+        sum += i;
+    }
+    cout << sum << endl;
+    return 0;
+}`,
+`#include <iostream>
+using namespace std;
+
+int n;
+int a[105];
+
+int main() {
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> a[i];
+
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (a[j] < a[i]) {
+                int t = a[i];
+                a[i] = a[j];
+                a[j] = t;
+            }
+        }
+    }
+
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    cout << endl;
+    return 0;
+}`,
+`#include <iostream>
+using namespace std;
+
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    int n;
+    cin >> n;
+    cout << fib(n) << endl;
+    return 0;
+}`
+];
+
+let sampleIdx = 0;
+
+document.getElementById('runBtn').addEventListener('click', function () {
+  const src = codeEl.value;
+  const stdinText = stdinEl.value;
+  const result = compileAndRun(src, stdinText);
+  showResult(result);
+});
+
+document.getElementById('clearBtn').addEventListener('click', function () {
+  codeEl.value = '';
+  stdinEl.value = '';
+  document.getElementById('output').innerHTML =
+    '<div class="tips">已清空。写点代码然后点「编译并运行」。</div>';
+});
+
+document.getElementById('sampleBtn').addEventListener('click', function () {
+  sampleIdx = (sampleIdx + 1) % SAMPLES.length;
+  codeEl.value = SAMPLES[sampleIdx];
+  document.getElementById('output').innerHTML =
+    '<div class="tips">已载入示例，点击「编译并运行」试试看。</div>';
+});
+
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('runBtn').click();
+  }
+});
+
+/* 初始内容 */
+codeEl.value = SAMPLES[0];
+
+/* ================================================================
+   教学系统
+   ================================================================ */
+const LESSONS = [
+  {
+    title: '01 · 第一个 C++ 程序',
+    tags: ['入门', 'cout', '程序结构'],
+    html: `
+      <p>任何一个 C++ 程序都从 <code>main</code> 函数开始执行。<code>#include &lt;iostream&gt;</code> 会把输入输出库引进来，<code>using namespace std;</code> 让我们可以直接写 <code>cout</code> 而不用写 <code>std::cout</code>。</p>
+      <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    cout &lt;&lt; "Hello, World!" &lt;&lt; endl;
+    return 0;
+}</code></pre>
+      <ul>
+        <li><code>int main()</code>：主函数，程序的入口，返回值是整数。</li>
+        <li><code>cout &lt;&lt; 内容 &lt;&lt; endl;</code>：把内容输出到屏幕，<code>endl</code> 表示换行。</li>
+        <li><strong>每一条语句末尾都必须有英文分号 <code>;</code>。</strong></li>
+        <li><code>return 0;</code>：告诉系统程序正常结束。</li>
+      </ul>
+      <p>常见的坑：用中文分号 <code>；</code>、漏写分号、把 <code>&lt;&lt;</code> 写成 <code>&lt;</code>。编译器会第一时间提示你。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, World!" << endl;
+    cout << "My name is C++." << endl;
+    return 0;
+}`,
+    stdin: ''
+  },
+  {
+    title: '02 · 变量与数据类型',
+    tags: ['int', 'long long', 'double', 'char', 'string'],
+    html: `
+      <p>变量就是给一块内存起名字。C++ 里每个变量都必须先声明类型。</p>
+      <pre><code>int a = 10;            // 整数
+long long b = 1000000000000LL;  // 超大整数
+double c = 3.14;       // 小数
+char d = 'A';          // 一个字符
+bool e = true;         // 真 / 假
+string s = "hello";    // 字符串</code></pre>
+      <ul>
+        <li><code>int</code> 大约能存 -21 亿 ~ 21 亿。超出范围要改用 <code>long long</code>。</li>
+        <li><code>long long</code> 能存约 9 × 10<sup>18</sup>。CSP 里只要题目数据超过 10<sup>9</sup>，就优先考虑 <code>long long</code>。</li>
+        <li><code>double</code> 存小数，<code>char</code> 用单引号，字符串用双引号。</li>
+        <li><code>bool</code> 只有 <code>true</code> 和 <code>false</code>，输出时是 1 和 0。</li>
+      </ul>
+      <p>变量的名字只能用字母、数字、下划线，并且不能以数字开头，也不能是 <code>int</code>、<code>for</code> 这类关键字。</p>
+    `,
+    code: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    int a = 10;
+    long long big = 1000000000000LL;
+    double pi = 3.14159;
+    char grade = 'A';
+    bool ok = true;
+    string name = "oldXh";
+
+    cout << a << endl;
+    cout << big << endl;
+    cout << pi << endl;
+    cout << grade << endl;
+    cout << ok << endl;
+    cout << name << endl;
+    return 0;
+}`,
+    stdin: ''
+  },
+  {
+    title: '03 · 输入与输出',
+    tags: ['cin', 'cout', 'endl'],
+    html: `
+      <p><code>cin</code> 从键盘读数据，<code>cout</code> 把数据输出到屏幕。它们的用法很对称。</p>
+      <pre><code>int a, b;
+cin &gt;&gt; a &gt;&gt; b;          // 读入两个整数
+cout &lt;&lt; a + b &lt;&lt; endl;  // 输出它们的和并换行</code></pre>
+      <ul>
+        <li><code>&gt;&gt;</code> 的方向指向变量，表示「把数据送进变量」。</li>
+        <li><code>&lt;&lt;</code> 的方向指向 cout，表示「把数据送向屏幕」。</li>
+        <li>想输出多个东西，可以连续写：<code>cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; endl;</code></li>
+        <li>输出小数时，如果觉得位数太多，可以用 <code>printf("%.2f", x)</code> 或 <code>fixed &lt;&lt; setprecision(2)</code>。</li>
+      </ul>
+      <p>注意：<code>cin</code> 读到空格、换行都会停下来，所以 <code>cin &gt;&gt; a &gt;&gt; b;</code> 可以一次读两个数。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int a, b;
+    cin >> a >> b;
+    cout << "a = " << a << endl;
+    cout << "b = " << b << endl;
+    cout << "a + b = " << a + b << endl;
+    return 0;
+}`,
+    stdin: '3 5'
+  },
+  {
+    title: '04 · 运算符与表达式',
+    tags: ['算术', '取模', '比较', '逻辑'],
+    html: `
+      <p>C++ 的算术运算符：<code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code>。其中 <code>/</code> 和 <code>%</code> 有个大坑。</p>
+      <pre><code>7 / 2      // 结果是 3，不是 3.5
+7 % 2      // 结果是 1，取余数
+7.0 / 2    // 结果是 3.5</code></pre>
+      <ul>
+        <li><strong>两个整数相除，结果还是整数（向下取整）。</strong>想要小数，把其中一个改成 <code>double</code>。</li>
+        <li><code>%</code> 只能用于整数，结果符号跟被除数一致。</li>
+        <li>比较运算符：<code>==</code> <code>!=</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>，结果是 <code>bool</code>。</li>
+        <li>逻辑运算符：<code>&amp;&amp;</code>（且）、<code>||</code>（或）、<code>!</code>（非），并且有短路特性。</li>
+        <li><code>i++</code> 先用后加，<code>++i</code> 先加后用，平时循环里两者效果一样。</li>
+      </ul>
+      <p>优先级：<code>* / %</code> 高于 <code>+ -</code>，高于比较，高于 <code>&amp;&amp;</code>，高于 <code>||</code>。记不清就加括号。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int a = 7, b = 2;
+    cout << "a / b = " << a / b << endl;
+    cout << "a % b = " << a % b << endl;
+    cout << "double: " << 7.0 / 2 << endl;
+
+    int x = 5;
+    cout << "x++ = " << x++ << endl;
+    cout << "now x = " << x << endl;
+
+    bool p = (a > b) && (b > 0);
+    cout << "p = " << p << endl;
+    return 0;
+}`,
+    stdin: ''
+  },
+  {
+    title: '05 · 分支结构 if / else',
+    tags: ['if', '三目运算符'],
+    html: `
+      <p>程序需要根据条件走不同路线时，就用 <code>if</code>。</p>
+      <pre><code>if (score &gt;= 90) {
+    cout &lt;&lt; "A" &lt;&lt; endl;
+} else if (score &gt;= 60) {
+    cout &lt;&lt; "B" &lt;&lt; endl;
+} else {
+    cout &lt;&lt; "C" &lt;&lt; endl;
+}</code></pre>
+      <ul>
+        <li>条件写在圆括号里，成立时执行花括号内的语句。</li>
+        <li><code>else</code> 总是和离它最近的、还没配对的 <code>if</code> 配对。</li>
+        <li>判断相等要写 <code>==</code>，写成 <code>=</code> 就变成了赋值，这是新手头号错误。</li>
+        <li>三目运算符：<code>条件 ? 值1 : 值2</code>，适合很简单的一分为二。</li>
+      </ul>
+      <p>CSP-J 里「判断闰年」「判断奇偶」「比较大小」都是这个结构。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int year;
+    cin >> year;
+
+    bool leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    if (leap) cout << year << " is a leap year" << endl;
+    else cout << year << " is not a leap year" << endl;
+
+    int a = 3, b = 5;
+    cout << "max = " << (a > b ? a : b) << endl;
+    return 0;
+}`,
+    stdin: '2024'
+  },
+  {
+    title: '06 · 循环结构 for / while',
+    tags: ['for', 'while', 'break', 'continue'],
+    html: `
+      <p>循环让同一段代码执行多次。<code>for</code> 适合次数已知，<code>while</code> 适合「直到条件不成立」。</p>
+      <pre><code>// for：初始化; 条件; 步进
+for (int i = 1; i &lt;= n; i++) {
+    sum += i;
+}
+
+// while：先判断再执行
+while (x &gt; 0) {
+    x /= 2;
+}</code></pre>
+      <ul>
+        <li><code>break</code>：立刻跳出整个循环。</li>
+        <li><code>continue</code>：跳过本次循环剩余部分，直接进入下一轮。</li>
+        <li>循环变量 <code>i</code> 建议在 <code>for</code> 里声明，避免污染外部。</li>
+        <li>循环次数很大的时候（比如 10<sup>8</sup>），循环体要尽量简单，否则会超时。</li>
+      </ul>
+      <p>死循环是最常见的问题：<code>for (int i = 0; i &lt; n; i--)</code> 就是典型例子，运行时会直接超时。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    long long sum = 0;
+    for (int i = 1; i <= n; i++) {
+        if (i % 3 == 0) continue;
+        sum += i;
+    }
+    cout << "sum = " << sum << endl;
+
+    int x = n;
+    int cnt = 0;
+    while (x > 0) {
+        x /= 2;
+        cnt++;
+    }
+    cout << "bits = " << cnt << endl;
+    return 0;
+}`,
+    stdin: '10'
+  },
+  {
+    title: '07 · 一维数组',
+    tags: ['数组', '下标', '遍历'],
+    html: `
+      <p>数组是一排连续的变量，用同一个名字加下标访问。<strong>下标从 0 开始。</strong></p>
+      <pre><code>int a[105];        // 开 105 个 int
+a[0] = 10;         // 第一个元素
+for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];</code></pre>
+      <ul>
+        <li>数组大小要开得比题目数据范围<strong>稍大一点</strong>，比如 n ≤ 100，就开 <code>a[105]</code>。</li>
+        <li>访问 <code>a[n]</code> 会越界，这是很危险的错误。</li>
+        <li>数组定义在 <code>main</code> 外面默认全 0，定义在里面则可能是随机值。</li>
+        <li>遍历、求和、找最大值，是数组最常用的三种操作。</li>
+      </ul>
+      <p>注意：C++ 里数组大小必须是常量，<code>int a[n];</code> 在部分编译器上会报错，竞赛中建议开固定大数组。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int a[1005];
+
+int main() {
+    int n;
+    cin >> n;
+
+    for (int i = 0; i < n; i++) cin >> a[i];
+
+    int mx = a[0], sum = 0;
+    for (int i = 0; i < n; i++) {
+        if (a[i] > mx) mx = a[i];
+        sum += a[i];
+    }
+
+    cout << "max = " << mx << endl;
+    cout << "sum = " << sum << endl;
+    return 0;
+}`,
+    stdin: '5 3 9 2 7 4'
+  },
+  {
+    title: '08 · 二维数组与矩阵',
+    tags: ['二维', '矩阵'],
+    html: `
+      <p>二维数组可以理解成一张表格，访问时用 <code>a[i][j]</code>，i 表示行，j 表示列。</p>
+      <pre><code>int a[105][105];
+
+for (int i = 1; i &lt;= n; i++)
+    for (int j = 1; j &lt;= m; j++)
+        cin &gt;&gt; a[i][j];</code></pre>
+      <ul>
+        <li>要遍历矩阵，用两层循环，外层走行、内层走列。</li>
+        <li>求和、求每行最大值、判断是否为对称矩阵，都是二维数组的常见题。</li>
+        <li>数组内存要算清楚：<code>int a[1005][1005]</code> 大约占 4MB，别随手开太大。</li>
+      </ul>
+      <p>碰到「坐标」类题目，把 <code>a[i][j]</code> 想成第 i 行第 j 列的格子，思路会清楚很多。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int a[105][105];
+
+int main() {
+    int n, m;
+    cin >> n >> m;
+
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            cin >> a[i][j];
+
+    long long sum = 0;
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            sum += a[i][j];
+
+    cout << "sum = " << sum << endl;
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) cout << a[i][j] << " ";
+        cout << endl;
+    }
+    return 0;
+}`,
+    stdin: '2 3 1 2 3 4 5 6'
+  },
+  {
+    title: '09 · 字符串 string',
+    tags: ['string', '字符', '遍历'],
+    html: `
+      <p><code>string</code> 是 C++ 里最方便的字符串类型，需要 <code>#include &lt;string&gt;</code>。</p>
+      <pre><code>string s;
+cin &gt;&gt; s;              // 读入一个单词
+cout &lt;&lt; s.length();    // 输出长度
+cout &lt;&lt; s[i];          // 第 i 个字符（从 0 开始）</code></pre>
+      <ul>
+        <li><code>cin &gt;&gt; s</code> 遇到空格就停，读整行要用 <code>getline(cin, s)</code>。</li>
+        <li><code>s.length()</code> 或 <code>s.size()</code> 都能取长度。</li>
+        <li>可以用 <code>s += "abc"</code> 拼接，用 <code>s1 &lt; s2</code> 按字典序比较。</li>
+        <li>字符 <code>c</code> 可以用 <code>c &gt;= 'a' &amp;&amp; c &lt;= 'z'</code> 判断是不是小写字母。</li>
+      </ul>
+      <p>常见题：统计字母出现次数、判断回文串、大小写转换。遍历字符串写 <code>for (int i = 0; i &lt; (int)s.length(); i++)</code> 最稳妥。</p>
+    `,
+    code: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string s;
+    cin >> s;
+
+    cout << "length = " << s.length() << endl;
+
+    int vowels = 0;
+    for (int i = 0; i < (int)s.length(); i++) {
+        char c = s[i];
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') vowels++;
+    }
+    cout << "vowels = " << vowels << endl;
+
+    string t = s;
+    t += "!";
+    cout << t << endl;
+    return 0;
+}`,
+    stdin: 'hello'
+  },
+  {
+    title: '10 · 函数',
+    tags: ['函数', '参数', '作用域'],
+    html: `
+      <p>函数把一段可复用的逻辑打包起来，写一次、调用多次。</p>
+      <pre><code>int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    cout &lt;&lt; add(3, 5) &lt;&lt; endl;
+}</code></pre>
+      <ul>
+        <li>函数格式：<code>返回类型 函数名(参数列表) { 函数体 }</code>。</li>
+        <li><strong>C++ 默认是值传递</strong>：函数里改参数，外面的变量不会变。</li>
+        <li>函数里声明的变量只在函数内部有效，叫局部变量。</li>
+        <li>返回类型是 <code>void</code> 表示不返回值，直接 <code>return;</code> 结束。</li>
+        <li>函数可以写在 <code>main</code> 之前；如果写在后面，需要先写一行函数声明。</li>
+      </ul>
+      <p>把重复的代码抽成函数，是写好竞赛代码的第一步。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int add(int a, int b) {
+    return a + b;
+}
+
+bool isPrime(int x) {
+    if (x < 2) return false;
+    for (int i = 2; i * i <= x; i++) {
+        if (x % i == 0) return false;
+    }
+    return true;
+}
+
+int main() {
+    cout << add(3, 5) << endl;
+    for (int i = 2; i <= 20; i++) {
+        if (isPrime(i)) cout << i << " ";
+    }
+    cout << endl;
+    return 0;
+}`,
+    stdin: ''
+  },
+  {
+    title: '11 · 递归',
+    tags: ['递归', '分治'],
+    html: `
+      <p>递归就是函数调用自己。写好递归的关键是：<strong>要有出口，每次规模变小</strong>。</p>
+      <pre><code>int fact(int n) {
+    if (n &lt;= 1) return 1;      // 递归出口
+    return n * fact(n - 1);    // 规模缩小
+}</code></pre>
+      <ul>
+        <li>递归出口：最简单的边界情况，直接返回，不再调用自己。</li>
+        <li>递归调用：把问题拆成规模更小的同类问题。</li>
+        <li>递归太深会爆栈，n 很大时要改用递推或循环。</li>
+        <li>斐波那契、阶乘、汉诺塔、全排列，都是经典递归题。</li>
+      </ul>
+      <p>写递归时，先想清楚「最小情况返回什么」，再想「大问题怎么用小问题拼出来」。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+long long fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);
+}
+
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    cout << "5! = " << fact(5) << endl;
+    cout << "10! = " << fact(10) << endl;
+
+    for (int i = 0; i <= 10; i++) cout << fib(i) << " ";
+    cout << endl;
+    return 0;
+}`,
+    stdin: ''
+  },
+  {
+    title: '12 · 算法套路：枚举与模拟',
+    tags: ['枚举', '模拟', '前缀和'],
+    html: `
+      <p>CSP-J 里大量题目可以用三种基本套路解决：枚举、模拟、前缀和。</p>
+      <p><strong>枚举：</strong>把所有可能情况试一遍。数据范围小（n ≤ 1000）时非常好用。</p>
+      <pre><code>for (int i = 1; i &lt;= n; i++)
+    for (int j = i + 1; j &lt;= n; j++)
+        if (a[i] + a[j] == target) ans++;</code></pre>
+      <p><strong>模拟：</strong>按照题目描述一步步执行，不用想太多，把过程老老实实写出来。</p>
+      <p><strong>前缀和：</strong>快速求一段区间的和。</p>
+      <pre><code>s[0] = 0;
+for (int i = 1; i &lt;= n; i++) s[i] = s[i-1] + a[i];
+// 求区间 [l, r] 的和
+cout &lt;&lt; s[r] - s[l-1];</code></pre>
+      <ul>
+        <li>先想暴力怎么做，再看能不能优化。</li>
+        <li>看到「求区间和」就想到前缀和。</li>
+        <li>模拟题一定要逐行对照题目，别漏掉边界情况。</li>
+      </ul>
+      <p>这三招练熟，CSP-J 的 90 分基本就稳了。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int a[1005];
+long long s[1005];
+
+int main() {
+    int n;
+    cin >> n;
+    for (int i = 1; i <= n; i++) cin >> a[i];
+
+    for (int i = 1; i <= n; i++) s[i] = s[i - 1] + a[i];
+
+    int l, r;
+    cin >> l >> r;
+    cout << "range sum = " << s[r] - s[l - 1] << endl;
+
+    int target;
+    cin >> target;
+    int ans = 0;
+    for (int i = 1; i <= n; i++)
+        for (int j = i + 1; j <= n; j++)
+            if (a[i] + a[j] == target) ans++;
+    cout << "pairs = " << ans << endl;
+    return 0;
+}`,
+    stdin: '5 1 2 3 4 5 2 4 5'
+  },
+  {
+    title: '13 · 复杂度与竞赛常识',
+    tags: ['复杂度', 'long long', '常数优化'],
+    html: `
+      <p>算法能不能过，取决于时间复杂度和数据范围。CSP-J/S 一般 1 秒可以跑 10<sup>8</sup> 次左右简单运算。</p>
+      <ul>
+        <li>n ≤ 10：可以 O(n!) 暴力。</li>
+        <li>n ≤ 1000：O(n²) 没问题（约 10<sup>6</sup> 次）。</li>
+        <li>n ≤ 10<sup>5</sup>：需要 O(n log n) 或 O(n)。</li>
+        <li>n ≤ 10<sup>6</sup>：只能 O(n) 或 O(n log n) 且常数很小。</li>
+      </ul>
+      <p><strong>long long 提醒：</strong>只要数据或中间结果可能超过 2 × 10<sup>9</sup>，就果断用 <code>long long</code>。常见坑：两个 int 相乘溢出，要先转成 long long。</p>
+      <pre><code>long long ans = 1LL * a * b;   // 正确
+int ans = a * b;               // 可能溢出</code></pre>
+      <ul>
+        <li>多用 <code>ios::sync_with_stdio(false); cin.tie(0);</code> 加速输入输出。</li>
+        <li>数组开在全局，既能自动清零，又不容易爆栈。</li>
+        <li>提交前检查：数组开够了吗？long long 够了吗？边界情况（n = 0、n = 1）处理了吗？</li>
+      </ul>
+      <p>把这些习惯养成，CSP-J/S 第一轮基本不会因为「低级错误」丢分。</p>
+    `,
+    code: `#include <iostream>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    int n;
+    cin >> n;
+
+    long long ans = 1;
+    for (int i = 1; i <= n; i++) {
+        ans = ans * i % 1000000007;
+    }
+    cout << ans << endl;
+    return 0;
+}`,
+    stdin: '10'
+  }
+];
+
+function renderLessons() {
+  const host = document.getElementById('lessons');
+  host.innerHTML = LESSONS.map(function (l, i) {
+    return '<div class="card lesson">' +
+      '<div class="lesson-head">' +
+        '<div class="lesson-title">' + l.title + '</div>' +
+        '<div class="lesson-tags">' + l.tags.map(function (t) {
+          return '<span class="tag">' + t + '</span>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="lesson-body">' + l.html + '</div>' +
+      '<div class="code-head"><span>示例代码</span>' +
+        '<button class="ghost-btn sm" data-load="' + i + '">载入到编译器 →</button></div>' +
+      '<pre><code>' + escapeHtml(l.code) + '</code></pre>' +
+      '</div>';
+  }).join('');
+
+  host.querySelectorAll('[data-load]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const idx = Number(btn.dataset.load);
+      const lesson = LESSONS[idx];
+      codeEl.value = lesson.code;
+      stdinEl.value = lesson.stdin || '';
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      document.querySelector('.tab-btn[data-panel="ide"]').classList.add('active');
+      document.getElementById('panel-ide').classList.add('active');
+      document.getElementById('output').innerHTML =
+        '<div class="tips">已载入「' + lesson.title + '」的示例，点击「编译并运行」试试看。</div>';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+renderLessons();
+
+/* 页面初始状态 */
+document.getElementById('output').innerHTML =
+  '<div class="tips">还没有运行。点击「编译并运行」开始推演。</div>';
+</script>
+</body>
+</html>
